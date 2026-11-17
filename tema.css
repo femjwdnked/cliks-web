@@ -40,9 +40,12 @@ body .cm-panel { background: #ffffff; border-color: rgba(0,0,0,.08); -webkit-bac
   box-shadow: 0 34px 70px -24px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.08); }
 body .cm-panel::before { display: none; }
 body .cm-q { background: #f5f5f7; border-color: transparent; box-shadow: none; }
-body .cm-pie { background: #f5f5f7; border-top-color: rgba(0,0,0,.06); }
-body .cm-msg.ia { background: #f5f5f7; border-color: transparent; box-shadow: none; }
-body .cm-form input { background: #ffffff; border-color: rgba(0,0,0,.14); }
+body .cm-pie { background: #ffffff; border-top-color: rgba(0,0,0,.06); }
+/* Igual que el chat de la app: Clik contesta sin globo; tu mensaje es un globo azul sólido y redondo del tamaño del texto. */
+body .cm-msg.ia { background: none; border: 0; box-shadow: none; padding-left: 2px; padding-right: 2px; }
+body .cm-msg.yo { background: #2f6fed; box-shadow: none; border-radius: 20px; width: fit-content; padding: 9px 15px; }
+body .cm-form input { background: #f5f5f7; border-color: transparent; box-shadow: none; padding: 11px 16px; }
+body .cm-form button { width: 42px; height: 42px; flex: none; padding: 0; border-radius: 50%; background: #2f6fed; box-shadow: none; display: grid; place-items: center; }
 body .cm-btn.co { background: #ffffff; border-color: rgba(0,0,0,.12); }
 
 /* El símbolo de Cliks (el asterisco azul del logo) en un círculo blanco. Va donde antes salía la mascota.

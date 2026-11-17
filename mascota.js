@@ -56,7 +56,7 @@
     ".cm-msg.yo{margin-left:auto;background:linear-gradient(180deg,rgba(74,152,255,.93),rgba(47,111,237,.93));color:#fff;border-bottom-right-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 18px -12px rgba(47,111,237,.8)}",
     ".cm-msg.ia{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#283142;border:1px solid rgba(255,255,255,.85);border-bottom-left-radius:6px;box-shadow:0 8px 18px -14px rgba(26,42,122,.4),inset 0 1px 0 rgba(255,255,255,.85)}",
     ".cm-msg.ia a{color:#2f6fed;font-weight:600}",
-    ".cm-msg.pensando{color:#667085;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px}.cm-msg.pensando canvas{width:44px;height:44px;flex:none}",
+    ".cm-msg.pensando{color:#667085;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px}",
     ".cm-msg.ia{position:relative;overflow:hidden}.cm-msg .cm-mos{position:absolute;inset:0;display:grid;pointer-events:none}.cm-msg .cm-mos i{border-radius:2px;margin:1px;opacity:0}",
     ".cm-form{display:flex;gap:6px;margin:0 0 6px}",
     ".cm-form input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.55);box-shadow:inset 0 1px 2px rgba(16,24,40,.06);border-radius:999px;padding:10px 14px;font:inherit;font-size:13.5px;color:#101828}.cm-form input:focus{outline:2px solid #2f6fed}",
@@ -64,7 +64,14 @@
     ".cm-aviso-ia{margin:0 0 8px !important;font-size:11.5px !important;color:#667085}",
     ".cm-pie details{margin:0}.cm-pie summary{cursor:pointer;font-size:12.5px;color:#475467;font-weight:600;padding:2px 0}",
     "@media (max-width:760px){.cm-soporte{right:8px;bottom:8px}.cm-soporte .cm{--t:52px}.cm-burbuja{display:none}.cm-panel{right:8px;bottom:70px;max-height:calc(100vh - 86px)}}",
-    "@media (prefers-reduced-motion:reduce){.cm{transition:none}.cm-soporte:hover .cm,.cm-soporte:focus-visible .cm{transform:none}}"
+    "@media (prefers-reduced-motion:reduce){.cm{transition:none}.cm-soporte:hover .cm,.cm-soporte:focus-visible .cm{transform:none}}",
+    // Igual que el chat de la app (1.36): Clik contesta sin globo (texto limpio) y, mientras piensa, su símbolo gira y «respira».
+    ".cm-msg.ia{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:2px;padding-right:2px;max-width:96%}",
+    ".cm-msg.pensando{padding:4px 2px;gap:9px}",
+    ".cm-cab-t{display:flex;align-items:center;gap:10px}.cm-cab-t img{width:22px;height:22px;flex:none}",
+    ".cm-msg.pensando img{width:20px;height:20px;flex:none;animation:cm-chispa 1.4s ease-in-out infinite}",
+    "@keyframes cm-chispa{0%{transform:rotate(0) scale(1)}50%{transform:rotate(60deg) scale(.8)}100%{transform:rotate(120deg) scale(1)}}",
+    "@media (prefers-reduced-motion:reduce){.cm-msg.pensando img{animation:none}}",
   ].join("");
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -159,28 +166,7 @@
     }
     p.appendChild(document.createTextNode(texto.slice(i)));
   }
-  // El orbe de «pensando»: un globo de puntos que gira con partículas en órbita (lo dibuja un canvas; se detiene solo al quitarse de la página).
-  function orbe(lienzo) {
-    var cx = lienzo.getContext("2d"), W = lienzo.width, N = 110, P = [], t0 = performance.now(), quieto = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-    for (var i = 0; i < N; i++) { var y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963; P.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
-    function dibuja(ahora) {
-      if (!document.body.contains(lienzo)) return;
-      var t = quieto ? 0 : (ahora - t0) / 1000, c = W / 2, R = W * .34, tilt = .5, ang = t * .35;
-      cx.clearRect(0, 0, W, W);
-      for (var k = 0; k < N; k++) {
-        var p = P[k], x = p[0] * Math.cos(ang) + p[2] * Math.sin(ang), z = -p[0] * Math.sin(ang) + p[2] * Math.cos(ang);
-        var y2 = p[1] * Math.cos(tilt) - z * Math.sin(tilt), z2 = p[1] * Math.sin(tilt) + z * Math.cos(tilt), d = (z2 + 1) / 2;
-        cx.fillStyle = "rgba(47,111,237," + (.3 + .55 * d) + ")"; cx.beginPath(); cx.arc(c + x * R, c + y2 * R, (1.2 + 1.5 * d) * W / 96, 0, 6.283); cx.fill();
-      }
-      for (var o = 0; o < 3; o++) for (var j = 0; j < 8; j++) {
-        var an = t * (1.1 + o * .35) + j / 8 * 6.283 + o * 2.1, rot = o * 1.05 + .4, ox = Math.cos(an) * R * 1.18, oy = Math.sin(an) * R * 1.18 * (.32 + .12 * o);
-        cx.fillStyle = "rgba(109,93,246," + (.35 + .5 * ((Math.sin(an) + 1) / 2)) + ")"; cx.beginPath();
-        cx.arc(c + ox * Math.cos(rot) - oy * Math.sin(rot), c + ox * Math.sin(rot) + oy * Math.cos(rot), 2.2 * W / 96, 0, 6.283); cx.fill();
-      }
-      if (!quieto) requestAnimationFrame(dibuja);
-    }
-    requestAnimationFrame(dibuja);
-  }
+
   // Al llegar una respuesta, la burbuja se «revela» con un mosaico de cuadritos (rápido; con «reducir movimiento» no se hace).
   function revela(burbuja) {
     if (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -214,7 +200,7 @@
     if (!ia.historial.length) conversacion();
     ia.historial.push({ rol: "usuario", texto: texto.slice(0, 600) }); mensaje("yo", texto);
     ia.esperando = true; campo.value = ""; campo.disabled = boton.disabled = true;
-    var pens = el("div", "cm-msg ia pensando"); pens.setAttribute("aria-label", "Escribiendo"); var lienzo = el("canvas"); lienzo.width = lienzo.height = 132; pens.appendChild(lienzo); pens.appendChild(el("span", "", "Pensando…")); cuerpo.appendChild(pens); orbe(lienzo); cuerpo.scrollTop = cuerpo.scrollHeight;
+    var pens = el("div", "cm-msg ia pensando"); pens.setAttribute("aria-label", "Escribiendo"); var chispa = el("img"); chispa.src = "imagenes/simbolo-cliks.svg"; chispa.alt = ""; pens.appendChild(chispa); pens.appendChild(el("span", "", "Pensando…")); cuerpo.appendChild(pens); cuerpo.scrollTop = cuerpo.scrollHeight;
     var listo = function (txt, persona, guardar) {
       pens.remove(); ia.esperando = false; campo.disabled = boton.disabled = false; revela(mensaje("ia", txt)); if (persona) botonPersona();
       if (guardar) ia.historial.push({ rol: "asistente", texto: txt.slice(0, 600) });      // los avisos de error no cuentan como parte de la plática
@@ -246,7 +232,7 @@
     if (subtitulo) subtitulo.textContent = ia.activo ? "Asistente con IA · puede equivocarse" : "Respuestas al momento";
     if (ia.activo) {
       var f = el("form", "cm-form"), campo = el("input"); campo.type = "text"; campo.maxLength = 600; campo.placeholder = "Escribe tu duda…"; campo.setAttribute("aria-label", "Escribe tu duda");
-      campo.autocomplete = "off"; var b = el("button", "", "Enviar"); b.type = "submit"; f.appendChild(campo); f.appendChild(b);
+      campo.autocomplete = "off"; var b = el("button"); b.type = "submit"; b.setAttribute("aria-label", "Enviar"); b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; f.appendChild(campo); f.appendChild(b);
       f.addEventListener("submit", function (e) { e.preventDefault(); enviar(campo.value, campo, b); });
       pie.appendChild(f);
       pie.appendChild(el("p", "cm-aviso-ia", "Es una IA y puede equivocarse: revisa lo importante. No escribas contraseñas, tarjetas ni datos de tu e.firma."));
@@ -285,9 +271,9 @@
   }
   function construye() {
     panel = el("div", "cm-panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Ayuda de Cliks");
-    var cab = el("div", "cm-cab"), t = el("div"); t.appendChild(el("b", "", "Ayuda de Cliks")); subtitulo = el("small", "", "Respuestas al momento"); t.appendChild(subtitulo);
+    var cab = el("div", "cm-cab"), cabT = el("div", "cm-cab-t"), sim = el("img"), t = el("div"); sim.src = "imagenes/simbolo-cliks.svg"; sim.alt = ""; cabT.appendChild(sim); cabT.appendChild(t); t.appendChild(el("b", "", "Ayuda de Cliks")); subtitulo = el("small", "", "Respuestas al momento"); t.appendChild(subtitulo);
     var x = el("button", "cm-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Cerrar"); x.addEventListener("click", cierra);
-    cab.appendChild(t); cab.appendChild(x); panel.appendChild(cab);
+    cab.appendChild(cabT); cab.appendChild(x); panel.appendChild(cab);
     cuerpo = el("div", "cm-cuerpo"); panel.appendChild(cuerpo);
     pie = el("div", "cm-pie"); panel.appendChild(pie); pintaPie();
     document.body.appendChild(panel); lista();

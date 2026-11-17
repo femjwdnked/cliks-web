@@ -15,7 +15,7 @@
 
   // Las dudas de quien visita el sitio. Cada respuesta son párrafos; un trozo puede ser texto o un enlace {t, h}.
   var FAQ = [
-    { p: "¿Qué es Cliks?", r: [["Es una app para Mac y Windows que baja por ti, con la e.firma, los documentos del SAT de tus clientes (opinión de cumplimiento y constancia de situación fiscal) y te avisa cuándo vence cada e.firma. Todo queda en tu computadora."]] },
+    { p: "¿Qué es Cliks?", r: [["Es una app para Mac y Windows que baja por ti, con la e.firma, los documentos del SAT de tus clientes (opinión de cumplimiento y constancia de situación fiscal) y te avisa cuándo vence cada e.firma. Tu e.firma, tus clientes y tus PDF se quedan en tu computadora."]] },
     { p: "¿Cuánto cuesta y cómo es la prueba?", r: [["Empiezas con ", "7 días gratis", ": hoy no se te cobra nada y puedes cancelar cuando quieras. Los planes y precios están en ", { t: "«Elige cada cuánto quieres pagar»", h: "#seccion-precio" }, "."]] },
     { p: "¿Mi e.firma sale de mi computadora?", r: [["No. Se guarda cifrada en tu computadora y nunca se sube a ningún servidor nuestro: la app entra al portal del SAT desde tu propio equipo."]] },
     { p: "¿Cómo cancelo?", r: [["Sin hablar con nadie, desde ", { t: "este enlace", h: CANCELAR }, ". No se te vuelve a cobrar y conservas el acceso hasta que termine lo que ya pagaste. Si cancelas durante la prueba, no se te cobra."]] },

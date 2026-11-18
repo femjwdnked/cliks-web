@@ -1,0 +1,13 @@
+# Cliks — Consultas SAT
+
+> Programa para contadores en México (Mac y Windows). Con la e.firma de cada cliente, descarga sola del portal del SAT la opinión de cumplimiento y la constancia de situación fiscal, las guarda ordenadas y avisa si alguna opinión sale negativa o si a una e.firma le quedan pocos días.
+
+- La e.firma (.cer, .key y contraseña) se guarda sólo en la computadora del contador, cifrada; no se sube a ningún servidor.
+- Prueba gratis de 7 días; después, suscripción mensual o por varios meses. Una licencia es para una persona.
+- Hecho por Cliks, en México. Contacto: contacto@cliks.mx
+
+## Páginas
+- [Inicio, funciones y precios](https://cliks.mx/): qué hace, videos, preguntas frecuentes y planes vigentes.
+- [Cómo instalar](https://cliks.mx/instalar.html): descarga para Mac o Windows y primeros pasos.
+- [Términos y condiciones](https://cliks.mx/terminos.html)
+- [Aviso de privacidad](https://cliks.mx/privacidad.html)

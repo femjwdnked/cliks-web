@@ -135,10 +135,12 @@
         })
         .catch(function () { fin("No pude conectarme. Revisa tu internet o escríbenos por WhatsApp y una persona te ayuda."); });
     };
+    // retry "never": al primer error ya se cierra la caja (fin); si Turnstile reintentara solo, buscaría la caja borrada
+    // y dejaba en la consola «Nothing to reset found for provided container».
     var dibuja = function () {
       try {
         caja = el("div", "cm-filtro"); caja.style.cssText = "margin:6px 0"; (cuerpo || document.body).appendChild(caja);
-        id = window.turnstile.render(caja, { sitekey: TURNSTILE_SITEKEY, action: "chat", appearance: "interaction-only", language: "es",
+        id = window.turnstile.render(caja, { sitekey: TURNSTILE_SITEKEY, action: "chat", appearance: "interaction-only", language: "es", retry: "never",
           callback: canjear, "error-callback": function () { fin(NO_PERSONA); }, "expired-callback": function () { fin(NO_PERSONA); } });
       } catch (e) { fin(NO_PERSONA); }
     };

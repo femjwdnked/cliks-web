@@ -893,6 +893,13 @@
   }
   window.addEventListener("pageshow", restablecerBotonDePago);
 
+  // Un temblor corto en lo que hay que corregir (el estilo vive en tema.css y respeta «reducir movimiento»).
+  function temblar(el) {
+    if (!el) return;
+    el.classList.remove("tiembla"); void el.offsetWidth; el.classList.add("tiembla");
+    el.addEventListener("animationend", () => el.classList.remove("tiembla"), { once: true });
+  }
+
   async function pagar() {
     const correo = document.getElementById("correo").value.trim();
     const errorEl = document.getElementById("error");
@@ -903,6 +910,7 @@
     if (!correo.includes("@") || !correo.includes(".")) {
       errorEl.textContent = "Escribe un correo válido.";
       errorEl.style.display = "block";
+      temblar(document.getElementById("correo"));
       return;
     }
     // La ley pide consentimiento expreso e informado para el cargo
@@ -911,6 +919,7 @@
     if (!document.getElementById("acepto").checked) {
       errorEl.textContent = "Para continuar, acepta los términos y el cargo recurrente.";
       errorEl.style.display = "block";
+      temblar(document.getElementById("acepto").closest("label") || document.getElementById("acepto"));
       return;
     }
 

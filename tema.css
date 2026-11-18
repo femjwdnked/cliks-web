@@ -57,3 +57,14 @@ body .cm-btn.co { background: #ffffff; border-color: rgba(0,0,0,.12); }
   background: #ffffff url("imagenes/simbolo-cliks.svg") center / 50% no-repeat;
   box-shadow: 0 0 0 .5px rgba(0,0,0,.10), 0 12px 28px -12px rgba(0,0,0,.28);
 }
+
+/* 17-nov-2026 («10 trucos de animación»): al apretar, el botón de enviar del chat se encoge a .97 como los demás;
+   un campo con error tiembla un instante (con transform, sin mover nada alrededor). Nada de esto si la persona
+   pidió menos movimiento. */
+body .cm-form button { transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }
+body .cm-form button:active { transform: scale(.97); }
+@media (prefers-reduced-motion: no-preference) {
+  .tiembla { animation: tiembla 280ms cubic-bezier(.36, .07, .19, .97); }
+}
+@keyframes tiembla { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }

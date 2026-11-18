@@ -132,6 +132,8 @@
   <h2>Panel de control</h2>
   <p>Escribe la llave para ver los datos de Cliks.</p>
   <input type="password" id="campo-llave" placeholder="Llave del panel" autofocus>
+  <p id="aviso-codigo" style="display:none; margin:12px 0 8px;"></p>
+  <input type="text" id="campo-codigo" placeholder="Código de 6 dígitos" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="display:none;">
   <button id="boton-entrar" onclick="entrar()">Entrar</button>
   <div class="error" id="error-llave"></div>
 </div>
@@ -371,17 +373,17 @@
         const fila = document.createElement("tr");
         const usos = c.limite_usos ? `${c.usos} / ${c.limite_usos}` : `${c.usos}`;
         fila.innerHTML = `
-          <td><strong>${c.codigo}</strong></td>
-          <td>${c.descuento}</td>
-          <td>${c.aplica}</td>
-          <td>${usos}</td>
+          <td><strong>${esc(c.codigo)}</strong></td>
+          <td>${esc(c.descuento)}</td>
+          <td>${esc(c.aplica)}</td>
+          <td>${esc(usos)}</td>
           <td><button class="boton-desactivar">Desactivar</button></td>
         `;
         fila.querySelector(".boton-desactivar").onclick = (e) => desactivarCodigo(c.id, c.codigo, e.target);
         cuerpo.appendChild(fila);
       }
     } catch (err) {
-      cuerpo.innerHTML = `<tr><td colspan="5" class="sin-datos">No se pudieron cargar: ${err.message}</td></tr>`;
+      cuerpo.innerHTML = `<tr><td colspan="5" class="sin-datos">No se pudieron cargar: ${esc(err.message)}</td></tr>`;
     }
   }
 
@@ -468,6 +470,12 @@
     e.style.display = "block";
   }
 
+  // Todo lo que viene de clientes (su correo, por ejemplo) se pinta como TEXTO, nunca como HTML: un correo con
+  // etiquetas escondidas podía correr código dentro del panel y llevarse la sesión (revisión 17-nov-2026).
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
   async function pedirResumen(llave) {
     const r = await fetch(SERVIDOR + "/admin/resumen", {
       headers: { Authorization: "Bearer " + llave },
@@ -500,10 +508,10 @@
       const clase = claseEstado(c.estado);
       const puedeCancelar = c.estado === "active" || c.estado === "trialing" || c.estado === "past_due";
       fila.innerHTML = `
-        <td>${c.correo}</td>
+        <td>${esc(c.correo)}</td>
         <td><span class="estado ${clase}">${ESTADOS[c.estado] || "Sin suscripción"}</span></td>
-        <td>${c.duracion_meses} mes(es)</td>
-        <td>${c.asientos}</td>
+        <td>${esc(c.duracion_meses)} mes(es)</td>
+        <td>${esc(c.asientos)}</td>
         <td>${c.verificado ? "Sí" : "No"}</td>
         <td>${formatearFecha(c.proximo_cobro)}</td>
         <td>${puedeCancelar ? '<button class="boton-cancelar">Cancelar</button>' : ""}</td>
@@ -529,26 +537,53 @@
     }
   }
 
+  // Entrar en dos pasos (17-nov-2026): la llave, y luego el código que llega al correo del dueño. Lo que se guarda en
+  // este navegador ya no es la llave sino una SESIÓN de 12 horas. Si el servidor todavía no tiene los dos pasos
+  // (404), se entra como antes, con la llave sola.
+  let pasoCodigo = false;
+  async function postar(ruta, cuerpo) {
+    const r = await fetch(SERVIDOR + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.detail || ("Error " + r.status)); e.status = r.status; throw e; }
+    return d;
+  }
   async function entrar() {
     const llave = document.getElementById("campo-llave").value.trim();
+    const codigo = document.getElementById("campo-codigo").value.trim();
     const boton = document.getElementById("boton-entrar");
     document.getElementById("error-llave").style.display = "none";
-    if (!llave) {
-      mostrarError("Escribe la llave.");
-      return;
-    }
+    if (!llave) { mostrarError("Escribe la llave."); return; }
+    if (pasoCodigo && !codigo) { mostrarError("Escribe el código que te llegó por correo."); return; }
     boton.disabled = true;
     boton.textContent = "Entrando...";
     try {
-      const datos = await pedirResumen(llave);
-      localStorage.setItem(LLAVE_GUARDADA, llave);
+      let sesion = llave, corta = false;
+      try {
+        const d = pasoCodigo ? await postar("/admin/confirmar", { llave, codigo }) : await postar("/admin/entrar", { llave });
+        if (d.pide_codigo) {
+          pasoCodigo = true;
+          const aviso = document.getElementById("aviso-codigo");
+          aviso.textContent = "Te mandamos un código a " + (d.correo || "tu correo") + ". Escríbelo aquí (vale 10 minutos).";
+          aviso.style.display = "block";
+          const campo = document.getElementById("campo-codigo");
+          campo.style.display = "block"; campo.focus();
+          boton.disabled = false; boton.textContent = "Confirmar código";
+          return;
+        }
+        sesion = d.sesion; corta = !!d.llave_corta;
+      } catch (err) {
+        if (err.status !== 404) throw err;           // servidor viejo: sigue con la llave sola
+      }
+      const datos = await pedirResumen(sesion);
+      localStorage.setItem(LLAVE_GUARDADA, sesion);
       document.getElementById("pantalla-llave").style.display = "none";
       document.getElementById("panel").style.display = "block";
       pintar(datos);
+      if (corta) alert("Tu llave del panel es corta. Pon una nueva de 32 caracteres o más en Render (variable ADMIN_TOKEN).");
     } catch (err) {
-      mostrarError(err.message === "Llave incorrecta." ? "Llave incorrecta." : "No se pudo conectar: " + err.message);
+      mostrarError(err.message === "Llave incorrecta." || err.message === "Código incorrecto." ? err.message : "No se pudo entrar: " + err.message);
       boton.disabled = false;
-      boton.textContent = "Entrar";
+      boton.textContent = pasoCodigo ? "Confirmar código" : "Entrar";
     }
   }
 
@@ -557,9 +592,18 @@
     document.getElementById("panel").style.display = "none";
     document.getElementById("pantalla-llave").style.display = "block";
     document.getElementById("campo-llave").value = "";
+    document.getElementById("campo-codigo").value = "";
+    document.getElementById("campo-codigo").style.display = "none";
+    document.getElementById("aviso-codigo").style.display = "none";
+    pasoCodigo = false;
+    document.getElementById("boton-entrar").textContent = "Entrar";
+    document.getElementById("boton-entrar").disabled = false;
   }
 
   document.getElementById("campo-llave").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") entrar();
+  });
+  document.getElementById("campo-codigo").addEventListener("keydown", (e) => {
     if (e.key === "Enter") entrar();
   });
 

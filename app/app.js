@@ -1,0 +1,878 @@
+/* Cliks en el celular (cliks.mx/app).
+ *
+ * Ves a tus clientes desde el celular, sin instalar nada de las tiendas: es una página que se agrega a la pantalla de
+ * inicio. Sólo para VER: el celular no entra al SAT, no descarga nada y nunca tiene tu e.firma.
+ *
+ * Cómo se conecta con la computadora (igual que la app de celular que ya estaba planeada):
+ *   - En la computadora, Cliks → Configuración → Celular muestra un código QR: «CLIKS1:<llave>.<secreto>.<correo>».
+ *   - La LLAVE abre el resumen cifrado. Viaja sólo dentro del QR (después del «#» del enlace, que el navegador nunca
+ *     manda a ningún servidor) y se guarda aquí, en este celular, sin poder sacarla de nuevo.
+ *   - El SECRETO es con lo que este celular le pide al servidor de Cliks el resumen. El servidor sólo guarda su huella.
+ *   - El servidor guarda el resumen ya cifrado por la computadora (AES-256-GCM). No puede leerlo.
+ * Lo que trae el resumen: nombre y RFC de cada cliente, si su opinión salió positiva o negativa y cuándo, la fecha de
+ * su constancia, cuándo vence su e.firma y si está marcado como favorito. Nunca: e.firma, contraseñas ni PDF.
+ */
+(() => {
+'use strict';
+
+// ───────────── Constantes ─────────────
+const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+// Sólo le habla al servidor de Cliks: un código QR falso no puede mandar este celular a otro lado.
+const SERVIDOR = LOCAL ? 'http://127.0.0.1:8799' : 'https://servidor-licencias-37nv.onrender.com';
+const PREFIJO = 'CLIKS1:';
+const CORREO_AYUDA = 'contacto@cliks.mx';
+const DIA = 864e5;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fecha = (d) => `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`;
+const fechaCorta = (d) => `${d.getDate()} ${MESES[d.getMonth()]}`;
+const hora = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const soloDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const diasHasta = (d) => (d ? Math.round((soloDia(d) - hoy0()) / DIA) : null);
+const enDias = (n) => new Date(hoy0().getTime() + n * DIA);
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const escapar = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const norm = (x) => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// "2026-11-28 08:24:58" o "2026-12-30" (hora de la computadora) → fecha local.
+function deFecha(t) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(String(t || ''));
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) : null;
+}
+// "hoy a las 8:24", "ayer a las 8:24", "el 3 nov a las 8:24"
+function cuandoFue(d) {
+  if (!d) return '';
+  const k = -diasHasta(d);
+  if (k === 0) return `hoy a las ${hora(d)}`;
+  if (k === 1) return `ayer a las ${hora(d)}`;
+  return `el ${d.getFullYear() === new Date().getFullYear() ? fechaCorta(d) : fecha(d)}`;
+}
+
+const UA = navigator.userAgent;
+const ES_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ES_ANDROID = /Android/.test(UA);
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+const SIMBOLO = '<svg viewBox="-104 -104 208 208" aria-hidden="true"><g fill="#2f6fed" stroke="#2f6fed" stroke-width="3" stroke-linejoin="round"><path d="M-16.6-100H16.6L9.5 0 16.6 100H-16.6L-9.5 0Z"/><path transform="rotate(60)" d="M-16.6-100H16.6L9.5 0 16.6 100H-16.6L-9.5 0Z"/><path transform="rotate(120)" d="M-16.6-100H16.6L9.5 0 16.6 100H-16.6L-9.5 0Z"/></g></svg>';
+const s = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PIN = '<path d="M15 3l6 6-2.5 1-3.6 3.6.6 4.4-1.5 1.5-4-4L5 20.5 3.5 19l4.9-5L4.5 10 6 8.5l4.4.6L14 5.5z"/>';
+const IC = {
+  buscar: s('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', 2.2),
+  atras: s('<path d="M15 5l-7 7 7 7"/>', 2.4),
+  ancla: `<svg class="ancla" viewBox="0 0 24 24" fill="currentColor" aria-label="Favorito">${PIN}</svg>`,
+  doc: s('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'),
+  compartir: s('<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/>', 1.9),
+  alerta: s('<path d="M12 3.8L2.8 19.6h18.4z"/><path d="M12 10v4.3"/><path d="M12 17h.01"/>', 2),
+  ok: s('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4),
+  llave: s('<circle cx="8" cy="15" r="3.8"/><path d="M10.8 12.2L19 4M15.5 7.5l2.2 2.2M13.3 9.7l2 2"/>', 2),
+  candado: s('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', 2),
+  sobre: s('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>', 1.9),
+  reloj: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 1.9),
+  mas: s('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>', 1.9),
+  salir: s('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16l-4-4 4-4M6 12h10"/>', 1.9),
+  cerrar: s('<path d="M6 6l12 12M18 6L6 18"/>', 2.4),
+  papel: s('<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h4"/>', 1.9),
+  flecha: '<svg class="flecha" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
+  hoy: s('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>', 1.8),
+  clientes: s('<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.7-3.3 3.2-5 6-5s5.3 1.7 6 5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16.5 14.6c2.3.2 4 1.7 4.5 4.4"/>', 1.8),
+  ajustes: s('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>', 1.8),
+};
+const COLORES = [['#5b8def', '#2f6fed'], ['#a07cf0', '#7b5ae6'], ['#f07ab0', '#e2558f'], ['#4fc58a', '#2fa66b'], ['#f59a5b', '#ef6f3c'], ['#38bfd0', '#1d9db0'], ['#7d8cf2', '#5463e6']];
+const color = (rfc) => { let h = 0; for (const c of rfc) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [a, b] = COLORES[h % COLORES.length]; return `linear-gradient(145deg,${a},${b})`; };
+const ico = (c, svg) => `<span class="ico ${c}-f">${svg}</span>`;
+
+// ───────────── Lo guardado en este celular (IndexedDB) ─────────────
+// La llave se guarda como llave del navegador «no extraíble»: sirve para abrir el resumen, pero ni esta misma página
+// puede volver a sacarla en texto. Lo que se guarda del resumen es la versión CIFRADA; se abre al momento de verla.
+const MEMORIA = new Map();            // por si el navegador no deja guardar (modo privado antiguo)
+let bdP = null;
+function bd() {
+  if (!bdP) bdP = new Promise((ok, no) => {
+    try {
+      const r = indexedDB.open('cliks', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('cosas');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
+    } catch (e) { no(e); }
+  });
+  return bdP;
+}
+async function guardado(clave) {
+  try {
+    const b = await bd();
+    return await new Promise((ok, no) => { const q = b.transaction('cosas').objectStore('cosas').get(clave); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  } catch (e) { return MEMORIA.get(clave); }
+}
+async function guardar(clave, valor) {
+  try {
+    const b = await bd();
+    await new Promise((ok, no) => { const t = b.transaction('cosas', 'readwrite'); t.objectStore('cosas').put(valor, clave); t.oncomplete = ok; t.onerror = () => no(t.error); t.onabort = () => no(t.error); });
+    MEMORIA.delete(clave);
+    return true;
+  } catch (e) { MEMORIA.set(clave, valor); return false; }
+}
+async function borrarTodo() {
+  MEMORIA.clear();
+  try {
+    const b = await bd();
+    await new Promise((ok, no) => { const t = b.transaction('cosas', 'readwrite'); t.objectStore('cosas').clear(); t.oncomplete = ok; t.onerror = () => no(t.error); });
+  } catch (e) { /* nada guardado: igual queda limpio */ }
+}
+
+// ───────────── El código de la computadora y el cifrado ─────────────
+const deB64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const deB64url = (t) => deB64(t.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (t.length % 4)) % 4));
+
+class CodigoMalo extends Error {}
+// Acepta el código solo o el enlace completo del QR (https://cliks.mx/c#CLIKS1:…).
+function leerCodigo(texto) {
+  let t = String(texto || '').trim();
+  try { t = decodeURIComponent(t); } catch (e) { /* ya venía sin códigos %xx */ }
+  const i = t.toUpperCase().indexOf(PREFIJO);
+  if (i < 0) throw new CodigoMalo('Ese no es un código de Cliks.');
+  const resto = t.slice(i + PREFIJO.length).split(/\s/)[0];
+  const p1 = resto.indexOf('.'), p2 = resto.indexOf('.', p1 + 1);
+  if (p1 < 1 || p2 < 0) throw new CodigoMalo('El código está incompleto. Genera uno nuevo en tu computadora.');
+  const llaveTxt = resto.slice(0, p1), secreto = resto.slice(p1 + 1, p2), correo = resto.slice(p2 + 1).trim().toLowerCase();
+  let llave = null;
+  try { llave = /^[A-Za-z0-9_-]+$/.test(llaveTxt) ? deB64url(llaveTxt) : null; } catch (e) { llave = null; }
+  if (!llave || llave.length !== 32 || !/^[A-Za-z0-9_-]{22,64}$/.test(secreto) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    throw new CodigoMalo('El código no es válido. Genera uno nuevo en tu computadora.');
+  }
+  return { correo, secreto, llave };
+}
+const importarLlave = (bytes) => crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['decrypt']);
+async function llaveDe(c) { return c.llave instanceof CryptoKey ? c.llave : importarLlave(deB64(c.llaveCruda)); }
+// Igual que en la computadora: el resumen de una cuenta no sirve pasado a otra ni con otra versión.
+async function abrirResumen(c, paquete) {
+  const aad = new TextEncoder().encode(`cliks-resumen-v1|${c.correo}|${paquete.version}`);
+  const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(paquete.nonce), additionalData: aad, tagLength: 128 }, await llaveDe(c), deB64(paquete.cifrado));
+  return JSON.parse(new TextDecoder().decode(claro));
+}
+
+// ───────────── Hablar con el servidor de Cliks ─────────────
+class ErrorServidor extends Error { constructor(m, codigo) { super(m); this.codigo = codigo; } }
+const MENSAJES = {
+  401: 'Este celular ya no está conectado. Vuelve a conectarlo con el código de tu computadora.',
+  403: 'Tu suscripción de Cliks no está activa.',
+  404: 'La versión para celular todavía no está encendida. Intenta más tarde.',
+  429: 'Demasiados intentos. Espera unos minutos.',
+};
+async function pedir(ruta, cuerpo) {
+  const corta = new AbortController(), reloj = setTimeout(() => corta.abort(), 70000);  // el servidor puede tardar en despertar
+  let r;
+  try {
+    r = await fetch(SERVIDOR + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
+      cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: corta.signal });
+  } catch (e) { throw new ErrorServidor('Sin conexión. Revisa tu internet.', 0); } finally { clearTimeout(reloj); }
+  let datos = {};
+  try { datos = await r.json(); } catch (e) { datos = {}; }
+  if (!r.ok) throw new ErrorServidor(MENSAJES[r.status] || 'Algo falló. Intenta de nuevo en un momento.', r.status);
+  return datos;
+}
+const bajarResumen = (c) => pedir('/sincronizacion/resumen/bajar', { correo: c.correo, token_celular: c.secreto });
+
+// ───────────── Los datos ─────────────
+let cuenta = null;         // lo guardado: {correo, secreto, llave | llaveCruda, ultimo}
+let modo = 'cargando';     // 'conectado' | 'ejemplo' | 'sin'
+let CLIENTES = [];
+let generado = null;       // cuándo armó la computadora el resumen
+
+function deResumen(r) {
+  const lista = Array.isArray(r && r.clientes) ? r.clientes : [];
+  return lista.filter((x) => x && x.rfc).map((x) => {
+    const op = x.opinion || null, venceF = deFecha(x.efirma_vence);
+    const res = op && op.resultado === 'Negativo' ? 'Negativo' : op && op.resultado === 'Positivo' ? 'Positivo' : null;
+    return { rfc: String(x.rfc), nombre: String(x.nombre || x.rfc), fav: !!x.favorito, venceF, vence: diasHasta(venceF),
+      res, resF: op ? deFecha(op.fecha) : null, consF: x.constancia ? deFecha(x.constancia.fecha) : null };
+  });
+}
+function usarResumen(r) {
+  CLIENTES = deResumen(r);
+  generado = deFecha(r && r.generado);
+}
+// Los mismos 7 clientes de ejemplo de la demostración.
+function datosDeEjemplo() {
+  const a630 = (d) => { const x = enDias(d); x.setHours(6, 30); return x; };
+  const L = [
+    ['FSJ010203AB4', 'Ferretería San José', 'Negativo', 210, 0, 40], ['TRS040506CD7', 'Transportes Rápidos del Sur', 'Positivo', 9, 0, 95],
+    ['PEL070809EF1', 'Panadería La Espiga', 'Positivo', 22, 0, 40, true], ['CDV101112GH2', 'Consultores del Valle', 'Positivo', 340, 0, 12, true],
+    ['TMH131415IJ3', 'Taller Mecánico Hernández', 'Positivo', 420, -1, 40], ['CDS161718KL5', 'Clínica Dental Sonrisa', 'Positivo', -4, 0, 20],
+    ['ECN192021MN6', 'Estudio Creativo Norte', 'Positivo', 150, 0, 33],
+  ];
+  CLIENTES = L.map(([rfc, nombre, res, vence, dia, cons, fav]) => ({ rfc, nombre, res, fav: !!fav, venceF: enDias(vence), vence, resF: a630(dia), consF: enDias(-cons) }));
+  generado = a630(0);
+}
+
+const porRfc = (r) => CLIENTES.find((c) => c.rfc === r);
+const neg = (c) => c.res === 'Negativo';
+const pos = (c) => c.res === 'Positivo';
+const opinion = (c) => (neg(c) ? { t: 'Negativa', cls: 'rojo' } : pos(c) ? { t: 'Positiva', cls: 'verde' } : { t: 'Sin opinión', cls: 'tenue' });
+const vencida = (c) => c.vence !== null && c.vence < 0;
+const porVencer = (c) => c.vence !== null && c.vence >= 0 && c.vence <= 30;
+const pendiente = (c) => neg(c) || vencida(c) || porVencer(c);
+function consejo(c) {
+  if (neg(c)) return { t: 'Revisa sus declaraciones y adeudos', s: 'Mientras tenga pendientes con el SAT, la opinión seguirá saliendo negativa.', cls: 'rojo' };
+  if (vencida(c)) return { t: 'Renueva su e.firma en el SAT', s: 'Sin e.firma vigente, Cliks no puede descargar sus documentos.', cls: 'rojo' };
+  if (porVencer(c)) return { t: 'Renueva su e.firma pronto', s: 'Al vencer, Cliks ya no podrá descargar sus documentos.', cls: '' };
+  return null;
+}
+const av = (c, cls = '') => `<span class="av ${cls}" style="background:${color(c.rfc)}" aria-hidden="true">${escapar(c.nombre.trim()[0] || '?')}</span>`;
+function estado(c) {
+  if (neg(c)) return ['Opinión negativa', 'rojo'];
+  if (vencida(c)) return ['e.firma vencida', 'rojo'];
+  if (porVencer(c)) return [c.vence === 0 ? 'Vence hoy' : `Vence en ${plural(c.vence, 'día', 'días')}`, 'ambar'];
+  if (c.venceF) return [`Vence ${MESES[c.venceF.getMonth()]} ${c.venceF.getFullYear()}`, 'tenue'];
+  return pos(c) ? ['Positiva', 'verde'] : ['Sin opinión', 'tenue'];
+}
+function fila(c) {
+  const [t, cls] = estado(c), nombre = escapar(c.nombre);
+  return `<button class="fila" data-rfc="${escapar(c.rfc)}">${av(c)}<span class="datos"><span class="nom">${c.fav ? nombre.replace(/(\S+)$/, `<span style="white-space:nowrap">$1${IC.ancla}</span>`) : nombre}</span></span>
+    <span class="der ${cls}">${t}</span></button>`;
+}
+const urgencia = (c) => (neg(c) ? 0 : vencida(c) ? 1 : porVencer(c) ? 2 : 3);
+const venceOrden = (c) => (c.vence === null ? 1e9 : c.vence);
+const ordenar = (l) => [...l].sort((a, b) => urgencia(a) - urgencia(b) || venceOrden(a) - venceOrden(b) || a.nombre.localeCompare(b.nombre, 'es'));
+const alfa = (l) => [...l].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const conOpinion = () => CLIENTES.filter((c) => c.res);
+
+// Cabecera: título chico al centro que aparece cuando el título grande sale de la vista.
+const cab = (titulo, conAtras = true, der = '') => `<header class="fcab">${conAtras ? `<button class="ic-btn" data-atras aria-label="Atrás">${IC.atras}</button>` : '<span></span>'}<div class="t" aria-hidden="true">${escapar(titulo)}</div><div class="fder">${der}</div></header>`;
+
+// ───────────── Pantallas ─────────────
+const P = {};
+const GRUPOS = {
+  neg: ['Opinión negativa', 'rojo', neg],
+  vencida: ['e.firma vencida', 'rojo', (c) => !neg(c) && vencida(c)],
+  porvencer: ['e.firma por vencer', 'ambar', (c) => !neg(c) && porVencer(c)],
+};
+let sinBanner = false;
+try { sinBanner = localStorage.getItem('cliks-sin-banner') === '1'; } catch (e) {}
+
+function banner() {
+  if (modo === 'ejemplo') {
+    return `<div class="banner"><button class="banner-ir" data-ir="conectar">${ico('azul', IC.llave)}<span class="txt"><b>Estos son clientes de ejemplo</b>Conecta tu computadora para ver los tuyos.</span>${IC.flecha}</button></div>`;
+  }
+  if (instalada() || sinBanner || !(ES_IOS || ES_ANDROID)) return '';
+  return `<div class="banner"><button class="banner-ir" data-ir="instalar">${ico('azul', IC.mas)}<span class="txt"><b>Tenla como app</b>Agrégala a tu pantalla de inicio.</span></button><button class="banner-x" data-acc="sin-banner" aria-label="Ahora no">${IC.cerrar}</button></div>`;
+}
+function cuandoActualizado() {
+  if (modo === 'ejemplo') return 'Clientes de ejemplo';
+  return generado ? `Actualizado ${cuandoFue(generado)}` : 'Sin datos todavía';
+}
+P.hoy = () => {
+  const tot = CLIENTES.length;
+  const head = `${cab('Hoy', false, tot ? `<button class="ic-btn solo-compacta" data-ir="buscar" aria-label="Buscar">${IC.buscar}</button>` : '')}<div class="jalar" aria-hidden="true">${SIMBOLO}</div>
+    <div class="pad"><h1 data-titulo>Hoy</h1><div class="cuando" data-actualizado>${cuandoActualizado()}</div>`;
+  if (!tot) {
+    return `${head}${banner()}<div class="vacio">Tu computadora todavía no ha mandado a tus clientes.<br>Cliks los manda solo después de cada descarga; también puedes abrir Cliks en tu computadora y descargar.</div></div>`;
+  }
+  const positivas = CLIENTES.filter(pos).length;
+  const viejo = modo === 'conectado' && generado && -diasHasta(generado) >= 2
+    ? `<div class="antiguo"><b>Tu computadora no ha mandado nada desde ${cuandoFue(generado)}.</b> Revisa que esté prendida y con Cliks instalada.</div>` : '';
+  const ICG = { neg: ['rojo', IC.alerta], vencida: ['rojo', IC.llave], porvencer: ['ambar', IC.reloj] };
+  const grupos = Object.entries(GRUPOS).map(([k, [t, , f]]) => [k, t, CLIENTES.filter(f).length]).filter((g) => g[2]);
+  const ops = conOpinion(), nHoy = ops.filter((c) => diasHasta(c.resF) === 0).length;
+  const ultima = ops.reduce((m, c) => (c.resF && (!m || c.resF > m) ? c.resF : m), null);
+  const subOps = nHoy ? `${plural(nHoy, 'descargada', 'descargadas')} hoy` : ultima ? `Última descarga ${cuandoFue(ultima)}` : '';
+  return `${head}
+      <button class="barra-busca" data-ir="buscar">${IC.buscar}<span>Buscar cliente o RFC</span></button>
+      ${banner()}${viejo}
+      <div class="resumen">
+        <div class="lbl">Opiniones positivas</div>
+        <div class="num">${positivas} <span>de ${tot}</span></div>
+        <div class="tira" aria-hidden="true">${ordenar(CLIENTES).map((c, k) => `<i class="${neg(c) ? 'n' : pos(c) ? '' : 's'}" style="--k:${k}"></i>`).join('')}</div>
+      </div>
+      <h2 class="sec">Por atender</h2>
+      ${grupos.length ? `<div class="grupo-ios con-ico">${grupos.map(([k, t, cu]) => `<button class="celda" data-grupo="${k}">${ico(...ICG[k])}<span class="txt">${t}</span><b>${cu}</b>${IC.flecha}</button>`).join('')}</div>`
+        : '<div class="vacio">Nada pendiente. Todos tus clientes están al día.</div>'}
+      ${ops.length ? `<h2 class="sec">Documentos</h2>
+      <div class="grupo-ios con-ico">
+        <button class="celda" data-ir="docs">${ico('azul', IC.doc)}<span class="txt">Opiniones de cumplimiento<small>${subOps}</small></span>${IC.flecha}</button>
+      </div>` : ''}
+    </div>`;
+};
+P.grupo = (k) => {
+  const [t, , f] = GRUPOS[k];
+  return `${cab(t)}<div class="pad"><h1 data-titulo>${t}</h1><div style="height:14px"></div>
+    <div class="lista">${ordenar(CLIENTES.filter(f)).map(fila).join('')}</div></div>`;
+};
+
+// Opiniones: buscador fijo arriba, «Negativas primero | A a la Z» y, en A-Z, índice de letras al lado.
+let ordenDocs = 'urgente';
+P.docs = () => `${cab('Opiniones')}<div class="indice-ancla"><div class="indice" data-indice aria-label="Ir a la letra"></div></div>
+  <div class="pad"><h1 data-titulo>Opiniones</h1><div class="cuando">${plural(conOpinion().length, 'opinión de cumplimiento', 'opiniones de cumplimiento')}</div>
+  <div class="herr"><label class="buscar">${IC.buscar}<input type="search" data-qdocs placeholder="Nombre o RFC" autocomplete="off" aria-label="Buscar por nombre o RFC"></label>
+    <div class="seg" role="group" aria-label="Orden">${[['urgente', 'Negativas primero'], ['az', 'A a la Z']].map(([k, t]) => `<button data-orden="${k}" aria-pressed="${k === ordenDocs}">${t}</button>`).join('')}</div></div>
+  <div data-docs></div></div>`;
+function pintarDocs(p) {
+  const q = norm(($('[data-qdocs]', p).value || '').trim()), caja = $('[data-docs]', p), idx = $('[data-indice]', p);
+  const l = conOpinion().filter((c) => !q || norm(c.nombre).includes(q) || norm(c.rfc).includes(q));
+  const filaDoc = (c, conEstado) => { const o = opinion(c); return `<button class="renglon" data-rfc="${escapar(c.rfc)}">${av(c, 'chico')}<span>${escapar(c.nombre)}${conEstado ? '' : `<small class="rfc-chico">${escapar(c.rfc)}</small>`}</span>${conEstado ? `<b class="${o.cls}">${o.t}</b>` : ''}${IC.flecha}</button>`; };
+  idx.innerHTML = ''; caja.className = '';
+  if (!l.length) { caja.innerHTML = `<div class="vacio">Ninguna opinión coincide con “${escapar(q)}”.<br>Prueba con parte del nombre o del RFC.</div>`; return; }
+  if (ordenDocs === 'az') {
+    const g = {};
+    alfa(l).forEach((c) => { (g[letraDe(c)] = g[letraDe(c)] || []).push(c); });
+    caja.className = 'az';
+    caja.innerHTML = Object.entries(g).map(([k, cs]) => `<h2 class="mes letra" data-letra="${escapar(k)}">${escapar(k)}</h2><div class="lista">${cs.map((c) => filaDoc(c, true)).join('')}</div>`).join('');
+    if (!q) idx.innerHTML = Object.keys(g).map((k) => `<span data-a="${escapar(k)}">${escapar(k)}</span>`).join('');
+    return;
+  }
+  const negs = alfa(l.filter(neg)), posi = alfa(l.filter((c) => !neg(c)));
+  caja.innerHTML = [['Negativas', negs, 'rojo'], ['Positivas', posi, 'verde']].filter((x) => x[1].length)
+    .map(([t, cs, cls]) => `<h2 class="mes"><span class="${cls}">${t}</span> ${cs.length}</h2><div class="lista">${cs.map((c) => filaDoc(c, false)).join('')}</div>`).join('');
+}
+// La letra del índice: sin acento (Á va con la A), pero la Ñ es su propia letra, como en los contactos del iPhone.
+function letraDe(c) {
+  const x = (c.nombre.trim()[0] || '#').toUpperCase();
+  if (x === 'Ñ') return 'Ñ';
+  const k = norm(x).toUpperCase();
+  return /^[A-Z]$/.test(k) ? k : '#';
+}
+function irLetra(p, k) {
+  const h = $$('[data-letra]', p).find((x) => x.dataset.letra === k); if (!h) return;
+  p.scrollTop = h.offsetTop - 44 - $('.herr', p).offsetHeight + 2;
+  $$('.indice span', p).forEach((x) => x.classList.toggle('activa', x.dataset.a === k));
+}
+let letraArr = null;
+document.addEventListener('pointerdown', (e) => {
+  const i = e.target.closest('.indice'); if (!i) return;
+  e.stopPropagation(); i.setPointerCapture(e.pointerId);
+  letraArr = { i, p: i.closest('.pagina'), id: e.pointerId, k: '' };
+  moverLetra(e);
+}, true);
+function moverLetra(e) {
+  const a = letraArr; if (!a || e.pointerId !== a.id) return;
+  const spans = $$('span', a.i), r = a.i.getBoundingClientRect();
+  if (!spans.length) return;
+  const n = Math.max(0, Math.min(spans.length - 1, Math.floor((e.clientY - r.top) / (r.height / spans.length))));
+  const k = spans[n].dataset.a; if (!k || k === a.k) return;
+  a.k = k; irLetra(a.p, k); vibrar(5);
+}
+document.addEventListener('pointermove', moverLetra);
+const soltarLetra = (e) => { if (letraArr && e.pointerId === letraArr.id) { const p = letraArr.p; letraArr = null; setTimeout(() => $$('.indice span', p).forEach((x) => x.classList.remove('activa')), 500); } };
+document.addEventListener('pointerup', soltarLetra); document.addEventListener('pointercancel', soltarLetra);
+
+let filtro = 'todos';
+const FILTROS = { todos: ['Todos', () => true], pend: ['Con pendientes', pendiente], fav: ['Favoritos', (c) => c.fav] };
+P.clientes = () => `${cab('Clientes', false)}<div class="pad"><h1 data-titulo>Clientes</h1>
+    <label class="buscar">${IC.buscar}<input type="search" data-buscar placeholder="Nombre o RFC" autocomplete="off" aria-label="Buscar por nombre o RFC"></label>
+    <div class="filtros" role="group" aria-label="Mostrar">${Object.entries(FILTROS).map(([k, [t]]) => `<button data-f="${k}" aria-pressed="${k === filtro}">${t}</button>`).join('')}</div>
+    <div data-lista></div></div>`;
+function pintarLista(p) {
+  const q = norm(($('[data-buscar]', p)?.value || '').trim());
+  const l = ordenar(CLIENTES.filter(FILTROS[filtro][1])).filter((c) => !q || norm(c.nombre).includes(q) || norm(c.rfc).includes(q));
+  $('[data-lista]', p).innerHTML = l.length ? `<div class="lista">${l.map(fila).join('')}</div>`
+    : `<div class="vacio">${q ? `Ningún cliente coincide con “${escapar(q)}”.<br>Prueba con parte del nombre o del RFC.` : CLIENTES.length ? 'Aquí no hay clientes.' : 'Tu computadora todavía no ha mandado a tus clientes.'}</div>`;
+}
+
+let tema = 'sistema';
+try { tema = localStorage.getItem('cliks-tema') || 'sistema'; } catch (e) {}
+function aplicarTema() {
+  if (tema === 'sistema') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', tema === 'oscuro' ? 'dark' : 'light');
+  try { localStorage.setItem('cliks-tema', tema); } catch (e) {}
+}
+P.ajustes = () => `${cab('Ajustes', false)}<div class="pad"><h1 data-titulo>Ajustes</h1>
+    ${modo === 'conectado'
+      ? `<div class="cuenta fija"><span class="simb">${SIMBOLO}</span><span class="txt"><b class="correo">${escapar(cuenta.correo)}</b><small>Conectado a tu computadora</small></span></div>`
+      : `<button class="cuenta" data-ir="conectar"><span class="simb">${SIMBOLO}</span><span class="txt"><b>Modo de ejemplo</b><small>Conecta tu computadora para ver a tus clientes</small></span>${IC.flecha}</button>`}
+    ${instalada() ? '' : `<div class="grupo-ios con-ico" style="margin-top:16px"><button class="celda" data-ir="instalar">${ico('azul', IC.mas)}<span class="txt">Agregar a pantalla de inicio</span>${IC.flecha}</button></div>`}
+    <h2 class="sub">Apariencia</h2>
+    <div class="grupo-ios temas" role="group" aria-label="Apariencia">${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['sistema', 'Automático']].map(([k, t]) => `<button class="tema-op" data-tema="${k}" aria-pressed="${k === tema}"><span class="mini ${k}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${t}</span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
+    <h2 class="sub">Seguridad</h2>
+    <div class="grupo-ios con-ico"><button class="celda" data-ir="cifrado">${ico('azul', IC.candado)}<span class="txt">Cifrado de punta a punta</span>${IC.flecha}</button></div>
+    <h2 class="sub">Ayuda</h2>
+    <div class="grupo-ios con-ico">
+      <button class="celda" data-acc="correo">${ico('gris', IC.sobre)}<span class="txt">Escríbenos</span><span class="val">${CORREO_AYUDA}</span></button>
+      <a class="celda" href="/privacidad.html" target="_blank" rel="noopener">${ico('gris', IC.papel)}<span class="txt">Aviso de privacidad</span>${IC.flecha}</a>
+    </div>
+    ${modo === 'conectado' ? `<div class="grupo-ios con-ico" style="margin-top:28px"><button class="celda peligro" data-ir="desvincular">${ico('rojo', IC.salir)}<span class="txt">Desvincular este celular</span></button></div>` : ''}
+    <div class="version">Cliks no pertenece al SAT.</div></div>`;
+P.cifrado = () => `${cab('Cifrado')}<div class="pad texto"><span class="grande">${IC.candado}</span><h1 data-titulo>Cifrado de punta a punta</h1>
+    <p>Lo que ves aquí lo cifra tu computadora antes de mandarlo. La llave para abrirlo viaja sólo dentro del código QR, nunca por internet, y se queda guardada en este celular.</p>
+    <p>Tu e.firma, tus contraseñas y los PDF nunca salen de tu computadora: no se copian, no se suben y no llegan a tu celular.</p>
+    <p class="tenue">Ni Cliks puede leer tus datos en el camino.</p></div>`;
+P.desvincular = () => `${cab('Desvincular')}<div class="pad texto"><h1 data-titulo>Desvincular este celular</h1>
+    <p>Este celular deja de ver a tus clientes y se borra lo que guardó. En tu computadora no cambia nada.</p>
+    <p class="tenue">Si es el último celular conectado, Cliks también borra el resumen cifrado que guardaba para ti. Para volver a verlos, conéctalo otra vez con el código de tu computadora.</p>
+    <button class="btn ancho rojo-f presiona" data-acc="desvincular" style="margin-top:22px">Desvincular</button>
+    <button class="btn suave ancho" data-atras>Cancelar</button></div>`;
+
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptInstalar = e; });
+window.addEventListener('appinstalled', () => { promptInstalar = null; aviso('Listo, ya está en tu pantalla de inicio'); });
+let instSO = ES_ANDROID ? 'android' : 'iphone';
+const GLIFO = (svg) => `<span class="glifo">${svg}</span>`;
+P.instalar = () => `${cab('Pantalla de inicio')}<div class="pad"><h1 data-titulo>Agrégala a tu pantalla de inicio</h1>
+    <div class="cuando" style="margin-top:6px">Queda con su ícono, se abre a pantalla completa como cualquier app y no ocupa espacio.</div>
+    ${instalada() ? `<div class="inst-ya">${ico('verde', IC.ok)}<span>Ya la tienes en tu pantalla de inicio.</span></div>` : ''}
+    <div class="seg inst-tabs" role="group" aria-label="Tu celular">${[['iphone', 'iPhone'], ['android', 'Android']].map(([k, t]) => `<button data-so="${k}" aria-pressed="${k === instSO}">${t}</button>`).join('')}</div>
+    <div data-pasos>${pasosInstalar()}</div></div>`;
+function pasosInstalar() {
+  if (instSO === 'android') {
+    return `${promptInstalar ? '<button class="btn ancho presiona" data-acc="instalar" style="margin-top:18px">Instalar Cliks</button>' : ''}
+      <ol class="inst-pasos"><li><span>Abre <b>cliks.mx/app</b> en <b>Chrome</b>.</span></li>
+      <li><span>Toca el menú ${GLIFO('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>')} de arriba a la derecha.</span></li>
+      <li><span>Toca <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>) y luego <b>Instalar</b>.</span></li>
+      <li><span>Ábrela desde el ícono nuevo. Si ya la habías conectado aquí, sigue conectada.</span></li></ol>`;
+  }
+  return `<ol class="inst-pasos"><li><span>Abre <b>cliks.mx/app</b> en <b>Safari</b>.</span></li>
+      <li><span>Toca <b>Compartir</b> ${GLIFO(IC.compartir)}. Si no lo ves, toca primero <b>···</b>.</span></li>
+      <li><span>Baja y toca <b>Agregar a pantalla de inicio</b>, luego <b>Agregar</b>.</span></li>
+      <li><span>Ábrela desde el ícono nuevo y toca <b>Escanear código</b> con el código de tu computadora. El iPhone guarda la app aparte de Safari, por eso se conecta una vez más.</span></li></ol>`;
+}
+
+let mostrarPegado = false;
+P.conectar = (error = '') => `${cab('', modo === 'ejemplo')}
+  <div class="pad"><div class="portada"><div class="simbolo">${SIMBOLO}</div><h2>Cliks</h2>
+      <p>Tus clientes, sus opiniones y sus e.firmas, en tu celular.</p>
+      ${!(ES_IOS || ES_ANDROID) ? '<p class="en-compu">Abre esta página en tu celular: <b>cliks.mx/app</b></p>' : ''}</div>
+    ${error ? `<div class="alerta rojo"><i class="al-ic">${IC.alerta}</i><div><b>No se pudo conectar</b><span>${escapar(error)}</span></div></div>` : ''}
+    <ol class="pasos"><li>En tu computadora abre Cliks y ve a Configuración → Celular.</li><li>Toca «Conectar un celular» y escanea el código que aparece.</li></ol>
+    <button class="btn ancho presiona" data-acc="escanear" style="margin-top:22px">Escanear código</button>
+    <button class="otra" data-acc="pegar" ${mostrarPegado ? 'hidden' : ''}>Pegar el código</button>
+    <form data-form class="pegar" ${mostrarPegado ? '' : 'hidden'} novalidate><input class="campo" data-codigo placeholder="CLIKS1:…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código de conexión">
+      <div class="error-txt" data-err hidden></div>
+      <button class="btn ancho presiona" type="submit">Conectar</button></form>
+    ${modo === 'ejemplo' ? '' : '<button class="btn suave ancho" data-acc="ejemplo">Ver con clientes de ejemplo</button>'}
+    ${instalada() || !(ES_IOS || ES_ANDROID) ? '' : '<button class="otra" data-ir="instalar">Agregar a pantalla de inicio</button>'}
+    <div class="pie-legal">Cliks no pertenece al SAT.</div></div>`;
+P.conectando = () => `<div class="pad cargando-pantalla"><div class="portada"><div class="simbolo">${SIMBOLO}</div><h2>Conectando…</h2>
+    <p>Abriendo los datos que mandó tu computadora. La primera vez puede tardar unos segundos.</p></div></div>`;
+
+P.buscar = () => `<div class="busca-cab"><label class="campo-busca">${IC.buscar}<input type="search" data-q placeholder="Cliente o RFC" autocomplete="off" aria-label="Buscar cliente o RFC"></label><button class="cancelar" data-atras>Cancelar</button></div>
+  <div class="pad" data-res></div>`;
+let recientes = [];
+function pintarBusqueda(p) {
+  const q = norm(($('[data-q]', p).value || '').trim()), caja = $('[data-res]', p);
+  if (!q) { const l = recientes.map(porRfc).filter(Boolean); caja.innerHTML = l.length ? `<h2 class="mes">Recientes</h2><div class="lista">${l.map(fila).join('')}</div>` : ''; return; }
+  const l = ordenar(CLIENTES).filter((c) => norm(c.nombre).includes(q) || norm(c.rfc).includes(q));
+  caja.innerHTML = l.length ? `<h2 class="mes">${plural(l.length, 'cliente', 'clientes')}</h2><div class="lista">${l.map(fila).join('')}</div>`
+    : `<div class="vacio">Ningún cliente coincide con “${escapar(q)}”.<br>Prueba con parte del nombre o del RFC.</div>`;
+}
+
+P.ficha = (c) => {
+  const o = opinion(c), k = consejo(c);
+  const vCls = vencida(c) ? 'rojo' : porVencer(c) ? 'ambar' : '';
+  const vTxt = !c.venceF ? 'Sin registrar' : c.vence < 0 ? `Vencida hace ${plural(-c.vence, 'día', 'días')}` : c.vence === 0 ? 'Vence hoy' : `Vence en ${plural(c.vence, 'día', 'días')}`;
+  const cuando = c.resF ? `Descargada ${cuandoFue(c.resF)}` : 'Se descarga en la próxima consulta de tu computadora';
+  return `${cab(c.nombre)}
+    <div class="pad">
+      <div class="quien" data-titulo>${av(c, 'chico')}<span>${escapar(c.nombre)}${c.fav ? IC.ancla : ''}</span></div>
+      <div class="num sm ${o.cls}">${o.t}</div><div class="cuando">${cuando}</div>
+      ${k ? `<div class="alerta ${k.cls}"><i class="al-ic">${IC.alerta}</i><div><b>${k.t}</b><span>${k.s}</span></div></div>` : ''}
+      <h2 class="sec">Datos</h2>
+      <div class="dato"><span>RFC</span><b class="rfc">${escapar(c.rfc)}</b></div>
+      <div class="dato"><span>e.firma</span><b class="${vCls}">${vTxt}</b></div>
+      ${c.venceF ? `<div class="dato"><span>Fecha de la e.firma</span><b>${fecha(c.venceF)}</b></div>` : ''}
+      <h2 class="sec">Documentos</h2>
+      <div class="dato"><span>Opinión de cumplimiento</span><b>${c.resF ? fecha(c.resF) : '—'}</b></div>
+      <div class="dato"><span>Constancia de situación fiscal</span><b>${c.consF ? fecha(c.consF) : '—'}</b></div>
+      <div class="nota-doc">${IC.candado}<span>Los PDF se quedan en tu computadora. Ábrelos ahí, en Cliks.</span></div>
+    </div>`;
+};
+
+// ───────────── Navegación ─────────────
+const paginas = $('#paginas'), barraEl = $('#barra');
+let pestana = 'hoy', pila = [];
+const lento = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340);
+function nueva(html, empuja, extra = '') {
+  const p = document.createElement('section');
+  p.className = 'pagina ' + extra + (empuja ? ' entra' : ''); p.innerHTML = html;
+  paginas.appendChild(p);
+  const previa = pila[pila.length - 1]; pila.push(p);
+  requestAnimationFrame(() => requestAnimationFrame(() => { p.classList.remove('entra'); p.classList.add('ver'); if (empuja && previa) previa.classList.add('detras'); }));
+  return p;
+}
+function atras() {
+  if (pila.length < 2) return;
+  const p = pila.pop(), previa = pila[pila.length - 1];
+  p.classList.add('entra'); previa.classList.remove('detras');
+  setTimeout(() => p.remove(), lento());
+  if (modo !== 'sin') barraEl.hidden = false;
+  if (pila.length === 1) repintarRaiz();
+}
+function repintarRaiz() {
+  const p = pila[0]; if (!p || modo === 'sin') return;
+  const y = p.scrollTop;
+  if (pestana === 'hoy') p.innerHTML = P.hoy();
+  if (pestana === 'clientes') pintarLista(p);
+  if (pestana === 'ajustes') p.innerHTML = P.ajustes();
+  p.scrollTop = y;
+}
+function irA(t) {
+  pestana = t; paginas.innerHTML = ''; pila = [];
+  const p = nueva(P[t](), false);
+  if (t === 'clientes') pintarLista(p);
+  barraEl.hidden = false;
+  barraEl.innerHTML = [['hoy', 'Hoy'], ['clientes', 'Clientes'], ['ajustes', 'Ajustes']]
+    .map(([k, txt]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ''}>${IC[k]}${txt}</button>`).join('');
+  return p;
+}
+function pantallaSola(html) {
+  paginas.innerHTML = ''; pila = []; barraEl.hidden = true;
+  return nueva(html, false);
+}
+function pantallaConectar(error = '') {
+  modo = 'sin'; CLIENTES = []; generado = null;
+  return pantallaSola(P.conectar(error));
+}
+function entrar() {
+  const p = irA('hoy');
+  p.classList.add('estreno'); setTimeout(() => p.classList.remove('estreno'), 1400);
+}
+
+let tToast;
+function aviso(t, c = 'verde') { const el = $('#toast'); el.innerHTML = `<i class="pt ${c}"></i>${escapar(t)}`; el.classList.add('ver'); clearTimeout(tToast); tToast = setTimeout(() => el.classList.remove('ver'), 2600); }
+
+// ───────────── Conectar, actualizar, desvincular ─────────────
+let conectando = false;
+async function conectarCon(texto) {
+  if (conectando) return;
+  let cod;
+  try { cod = leerCodigo(texto); } catch (e) { return falloAlConectar(e.message || 'Ese no es un código de Cliks.'); }
+  conectando = true;
+  pantallaSola(P.conectando());
+  try {
+    const nc = { correo: cod.correo, secreto: cod.secreto, llave: await importarLlave(cod.llave), ultimo: null };
+    const paquete = await bajarResumen(nc);
+    let resumen = null;
+    if (!paquete.vacio) {
+      try { resumen = await abrirResumen(nc, paquete); } catch (e) { throw new Error('El código no corresponde a lo que mandó tu computadora. Genera uno nuevo.'); }
+      nc.ultimo = { version: paquete.version, nonce: paquete.nonce, cifrado: paquete.cifrado };
+    }
+    await guardarCuenta(nc, cod.llave);
+    cuenta = nc; modo = 'conectado';
+    if (resumen) usarResumen(resumen); else { CLIENTES = []; generado = null; }
+    mostrarPegado = false;
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+    entrar(); vibrar(12);
+    aviso('Listo, conectado con tu computadora');
+  } catch (e) {
+    falloAlConectar(e.message || 'Algo falló. Intenta de nuevo.');
+  } finally { conectando = false; }
+}
+function falloAlConectar(msg) {
+  if (modo === 'ejemplo') { paginas.innerHTML = ''; pila = []; modo = 'sin'; }
+  pantallaConectar(msg);
+}
+// Se intenta guardar la llave como llave del navegador; si el navegador no sabe guardarla así, se guarda en texto
+// (sólo en este celular, igual que la guardaría una app).
+async function guardarCuenta(c, bytes) {
+  try {
+    const b = await bd();
+    await new Promise((ok, no) => { const t = b.transaction('cosas', 'readwrite'); t.objectStore('cosas').put(c, 'cuenta'); t.oncomplete = ok; t.onerror = () => no(t.error); t.onabort = () => no(t.error); });
+    return;
+  } catch (e) { /* el navegador no guardó la llave del navegador: se intenta en texto */ }
+  let crudo = ''; bytes.forEach((x) => { crudo += String.fromCharCode(x); });
+  const copia = { correo: c.correo, secreto: c.secreto, llaveCruda: btoa(crudo), ultimo: c.ultimo };
+  await guardar('cuenta', copia);
+}
+
+let ultimaVez = 0, actualizando = null;
+async function actualizar({ silencioso = false } = {}) {
+  if (modo !== 'conectado' || !cuenta) return false;
+  if (actualizando) return actualizando;
+  actualizando = (async () => {
+    try {
+      const paquete = await bajarResumen(cuenta);
+      ultimaVez = Date.now();
+      if (paquete.vacio) return true;
+      if (cuenta.ultimo && paquete.version <= cuenta.ultimo.version) return true;
+      let resumen;
+      try { resumen = await abrirResumen(cuenta, paquete); } catch (e) {
+        if (!silencioso) aviso('No se pudo abrir lo que mandó tu computadora. Vuelve a conectar este celular.', 'rojo');
+        return false;
+      }
+      cuenta.ultimo = { version: paquete.version, nonce: paquete.nonce, cifrado: paquete.cifrado };
+      await guardar('cuenta', cuenta);
+      usarResumen(resumen);
+      repintarRaiz();
+      return true;
+    } catch (e) {
+      if (e.codigo === 401) { await borrarTodo(); cuenta = null; pantallaConectar('Este celular se desvinculó. Para volver a ver a tus clientes, conéctalo otra vez.'); return false; }
+      if (!silencioso || e.codigo === 403) aviso(e.codigo === 0 ? 'Sin internet. Ves lo último que guardaste.' : e.message, e.codigo === 0 ? 'ambar' : 'rojo');
+      return false;
+    } finally { actualizando = null; }
+  })();
+  return actualizando;
+}
+async function desvincular(boton) {
+  boton.disabled = true; boton.textContent = 'Desvinculando…';
+  try {
+    await pedir('/sincronizacion/celular/desvincularme', { correo: cuenta.correo, token_celular: cuenta.secreto });
+  } catch (e) {
+    if (e.codigo !== 401) { boton.disabled = false; boton.textContent = 'Desvincular'; return aviso(e.message, 'rojo'); }
+  }
+  await borrarTodo(); cuenta = null;
+  pantallaConectar();
+  aviso('Listo, este celular quedó desvinculado');
+}
+
+// ───────────── Escáner del código QR ─────────────
+let esc = null, escTurno = 0, jsqrP = null;
+function cargarJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  if (!jsqrP) jsqrP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/app/jsqr.js'; sc.onload = ok; sc.onerror = () => { jsqrP = null; no(new Error('sin lector')); }; document.head.appendChild(sc); });
+  return jsqrP;
+}
+function verPegar() {
+  mostrarPegado = true;
+  const p = pila[pila.length - 1], f = p && $('[data-form]', p);
+  if (f) { f.hidden = false; const b = $('[data-acc="pegar"]', p); if (b) b.hidden = true; setTimeout(() => $('[data-codigo]', f).focus(), 50); }
+}
+async function abrirEscaner() {
+  const el = $('#escaner'), turno = ++escTurno;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { aviso('Este navegador no deja usar la cámara. Pega el código.', 'ambar'); return verPegar(); }
+  el.innerHTML = `<video playsinline muted autoplay></video><div class="esc-cab"><button data-acc="cerrar-escaner">Cancelar</button><span></span></div>
+    <div class="mira" aria-hidden="true"></div><div class="esc-txt" aria-live="polite"><b>Apunta al código</b>Está en Cliks de tu computadora: Configuración → Celular.</div>`;
+  el.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('ver')));
+  let flujo;
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) {
+    if (turno !== escTurno) return;
+    cerrarEscaner();
+    aviso(e && e.name === 'NotAllowedError' ? 'Cliks no tiene permiso para usar la cámara. Puedes pegar el código.' : 'No se pudo abrir la cámara. Puedes pegar el código.', 'ambar');
+    return verPegar();
+  }
+  if (turno !== escTurno) { flujo.getTracks().forEach((t) => t.stop()); return; }      // se canceló mientras pedía permiso
+  const video = $('video', el); video.srcObject = flujo;
+  try { await video.play(); } catch (e) { /* algunos navegadores ya lo reproducen solos */ }
+  esc = { flujo, vivo: true, lienzo: document.createElement('canvas'), avisado: false };
+  let detector = null;
+  try { if ('BarcodeDetector' in window && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+  if (!detector) { try { await cargarJsQR(); } catch (e) { cerrarEscaner(); aviso('No se pudo cargar el lector. Revisa tu internet o pega el código.', 'ambar'); return verPegar(); } }
+  const ciclo = async () => {
+    if (!esc || !esc.vivo || turno !== escTurno) return;
+    let texto = null;
+    try {
+      if (video.readyState >= 2 && video.videoWidth) {
+        if (detector) { const r = await detector.detect(video); texto = r[0] && r[0].rawValue; }
+        else {
+          const w = video.videoWidth, h = video.videoHeight, k = Math.min(1, 720 / Math.max(w, h));
+          const cw = Math.round(w * k), ch = Math.round(h * k), lz = esc.lienzo; lz.width = cw; lz.height = ch;
+          const cx = lz.getContext('2d', { willReadFrequently: true }); cx.drawImage(video, 0, 0, cw, ch);
+          const r = window.jsQR(cx.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: 'dontInvert' }); texto = r && r.data;
+        }
+      }
+    } catch (e) { texto = null; }
+    if (!esc || turno !== escTurno) return;
+    if (texto && /CLIKS1:/i.test(texto)) {
+      esc.vivo = false; $('.mira', el).classList.add('leido'); vibrar(15);
+      return setTimeout(() => { cerrarEscaner(); conectarCon(texto); }, 380);
+    }
+    if (texto && !esc.avisado) { esc.avisado = true; $('.esc-txt', el).innerHTML = '<b>Ese no es un código de Cliks</b>Usa el de tu computadora: Configuración → Celular.'; }
+    setTimeout(ciclo, 150);
+  };
+  ciclo();
+}
+function cerrarEscaner() {
+  escTurno++;
+  if (esc) { esc.vivo = false; esc.flujo.getTracks().forEach((t) => t.stop()); esc = null; }
+  const el = $('#escaner'); el.classList.remove('ver');
+  setTimeout(() => { if (!el.classList.contains('ver')) { el.hidden = true; el.innerHTML = ''; } }, 240);
+}
+
+// ───────────── Toques ─────────────
+$('#tel').addEventListener('click', (ev) => {
+  if (ignorarClick) return;
+  const t = ev.target.closest('button'); if (!t || (t.type === 'submit' && t.form)) return;
+  const d = t.dataset;
+  if (d.tab) return irA(d.tab);
+  if ('atras' in d) return atras();
+  if (d.acc === 'escanear') return abrirEscaner();
+  if (d.acc === 'cerrar-escaner') return cerrarEscaner();
+  if (d.acc === 'pegar') return verPegar();
+  if (d.acc === 'ejemplo') { modo = 'ejemplo'; datosDeEjemplo(); return entrar(); }
+  if (d.acc === 'desvincular') return desvincular(t);
+  if (d.acc === 'instalar' && promptInstalar) { const pi = promptInstalar; promptInstalar = null; pi.prompt(); return; }
+  if (d.acc === 'sin-banner') { sinBanner = true; try { localStorage.setItem('cliks-sin-banner', '1'); } catch (e) {} t.closest('.banner')?.remove(); return; }
+  if (d.acc === 'correo') {
+    const ok = () => aviso('Correo copiado'), no = () => aviso(CORREO_AYUDA, 'azul');
+    try { navigator.clipboard.writeText(CORREO_AYUDA).then(ok, no); } catch (e) { no(); }
+    return;
+  }
+  if (d.acc) return;
+  if (d.ir === 'conectar') { mostrarPegado = false; const p = nueva(P.conectar(), true); barraEl.hidden = true; return p; }
+  if (d.ir === 'instalar') { const p = nueva(P.instalar(), true); barraEl.hidden = true; return p; }
+  if (d.ir === 'buscar') {
+    const origen = t.classList.contains('barra-busca') ? t.getBoundingClientRect() : null;
+    const p = nueva(P.buscar(), false, 'busqueda'); pintarBusqueda(p);
+    const campo = $('.campo-busca', p);
+    if (origen) {
+      const fin = campo.getBoundingClientRect();
+      campo.style.transition = 'none'; campo.style.transform = `translateY(${origen.top - fin.top}px)`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { campo.style.transition = ''; campo.style.transform = ''; }));
+    }
+    return setTimeout(() => $('[data-q]', p).focus({ preventScroll: true }), 60);
+  }
+  if (d.ir === 'cifrado') return nueva(P.cifrado(), true);
+  if (d.ir === 'desvincular') return nueva(P.desvincular(), true);
+  if (d.so) { instSO = d.so; const p = t.closest('.pagina'); $$('[data-so]', p).forEach((x) => x.setAttribute('aria-pressed', x === t)); $('[data-pasos]', p).innerHTML = pasosInstalar(); return; }
+  if (d.orden) { ordenDocs = d.orden; const p = t.closest('.pagina'); $$('[data-orden]', p).forEach((x) => x.setAttribute('aria-pressed', x === t)); return pintarDocs(p); }
+  if (d.f) { filtro = d.f; const p = t.closest('.pagina'); $$('[data-f]', p).forEach((x) => x.setAttribute('aria-pressed', x === t)); return pintarLista(p); }
+  if (d.tema) { tema = d.tema; $$('[data-tema]').forEach((x) => x.setAttribute('aria-pressed', x === t)); return aplicarTema(); }
+  if (d.grupo) return nueva(P.grupo(d.grupo), true);
+  if (d.ir === 'docs') { const p = nueva(P.docs(), true); return pintarDocs(p); }
+  if (d.rfc) { const c = porRfc(d.rfc); if (!c) return; recientes = [d.rfc, ...recientes.filter((r) => r !== d.rfc)].slice(0, 4); return nueva(P.ficha(c), true); }
+});
+$('#tel').addEventListener('input', (ev) => {
+  if (ev.target.matches('[data-buscar]')) pintarLista(ev.target.closest('.pagina'));
+  if (ev.target.matches('[data-q]')) pintarBusqueda(ev.target.closest('.pagina'));
+  if (ev.target.matches('[data-qdocs]')) pintarDocs(ev.target.closest('.pagina'));
+  if (ev.target.matches('[data-codigo]')) { ev.target.classList.remove('error'); $('[data-err]', ev.target.form).hidden = true; }
+});
+$('#tel').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const f = ev.target, campo = $('[data-codigo]', f), err = $('[data-err]', f);
+  try { leerCodigo(campo.value); } catch (e) {
+    campo.classList.remove('tiembla'); void campo.offsetWidth; campo.classList.add('tiembla', 'error');
+    err.hidden = false; err.textContent = campo.value.trim() ? e.message : 'Pega el código que te da tu computadora.';
+    return;
+  }
+  conectarCon(campo.value);
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (!$('#escaner').hidden) cerrarEscaner(); else atras(); } });
+
+// ───────────── Gestos: siguen al dedo y respetan su velocidad ─────────────
+let ignorarClick = false;
+const tragarClick = () => { ignorarClick = true; setTimeout(() => { ignorarClick = false; }, 0); };
+function vibrar(ms = 8) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} }
+const elastico = (x, dim, k = 0.55) => (x * dim * k) / (dim + k * Math.abs(x));
+const proyectar = (v, r = 0.99) => ((v / 1000) * r) / (1 - r);
+const anotar = (h, t, x) => { h.push([t, x]); while (h.length > 2 && t - h[0][0] > 100) h.shift(); };
+const velocidad = (h) => { if (h.length < 2) return 0; const [t0, a] = h[0], [t1, b] = h[h.length - 1]; return t1 > t0 ? ((b - a) / (t1 - t0)) * 1000 : 0; };
+const tel = $('#tel');
+
+paginas.addEventListener('scroll', (ev) => {
+  const p = ev.target; if (!p.classList || !p.classList.contains('pagina')) return;
+  const t = $('[data-titulo]', p);
+  p.classList.toggle('compacta', t ? p.scrollTop > t.offsetTop + t.offsetHeight - 44 : p.scrollTop > 2);
+}, true);
+
+// Deslizar desde la orilla izquierda para regresar.
+let orilla = null;
+paginas.addEventListener('pointerdown', (e) => {
+  if (e.button > 0) return;
+  if (e.pointerType === 'mouse') jalarInicio(e.clientY, e.target.closest('.pagina'));
+  if (pila.length < 2) return;
+  const r = paginas.getBoundingClientRect();
+  if (e.clientX - r.left > 28) return;
+  orilla = { x0: e.clientX, y0: e.clientY, w: r.width, p: pila[pila.length - 1], prev: pila[pila.length - 2], id: e.pointerId, h: [], x: 0, activo: false };
+});
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse' && jal) jalarMover(e.clientY, e);
+  const o = orilla; if (!o || e.pointerId !== o.id) return;
+  const dx = e.clientX - o.x0, dy = e.clientY - o.y0;
+  if (!o.activo) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > dx) { orilla = null; return; }
+    if (dx < 10) return;
+    o.activo = true; o.x0 += 10; tel.classList.add('arrastrando');
+    o.p.style.transition = o.prev.style.transition = 'none';
+  }
+  o.x = Math.max(0, e.clientX - o.x0); anotar(o.h, e.timeStamp, o.x);
+  o.p.style.transform = `translateX(${o.x}px)`;
+  o.prev.style.transform = `translateX(${-22 * (1 - o.x / o.w)}%)`;
+});
+function soltarOrilla(e, cancelado) {
+  const o = orilla; if (!o || e.pointerId !== o.id) return;
+  orilla = null; if (!o.activo) return;
+  tel.classList.remove('arrastrando'); tragarClick();
+  const regresa = !cancelado && o.x + proyectar(velocidad(o.h)) > o.w / 2;
+  o.p.style.transition = o.prev.style.transition = '';
+  o.p.style.transform = o.prev.style.transform = '';
+  if (regresa) atras();
+}
+window.addEventListener('pointerup', (e) => { soltarOrilla(e, false); if (e.pointerType === 'mouse') jalarFin(); });
+window.addEventListener('pointercancel', (e) => { soltarOrilla(e, true); if (e.pointerType === 'mouse') jalarFin(); });
+
+// Jalar hacia abajo en Hoy para actualizar.
+const UMBRAL = 56;
+let jal = null, refrescando = false;
+function jalarInicio(y, p) {
+  if (!p || modo === 'sin' || pestana !== 'hoy' || pila.length !== 1 || p !== pila[0] || p.scrollTop > 0 || refrescando) return;
+  jal = { y0: y, p, d: 0, activo: false };
+}
+function jalarMover(y, ev) {
+  const j = jal; if (!j) return;
+  const dy = y - j.y0;
+  if (!j.activo) {
+    if (dy < -4 || j.p.scrollTop > 0) { jal = null; return; }
+    if (dy < 8) return;
+    j.activo = true; j.pad = $('.pad', j.p); j.ic = $('.jalar', j.p);
+    if (!j.pad || !j.ic) { jal = null; return; }
+    j.pad.style.transition = j.ic.style.transition = 'none';
+  }
+  if (ev.cancelable) ev.preventDefault();
+  j.d = Math.max(0, elastico(dy - 8, 320));
+  const f = Math.min(1, j.d / UMBRAL);
+  j.pad.style.transform = `translateY(${j.d}px)`;
+  j.ic.style.opacity = f;
+  j.ic.style.transform = `translate(-50%, ${Math.max(0, (j.d - 28) / 2)}px) rotate(${j.d * 2.4}deg) scale(${0.6 + 0.4 * f})`;
+  if (f === 1 && !j.paso) { j.paso = true; vibrar(); } else if (f < 1) j.paso = false;
+}
+function jalarFin() {
+  const j = jal; jal = null; if (!j || !j.activo) return;
+  tragarClick();
+  j.pad.style.transition = j.ic.style.transition = '';
+  if (j.d >= UMBRAL) return refrescar(j.p);
+  j.pad.style.transform = ''; j.ic.style.opacity = ''; j.ic.style.transform = '';
+}
+async function refrescar(p) {
+  refrescando = true;
+  const pad = $('.pad', p), ic = $('.jalar', p);
+  pad.style.transform = 'translateY(52px)';
+  ic.style.opacity = 1; ic.style.transform = 'translate(-50%, 12px)'; ic.classList.add('gira');
+  p.classList.add('cargando');
+  const [ok] = await Promise.all([modo === 'ejemplo' ? Promise.resolve(true) : actualizar(), espera(900)]);
+  refrescando = false;
+  if (!p.isConnected) return;
+  if (modo === 'ejemplo') { const cu = $('[data-actualizado]', p); if (cu) cu.textContent = cuandoActualizado(); }
+  p.classList.remove('cargando'); ic.classList.remove('gira');
+  pad.style.transform = ''; ic.style.opacity = ''; ic.style.transform = '';
+  if (ok) aviso('Listo, todo está al día');
+}
+paginas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) jalarInicio(e.touches[0].clientY, e.target.closest('.pagina')); }, { passive: true });
+paginas.addEventListener('touchmove', (e) => { if (jal) jalarMover(e.touches[0].clientY, e); }, { passive: false });
+paginas.addEventListener('touchend', jalarFin);
+paginas.addEventListener('touchcancel', () => { if (jal) { jal.d = 0; jalarFin(); } });
+
+// Al volver a la app (después de un rato), trae lo más nuevo sin que se note.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && modo === 'conectado' && Date.now() - ultimaVez > 5 * 60e3) actualizar({ silencioso: true });
+  if (document.visibilityState === 'hidden' && esc) cerrarEscaner();
+});
+
+// ───────────── Arranque ─────────────
+// Si se llegó desde el código QR (cliks.mx/c#CLIKS1:… o cliks.mx/app/#CLIKS1:…), el código se lee y se borra de la
+// dirección de una vez: no se queda en la barra, ni en el historial, ni en un marcador.
+function codigoDeLaDireccion() {
+  const h = location.hash || '';
+  if (!/CLIKS1/i.test(h)) return '';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return h.replace(/^#/, '');
+}
+async function arrancar() {
+  aplicarTema();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL)) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
+  if (!window.crypto || !crypto.subtle) { pantallaSola(P.conectar('Este navegador es muy antiguo para abrir los datos cifrados. Actualiza tu celular o usa Safari o Chrome.')); modo = 'sin'; return; }
+  const codigo = codigoDeLaDireccion();
+  pantallaSola(P.conectando());
+  try { cuenta = (await guardado('cuenta')) || null; } catch (e) { cuenta = null; }
+  if (codigo) return conectarCon(codigo);
+  if (!cuenta || !cuenta.correo || !cuenta.secreto) { cuenta = null; return pantallaConectar(); }
+  modo = 'conectado';
+  if (cuenta.ultimo) {
+    try { usarResumen(await abrirResumen(cuenta, cuenta.ultimo)); } catch (e) { cuenta.ultimo = null; CLIENTES = []; }
+  }
+  entrar();
+  actualizar({ silencioso: !!cuenta.ultimo });
+}
+arrancar();
+})();

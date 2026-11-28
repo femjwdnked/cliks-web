@@ -26,5 +26,6 @@ Allow: /
 Disallow: /c.html
 Disallow: /gracias.html
 Disallow: /panel.html
+Disallow: /app/
 
 Sitemap: https://cliks.mx/sitemap.xml

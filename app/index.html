@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Sólo puede hablar con el servidor de Cliks y cargar sus propios archivos: aunque alguien lograra meter texto raro
+     en un nombre de cliente, no podría mandar tu llave a ningún otro lado. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://servidor-licencias-37nv.onrender.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Cliks en tu celular: tus clientes, sus opiniones y sus e.firmas.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cliks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/iconos/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/app/iconos/favicon-64.png">
+<link rel="stylesheet" href="/app/app.css">
+<title>Cliks</title>
+</head>
+<body>
+<div class="tel" id="tel">
+  <div id="paginas"></div>
+  <nav class="barra" id="barra" aria-label="Secciones" hidden></nav>
+  <div class="escaner" id="escaner" hidden role="dialog" aria-modal="true" aria-label="Escanear código"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<noscript><p style="padding:24px;font:16px -apple-system,sans-serif">Para usar Cliks en tu celular, activa JavaScript en tu navegador.</p></noscript>
+<script src="/app/app.js"></script>
+</body>
+</html>

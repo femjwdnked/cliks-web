@@ -528,6 +528,29 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .c-final .c-btn { margin-top: 28px; }
     #seccion-precio { margin-top: 76px; }
   }
+
+  /* Precios como el boceto de la web nueva (29-nov): sin íconos, precio grande,
+     solo Anual en azul, palomitas en círculo azul y «Mejor precio» sobre el borde. */
+  #seccion-precio .pa-cards { gap: 22px; max-width: 1060px; margin-top: 44px; }
+  #seccion-precio .pa-card { padding: 32px; border-radius: 22px; box-shadow: 0 0 0 1px var(--linea-fuerte); }
+  #seccion-precio .pa-card.pa-top { box-shadow: 0 0 0 2px var(--azul), 0 30px 60px -30px rgba(47,111,237,.45); }
+  #seccion-precio .pa-ico { display: none; }
+  #seccion-precio .pa-chip { top: -14px; left: 32px; right: auto; font-size: 13px; color: #fff; background: var(--azul); padding: 5px 12px; }
+  #seccion-precio .pa-nom { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+  #seccion-precio .pa-para { font-size: 15.5px; }
+  #seccion-precio .pa-p { font-size: 52px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: 18px; }
+  #seccion-precio .pa-p s { font-size: 18px; letter-spacing: 0; }
+  #seccion-precio .pa-pm { font-size: 15px; margin-top: 8px; min-height: 44px; }
+  #seccion-precio .pa-card .btn { height: 50px; border-radius: 14px; font-size: 17px; font-weight: 700; margin: 8px 0 22px; }
+  #seccion-precio .pa-card .btn-2 { background: #fff; box-shadow: inset 0 0 0 1.5px var(--linea-fuerte); }
+  #seccion-precio .pa-card .btn-2:hover { background: var(--gris); }
+  #seccion-precio .pa-card .btn-1 { box-shadow: 0 10px 24px -12px rgba(47,111,237,.7); }
+  #seccion-precio .pa-titu { font-size: 14px; }
+  #seccion-precio .pa-ok { font-size: 16px; gap: 12px; }
+  #seccion-precio .pa-ok li { align-items: flex-start; }
+  #seccion-precio .pa-ok svg { width: 22px; height: 22px; padding: 5px; margin-top: 0; border-radius: 50%; background: var(--azul); color: #fff; stroke-width: 3.2; box-sizing: border-box; }
+  #seccion-precio .pa-otros { font-size: 15px; margin-top: 24px; }
+  @media (max-width: 760px) { #seccion-precio .pa-card { padding: 26px 22px; } #seccion-precio .pa-p { font-size: 44px; } #seccion-precio .pa-cards { margin-top: 36px; } }
 </style>
 </head>
 <body>
@@ -826,14 +849,14 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
           <svg class="pa-ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M16 10v6l4 3"/></svg>
           <div class="pa-nom">Prueba</div><div class="pa-para">Para conocer Cliks</div>
           <div class="pa-p">$0</div><div class="pa-pm">7 días con todo incluido</div>
-          <button type="button" class="btn btn-1 pa-elegir" data-meses="">Empezar gratis</button>
+          <button type="button" class="btn btn-2 pa-elegir" data-meses="">Empezar gratis</button>
           <ul class="pa-ok"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Todas las funciones</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Hoy pagas $0 y te avisamos antes de cobrar</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Cancelas en línea cuando quieras</span></li></ul>
         </div>
         <div class="tarjeta pa-card">
           <svg class="pa-ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="7" width="20" height="19" rx="3"/><path d="M6 13h20M11 4v5M21 4v5"/></svg>
           <div class="pa-nom">Mensual</div><div class="pa-para">Para empezar sin compromiso</div>
           <div class="pa-p" id="pa-p1">$99</div><div class="pa-pm" id="pa-pm1">al mes, IVA incluido</div>
-          <button type="button" class="btn btn-1 pa-elegir" data-meses="1">Elegir mensual</button>
+          <button type="button" class="btn btn-2 pa-elegir" data-meses="1">Elegir mensual</button>
           <div class="pa-titu">Todo lo de la prueba, más:</div>
           <ul class="pa-ok"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Clientes ilimitados</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Opinión de cumplimiento cada día</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Aviso el mismo día si sale negativa</span></li></ul>
         </div>

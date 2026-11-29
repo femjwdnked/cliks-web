@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="imagenes/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Cliks — Consultas SAT para contadores</title>
 <meta name="description" content="Descarga sola la opinión de cumplimiento y la constancia de situación fiscal de todos tus clientes, con su e.firma, y te avisa si a alguien le sale negativa. 7 días gratis.">
 <meta name="theme-color" content="#ffffff">
@@ -29,7 +30,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cliks, Consultas SAT: pantalla con la lista de clientes y los días que le quedan a cada e.firma">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.classList.add("js");</script>
+<script>document.documentElement.classList.add("js");
+// Si alguien agregó esta página a su pantalla de inicio y la abre desde el ícono, lo que busca es la app del celular.
+if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) location.replace("/app/");</script>
 <link rel="stylesheet" href="tema.css?v=3">
 <link rel="stylesheet" href="clik_visual.css?v=1">
 <style>
@@ -318,6 +321,22 @@
     .car-simbolo { right: -6px; }
     .v-simbolo { --t: 60px; bottom: -22px; }
   }
+  /* Versión de celular: el chat de ejemplo sin amontonar, las fotos de la app bien recortadas y botones fáciles de tocar */
+  @media (max-width: 900px) { .ia2 { grid-template-columns: minmax(0, 1fr); } .ia2 > * { min-width: 0; } }
+  @media (max-width: 520px) {
+    .ia2 { gap: 20px; }
+    .ve-nunca { gap: 8px; margin-top: 20px; } .ve-nunca > div { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; } .ve-nunca b { margin: 0; flex: none; }
+    .preguntas { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; margin: 20px -16px 0; padding: 2px 16px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .preguntas::-webkit-scrollbar { display: none; }
+    .preguntas button { flex: none; white-space: nowrap; scroll-snap-align: start; min-height: 40px; }
+    .chat-cuerpo { height: 420px; }
+    .funcion { height: auto; padding: 26px 22px 0; display: flex; flex-direction: column; }
+    .funcion .escena.escena-foto { position: relative; left: auto; right: auto; bottom: auto; margin: 22px -22px 0 0; width: calc(100% + 22px); height: auto; border-radius: 14px 0 0 0; object-fit: initial; }
+    .pa-elegir, .pc-mas, .pv-enlaces a, .ayuda .abajo a, footer a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  }
+  /* Mientras el chat de ejemplo está en pantalla, el botón flotante del asterisco se esconde para no taparlo */
+  html .cm-soporte { transition: opacity 200ms ease, transform 200ms var(--ease-out); }
+  @media (max-width: 760px) { html.demo-a-la-vista .cm-soporte { opacity: 0; transform: scale(.85); pointer-events: none; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -987,6 +1006,9 @@
 // Todo es de ejemplo (clientes ficticios) y no se conecta a nada.
 (function () {
   const q = (s, r = document) => r.querySelector(s), qq = (s, r = document) => [...r.querySelectorAll(s)];
+  const chatEjemplo = q(".chat2");
+  if (chatEjemplo && "IntersectionObserver" in window)
+    new IntersectionObserver((v) => document.documentElement.classList.toggle("demo-a-la-vista", v[0].isIntersecting), { threshold: 0.15 }).observe(chatEjemplo);
 
   /* La ventanita de la app, en vivo */
   const CLI = [

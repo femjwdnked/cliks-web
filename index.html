@@ -423,6 +423,111 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
   .pa-desp p { margin: 0; color: var(--texto); font-size: 15px; line-height: 1.5; }
   .pa-acc { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
   @media (max-width: 760px) { .pa-cards { grid-template-columns: 1fr; } .pa-plazos button { font-size: 13px; } }
+
+  /* ===== Fotos de la app en la computadora (29-nov): fotos reales, con lo importante marcado y una tarjeta que lo dice ===== */
+  .foto-app { position: relative; overflow: hidden; background: #fff; }
+  .foto-app img { display: block; width: 100%; height: auto; }
+  .anillo { position: absolute; border-radius: 10px; box-shadow: 0 0 0 2.5px var(--rojo), 0 8px 24px -6px rgba(217,45,32,.45); pointer-events: none; }
+  .anillo.azul { box-shadow: 0 0 0 2.5px var(--azul), 0 8px 24px -6px rgba(47,111,237,.45); }
+  .llamada-app { position: absolute; z-index: 3; display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 18px; padding: 14px 18px 14px 14px; box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 24px 50px -16px rgba(20,30,60,.35); }
+  .llamada-app .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff; flex: none; }
+  .llamada-app .ico svg { width: 20px; height: 20px; }
+  .llamada-app b { display: block; font-size: 16px; line-height: 1.25; color: var(--tinta); }
+  .llamada-app small { display: block; font-size: 13.5px; color: var(--tenue); }
+  .marco.con-ficha { margin-right: 40px; padding-bottom: 36px; }
+  .marco.con-ficha .v-simbolo { display: none; }
+  .panel-ficha { position: absolute; z-index: 2; right: -40px; top: 22%; width: 44%; border-radius: 12px; }
+  .panel-ficha img { display: block; width: 100%; height: auto; }
+  .llamada-portada { left: -34px; bottom: 0; white-space: nowrap; }
+  .funcion { height: auto; display: flex; flex-direction: column; padding-bottom: 34px; }
+  .foto-card { margin-top: auto; padding-top: 26px; }
+  .foto-card .foto-app { aspect-ratio: 1 / 1; border-radius: 12px; box-shadow: 0 0 0 .5px rgba(0,0,0,.1), 0 20px 40px -24px rgba(20,30,60,.35); }
+  .foto-card .foto-app img { height: 100%; object-fit: cover; object-position: top left; }
+  .foto-card .llamada-app { position: relative; margin: -26px 12px 0; padding: 12px 14px 12px 12px; }
+  .foto-card .llamada-app .ico { width: 38px; height: 38px; }
+  .foto-card .archivo { position: absolute; left: 14px; right: 14px; top: 46%; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 9px 12px; box-shadow: 0 10px 24px -12px rgba(20,30,60,.35), 0 0 0 .5px rgba(0,0,0,.08); font-size: 14.5px; font-weight: 600; color: var(--tinta); }
+  .foto-card .archivo .doc { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--azul-suave); color: var(--azul); font-size: 11px; font-weight: 800; flex: none; }
+  .foto-card .archivo .p { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; flex: none; }
+  .foto-card .archivo .p svg { width: 13px; height: 13px; }
+  @media (max-width: 1180px) { .marco.con-ficha { margin-right: 16px; } .panel-ficha { right: -16px; } .llamada-portada { left: -12px; } }
+  @media (max-width: 900px) { .marco.con-ficha { margin-right: 0; } .panel-ficha { right: 0; } .llamada-portada { left: 8px; } .foto-card { max-width: 440px; } }
+
+  /* ===== Versión de celular (29-nov): en pantallas angostas se ve esta; en la computadora, la de siempre ===== */
+  .solo-cel { display: none; }
+  @media (max-width: 760px) {
+    .solo-compu { display: none !important; }
+    .solo-cel { display: block; }
+    .cel { --c-tinta: #0a0b0d; --c-gris: #5b616e; --c-gris-2: #8a919e; --c-linea: #e3e5e8; --c-suave: #f4f6fa; --c-azul: #2f6fed; --c-azul-f: #eaf1ff; --c-azul-h: #1c3fa8;
+      --c-rojo: #d92d20; --c-rojo-f: #fdecea; --c-verde: #12924a; --c-verde-f: #e6f6ec; --c-ambar: #b45309; --c-ambar-f: #fff4e0;
+      color: var(--c-tinta); font-size: 17px; line-height: 1.5; letter-spacing: -.015em; }
+    .cel section { padding-block: 0; }
+    .cel h1, .cel h2 { color: var(--c-tinta); text-wrap: balance; }
+    .cel p { margin: 0; }
+    .c-d { max-width: 480px; margin: 0 auto; padding-inline: 24px; }
+    .c-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; border-radius: 999px; background: var(--c-azul); color: #fff; font-size: 17px; font-weight: 600; transition: transform 140ms var(--ease-out); }
+    .c-btn:hover { text-decoration: none; } .c-btn:active { transform: scale(.97); }
+    .c-btn-blanco { background: #fff; color: var(--c-azul-h); }
+    .c-portada { padding-top: 28px !important; }
+    .c-etiqueta { display: inline-flex; font-size: 14px; font-weight: 600; color: var(--c-azul); background: var(--c-azul-f); padding: 6px 12px; border-radius: 999px; }
+    .c-portada h1 { font-size: 50px; line-height: 1.02; letter-spacing: -.05em; font-weight: 800; margin-top: 18px; }
+    .c-sub { font-size: 19px; color: var(--c-gris); margin-top: 16px !important; line-height: 1.45; }
+    .c-portada .c-btn { margin-top: 26px; }
+    .c-chico { font-size: 14px; color: var(--c-gris-2); margin-top: 12px !important; }
+    .c-escenario { margin-top: 36px; border-radius: 32px; background: linear-gradient(170deg, #f1f6ff, #e6efff); padding: 28px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .c-cli { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 20px; padding: 16px 18px; box-shadow: 0 1px 0 rgba(10,11,13,.04), 0 12px 30px -18px rgba(28,63,168,.35); }
+    .c-ini { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; background: var(--c-suave); color: var(--c-gris); flex: none; }
+    .c-ini-rojo { background: var(--c-rojo-f); color: var(--c-rojo); }
+    .c-nom { min-width: 0; flex: 1; } .c-nom b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .c-nom small { display: block; font-size: 14px; color: var(--c-gris-2); }
+    .c-est { flex: none; font-size: 15px; font-weight: 700; padding: 7px 12px; border-radius: 999px; }
+    .c-pos { background: var(--c-verde-f); color: var(--c-verde); } .c-neg { background: var(--c-rojo-f); color: var(--c-rojo); }
+    .c-alerta { box-shadow: 0 0 0 2px var(--c-rojo), 0 18px 40px -18px rgba(217,45,32,.45); }
+    .c-atras { opacity: .55; transform: scale(.96); }
+    .c-bloque { padding-top: 76px !important; }
+    .c-bloque h2, .c-numeros h2 { font-size: 36px; line-height: 1.06; letter-spacing: -.04em; font-weight: 800; }
+    .c-txt { font-size: 18px; color: var(--c-gris); margin-top: 12px !important; }
+    .c-tarjeta { margin-top: 26px; border-radius: 28px; background: var(--c-suave); padding: 28px 24px; }
+    .c-fondo-rojo { background: var(--c-rojo-f); } .c-fondo-ambar { background: var(--c-ambar-f); }
+    .c-hora { font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-azul); font-variant-numeric: tabular-nums; }
+    .c-hora-pie { display: flex; align-items: center; gap: 10px; margin-top: 18px !important; font-size: 18px; font-weight: 600; }
+    .c-palomita, .c-p { border-radius: 50%; display: grid; place-items: center; flex: none; }
+    .c-palomita { width: 28px; height: 28px; background: var(--c-verde); color: #fff; } .c-palomita svg { width: 16px; height: 16px; }
+    .c-barra { height: 10px; border-radius: 999px; background: #dfe5ee; margin-top: 16px; overflow: hidden; }
+    .c-barra i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--c-azul); }
+    .c-vig { background: #fde7c2; } .c-vig i { width: 7%; background: #f59e0b; }
+    .c-neg-grande { background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 0 0 2px var(--c-rojo); }
+    .c-neg-grande small { display: block; font-size: 15px; color: var(--c-gris); }
+    .c-palabra { font-size: 52px; line-height: 1; font-weight: 800; letter-spacing: -.05em; color: var(--c-rojo); margin-top: 10px !important; }
+    .c-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; font-weight: 600; background: var(--c-suave); padding: 8px 14px; border-radius: 999px; }
+    .c-pdf svg { width: 18px; height: 18px; color: var(--c-gris); }
+    .c-dias { display: flex; align-items: baseline; gap: 10px; } .c-dias b { font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-ambar); }
+    .c-dias span { font-size: 22px; font-weight: 700; color: var(--c-ambar); }
+    .c-vig-pie { font-size: 18px; color: var(--c-gris); margin-top: 10px !important; }
+    .c-numeros { margin-top: 84px; background: var(--c-azul-f); padding-block: 64px !important; }
+    .c-numeros h2 { color: var(--c-azul-h); font-size: 40px; }
+    .c-rejilla { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .c-rejilla div { background: #fff; border-radius: 20px; padding: 20px 18px; }
+    .c-rejilla b { display: block; font-size: 30px; line-height: 1.05; font-weight: 800; letter-spacing: -.04em; color: var(--c-azul); }
+    .c-rejilla span { display: block; margin-top: 6px; font-size: 15px; color: var(--c-gris); line-height: 1.3; }
+    .c-seguro { margin-top: 26px; display: grid; gap: 12px; }
+    .c-seguro div { display: flex; gap: 14px; align-items: center; background: var(--c-suave); border-radius: 20px; padding: 18px; }
+    .c-p { width: 28px; height: 28px; background: var(--c-verde-f); color: var(--c-verde); } .c-p svg { width: 16px; height: 16px; }
+    .c-seguro b { font-size: 17px; }
+    .c-ia { display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 800; letter-spacing: -.04em; }
+    .c-ia svg { width: 26px; height: 26px; flex: none; }
+    .c-ia-bloque { padding-bottom: 12px !important; }
+    .c-faq { margin-top: 22px; border-top: 1px solid var(--c-linea); }
+    .c-faq details { border-bottom: 1px solid var(--c-linea); }
+    .c-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 64px; font-size: 18px; font-weight: 600; cursor: pointer; }
+    .c-faq summary::-webkit-details-marker { display: none; }
+    .c-faq summary::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--c-gris-2); border-bottom: 2px solid var(--c-gris-2); transform: rotate(45deg) translateY(-3px); transition: transform .25s var(--ease-out); flex: none; }
+    .c-faq details[open] summary::after { transform: rotate(-135deg); }
+    .c-faq p { color: var(--c-gris); padding: 0 0 18px; }
+    .c-final { margin-top: 80px; background: linear-gradient(160deg, #4a86ff, #2f6fed 55%, #2459d6); color: #fff; padding-block: 64px !important; }
+    .c-final h2 { color: #fff; font-size: 42px; line-height: 1.02; letter-spacing: -.05em; font-weight: 800; }
+    .c-final p { color: rgba(255,255,255,.85); font-size: 18px; margin-top: 14px !important; }
+    .c-final .c-btn { margin-top: 28px; }
+    #seccion-precio { margin-top: 76px; }
+  }
 </style>
 </head>
 <body>
@@ -441,8 +546,91 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 </header>
 
 <main>
+<!-- Versión de celular: sólo se ve en pantallas angostas (ver «solo-cel» en el estilo). En la computadora no aparece. -->
+<div class="solo-cel cel">
+  <section class="c-portada">
+    <div class="c-d">
+      <span class="c-etiqueta">Para contadores, en Mac y Windows</span>
+      <h1>Sabe hoy quién salió negativa.</h1>
+      <p class="c-sub">Cliks revisa a todos tus clientes cada día y te avisa si alguno sale mal.</p>
+      <a class="c-btn" href="#seccion-precio" onclick="mostrarPrecio(event)">Probar 7 días gratis</a>
+      <p class="c-chico">No se cobra nada hasta el día 8.</p>
+      <div class="c-escenario" role="img" aria-label="Ejemplo con clientes ficticios: tres clientes, uno con opinión negativa">
+        <div class="c-cli c-atras"><span class="c-ini">PS</span><span class="c-nom"><b>Panadería Sol</b><small>Hoy, 8:01</small></span><span class="c-est c-pos">Positiva</span></div>
+        <div class="c-cli c-alerta"><span class="c-ini c-ini-rojo">MS</span><span class="c-nom"><b>Muestra SA</b><small>Hoy, 8:03</small></span><span class="c-est c-neg">Negativa</span></div>
+        <div class="c-cli c-atras"><span class="c-ini">TR</span><span class="c-nom"><b>Taller Ruiz</b><small>Hoy, 8:04</small></span><span class="c-est c-pos">Positiva</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-bloque">
+    <div class="c-d">
+      <h2>Tú llegas y ya está hecho.</h2>
+      <p class="c-txt">Eliges una hora y la app entra sola al SAT por cada cliente.</p>
+      <div class="c-tarjeta" role="img" aria-label="Ejemplo: a las 08:00, 24 de 24 clientes listos">
+        <p class="c-hora">08:00</p>
+        <div class="c-barra"><i></i></div>
+        <p class="c-hora-pie"><span class="c-palomita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>24 de 24 clientes listos</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-bloque">
+    <div class="c-d">
+      <h2>Si sale negativa, te enteras hoy.</h2>
+      <p class="c-txt">Antes de que tu cliente te lo pregunte.</p>
+      <div class="c-tarjeta c-fondo-rojo" role="img" aria-label="Ejemplo: Muestra SA, opinión negativa, PDF ya guardado">
+        <div class="c-neg-grande">
+          <small>Muestra SA</small>
+          <p class="c-palabra">Negativa</p>
+          <span class="c-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>PDF ya guardado</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-bloque">
+    <div class="c-d">
+      <h2>Que no se te venza ninguna e.firma.</h2>
+      <p class="c-txt">Ves cuántos días le quedan a cada una.</p>
+      <div class="c-tarjeta c-fondo-ambar" role="img" aria-label="Ejemplo: faltan 12 días para que venza la e.firma de Taller Ruiz">
+        <div class="c-dias"><b>12</b><span>días</span></div>
+        <p class="c-vig-pie">para que venza la e.firma de Taller Ruiz.</p>
+        <div class="c-barra c-vig"><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-numeros">
+    <div class="c-d">
+      <h2>Una app para todos tus clientes.</h2>
+      <div class="c-rejilla">
+        <div><b>Ilimitados</b><span>clientes, sin cobro por cada uno</span></div>
+        <div><b>90 días</b><span>de historial por cliente</span></div>
+        <div><b>2</b><span>computadoras por licencia</span></div>
+        <div><b>7 días</b><span>gratis para probar</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-bloque">
+    <div class="c-d">
+      <h2>Tu e.firma no sale de tu computadora.</h2>
+      <div class="c-seguro">
+        <div><span class="c-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Se guarda cifrada en tu equipo</b></div>
+        <div><span class="c-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>No se sube a ningún servidor</b></div>
+        <div><span class="c-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Ni nosotros ni la IA la ven</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c-bloque c-ia-bloque">
+    <div class="c-d"><p class="c-ia"><svg viewBox="-104 -104 208 208" aria-hidden="true"><g fill="#2f6fed"><path d="M-16.6-100H16.6L9.5 0 16.6 100H-16.6L-9.5 0Z"/><path transform="rotate(60)" d="M-16.6-100H16.6L9.5 0 16.6 100H-16.6L-9.5 0Z"/><path transform="rotate(120)" d="M-16.6-100H16.6L9.5 0 16.6 100H-16.6L-9.5 0Z"/></g></svg>Impulsado por IA</p></div>
+  </section>
+</div>
+
 <!-- Portada -->
-<section class="portada">
+<section class="portada solo-compu">
   <div class="cont">
     <div>
       <span class="pildora entra"><b>Mac y Windows</b>Descarga diaria, a la hora que tú elijas</span>
@@ -453,8 +641,10 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       <p id="promo-hero" class="h4-promo" hidden></p>
       <p class="nota-chica entra" style="animation-delay:.3s">7 días gratis · no se cobra hasta el día 8 · tu e.firma se queda cifrada en tu computadora</p>
     </div>
-    <div class="marco entra" style="animation-delay:.1s" role="img" aria-label="Así se ve la app: la lista de clientes, los días que le quedan a cada e.firma y el resultado de su opinión de cumplimiento">
-      <div class="ventana-foto"><div class="vf-barra" aria-hidden="true"><i></i><i></i><i></i><span>Consultas SAT</span></div><img src="fotos/clientes.jpg" alt="La app Consultas SAT: lista de clientes con la vigencia de su e.firma y el resultado de su opinión de cumplimiento" width="2200" height="1222"></div>
+    <div class="marco entra con-ficha" style="animation-delay:.1s" role="img" aria-label="Así se ve la app: la lista de clientes con un cliente de opinión negativa marcado en rojo y su ficha abierta, con los días que le quedan a su e.firma">
+      <div class="ventana-foto"><div class="vf-barra" aria-hidden="true"><i></i><i></i><i></i><span>Consultas SAT</span></div><div class="foto-app"><img src="fotos/portada_lista.jpg" alt="" width="1600" height="918"><span class="anillo" style="left:1.3%;top:45.2%;width:96.3%;height:10.5%"></span></div></div>
+      <div class="ventana-foto panel-ficha" aria-hidden="true"><img src="fotos/portada_ficha.jpg" alt="" width="700" height="1066"></div>
+      <div class="llamada-app llamada-portada" aria-hidden="true"><span class="ico" style="background:var(--rojo)">!</span><span><b>1 salió negativa</b><small>Te avisamos hoy, 8:03</small></span></div>
       <div class="ventana app-clara" aria-hidden="true" hidden>
         <div class="v-lado">
           <div class="luces"><i></i><i></i><i></i></div>
@@ -473,7 +663,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 </section>
 
 <!-- Video -->
-<section id="video" class="franja">
+<section id="video" class="franja solo-compu">
   <div class="cont centro revela">
     <h2 class="titulo">Así funciona Consultas SAT</h2>
     <p class="bajada">Sin voz y con subtítulos, para verlo donde estés. Clientes y datos de ejemplo.</p>
@@ -484,14 +674,18 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 </section>
 
 <!-- Cómo funciona -->
-<section id="como">
+<section id="como" class="solo-compu">
   <div class="cont revela">
     <h2 class="titulo">Lo configuras una vez y se encarga solo</h2>
     <div class="funciones">
       <article class="funcion">
         <h3>Conecta tu e.firma</h3>
         <p>Arrastra el .cer y el .key de cada cliente. Se guardan cifrados en tu computadora y nunca salen de ahí.</p>
-        <img class="escena escena-foto" src="fotos/agregar_cerca.jpg" alt="La hoja para agregar un cliente con su e.firma" loading="lazy">
+        <div class="foto-card">
+          <div class="foto-app"><img src="fotos/agregar_cerca.jpg" alt="La hoja para agregar un cliente con su e.firma" width="700" height="525" loading="lazy">
+            <div class="archivo" aria-hidden="true"><span class="doc">.cer</span>muestra_fiel.cer y .key<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>
+          <div class="llamada-app" aria-hidden="true"><span class="ico" style="background:var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>e.firma lista</b><small>Cifrada en esta computadora</small></span></div>
+        </div>
         <div hidden class="escena app-clara" aria-hidden="true">
           <div class="esc-tit">Agregar cliente</div>
           <div class="esc-fila"><span class="etq">RFC</span><span class="val">EJE010101AA1</span></div>
@@ -505,7 +699,10 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       <article class="funcion">
         <h3>La app entra sola al SAT</h3>
         <p>Cada día, a la hora que elijas, o cuando tú le pidas. Tú sigues con tu trabajo.</p>
-        <img class="escena escena-foto" src="fotos/descarga_cerca.jpg" alt="La hoja de descarga automática con la hora de cada día" loading="lazy">
+        <div class="foto-card">
+          <div class="foto-app"><img src="fotos/descarga_hora.jpg" alt="La hoja de descarga automática: todos los días a las 08:00" width="800" height="880" loading="lazy"><span class="anillo azul" style="left:5%;top:23.5%;width:28.5%;height:11%"></span></div>
+          <div class="llamada-app" aria-hidden="true"><span class="ico" style="background:linear-gradient(135deg,#ffc46b,#f08a1c)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>Mañana, 8:00</b><small>Tus clientes se descargan solos</small></span></div>
+        </div>
         <div hidden class="escena app-clara" aria-hidden="true">
           <div class="esc-tit">Descarga automática <span class="mini-sw"></span></div>
           <div class="esc-fila"><span class="etq">Hora</span><span class="val">Todos los días · 8:00</span></div>
@@ -518,7 +715,10 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       <article class="funcion">
         <h3>Tu PDF, listo</h3>
         <p>Guardado y ordenado por cliente, en tu propia computadora. Si a alguien le sale negativa, te avisa ese mismo día.</p>
-        <img class="escena escena-foto" src="fotos/ficha_negativo_cerca.jpg" alt="La ficha de un cliente con opinión negativa, la vigencia de su e.firma y su historial" loading="lazy">
+        <div class="foto-card">
+          <div class="foto-app"><img src="fotos/ficha_negativa.jpg" alt="La ficha de un cliente con opinión negativa y la vigencia de su e.firma" width="800" height="721" loading="lazy"><span class="anillo" style="left:18.3%;top:14.3%;width:35.8%;height:8%"></span></div>
+          <div class="llamada-app" aria-hidden="true"><span class="ico" style="background:var(--rojo)">!</span><span><b>Salió negativa</b><small>Te avisamos el mismo día</small></span></div>
+        </div>
         <div hidden class="escena papel app-clara" aria-hidden="true">
           <div class="pdf-hoja">
             <div class="pdf-cab"><i></i><span>SAT · OPINIÓN DEL CUMPLIMIENTO</span></div>
@@ -535,7 +735,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 </section>
 
 <!-- Clik con IA -->
-<section id="ia" class="franja">
+<section id="ia" class="franja solo-compu">
   <div class="cont revela">
     <div class="ia2">
       <div>
@@ -572,7 +772,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 </section>
 
 <!-- Documentos -->
-<section>
+<section class="solo-compu">
   <div class="cont docs revela">
     <div class="docs-izq">
       <div class="tarjeta cajita app-clara" role="img" aria-label="Ejemplo de cómo se guardan los documentos: una carpeta por cliente, con su opinión de cumplimiento y su constancia ordenadas por fecha">
@@ -700,6 +900,27 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     <p class="pv-enlaces"><a href="https://wa.me/525566738980?text=Hola%2C%20somos%20un%20despacho%20o%20empresa%20y%20queremos%20una%20cotizaci%C3%B3n%20de%20Cliks." target="_blank" rel="noopener">¿Despacho grande o empresa? Pide cotización</a><a href="instalar.html" id="link-descargar-cuerpo">¿Ya pagaste? Descarga la app</a></p>
   </div>
 </section>
+
+<div class="solo-cel cel">
+  <section class="c-bloque">
+    <div class="c-d">
+      <h2>Preguntas frecuentes</h2>
+      <div class="c-faq">
+        <details><summary>¿Funciona en Windows?</summary><p>Sí, en Mac y en Windows. La descargas en cliks.mx cuando empiezas tu prueba.</p></details>
+        <details><summary>¿Dejo la compu prendida?</summary><p>Sí, a la hora de la descarga. Si estaba apagada, le das «Descargar para todos» cuando la prendas.</p></details>
+        <details><summary>¿Hace mis declaraciones?</summary><p>No. Baja la opinión de cumplimiento y la constancia, las ordena por cliente y te avisa si alguna sale negativa.</p></details>
+        <details><summary>¿Cómo cancelo?</summary><p>En línea, cuando quieras, sin llamadas ni penalización.</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="c-final">
+    <div class="c-d">
+      <h2>Empieza hoy. Mañana a las 8:00 ya está hecho.</h2>
+      <p>7 días gratis. No se cobra nada hasta el día 8.</p>
+      <a class="c-btn c-btn-blanco" href="#seccion-precio" onclick="mostrarPrecio(event)">Probar 7 días gratis</a>
+    </div>
+  </section>
+</div>
 
 <!-- Datos de contacto: el artículo 76 Bis III de la Ley Federal de
      Protección al Consumidor obliga a mostrar domicilio y teléfono

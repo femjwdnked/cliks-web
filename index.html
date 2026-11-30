@@ -586,22 +586,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
   .copiar-b{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;margin-left:6px;border:0;border-radius:999px;background:var(--relleno);color:var(--texto);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;vertical-align:middle;min-width:84px;justify-content:center}
   .copiar-b:hover{background:#ebebef}.copiar-b svg{width:14px;height:14px}
   .copiar-b.hecho{color:var(--verde)}
-  /* Novedades por correo (sección Ayuda): confirma con un enlace que llega al correo */
-  .nov-c{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:26px auto 0;max-width:860px;padding:22px 24px;border-radius:22px;background:var(--relleno)}
-  .nov-c .txt{flex:1 1 260px;min-width:0}.nov-c>div:last-child{flex:0 1 400px;min-width:0}.nov-c b{display:block;font-size:16px;margin-bottom:2px}.nov-c small{color:var(--tenue);font-size:13.5px}
-  .pastilla-f{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 5px 5px 16px;box-shadow:inset 0 0 0 .5px var(--linea-fuerte);width:100%;max-width:400px;transition:box-shadow .15s}
-  .pastilla-f:focus-within{box-shadow:0 0 0 3.5px var(--azul-suave),inset 0 0 0 1px var(--azul)}
-  .pastilla-f.mal{box-shadow:inset 0 0 0 1.5px #d92d20}
-  .pastilla-f input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:14.5px;color:var(--tinta);height:38px}
-  .pastilla-f button{height:38px;padding:0 18px;border:0;border-radius:999px;background:var(--azul);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
-  .pastilla-f button:disabled{opacity:.6;cursor:default}
-  .pf-msg{font-size:12.5px;margin:7px 4px 0;color:#b42318}
-  .pf-ok{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 14px 8px 12px;box-shadow:inset 0 0 0 .5px var(--linea-fuerte);width:100%;max-width:400px;font-size:14px;animation:entra-ok .35s var(--ease-out)}
-  .pf-ok i{width:22px;height:22px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;flex:none}
-  .pf-ok i svg{width:13px;height:13px}
-  .pf-ok span{flex:1;min-width:0}.pf-ok small{display:block;color:var(--tenue);font-size:12px}
-  @keyframes entra-ok{from{opacity:0;transform:translateY(6px) scale(.98)}}
-  @media (prefers-reduced-motion:reduce){.rueda .col span,#banner-aviso.fa,.campo-c .cok,.casilla.sw input::before{transition:none}.pf-ok{animation:none}}
+  @media (prefers-reduced-motion:reduce){.rueda .col span,#banner-aviso.fa,.campo-c .cok,.casilla.sw input::before{transition:none}}
   #banner-aviso[hidden]{display:none}
 </style>
 </head>
@@ -1008,8 +993,6 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       <div class="tarjeta"><b>WhatsApp o Instagram</b><small>Te responde una persona.</small><span class="abajo">WhatsApp: <a href="https://wa.me/525566738980" target="_blank" rel="noopener">55 6673 8980</a> · Instagram: <a href="https://ig.me/m/cliks.mx" target="_blank" rel="noopener">@cliks.mx</a></span></div>
       <div class="tarjeta"><b>Tu suscripción</b><small>Cancela cuando quieras, sin penalización.</small><span class="abajo"><a href="https://billing.stripe.com/p/login/5kQcMY9Lz4Mz1Cs0IoefC00" target="_blank" rel="noopener">Cancelar mi suscripción</a></span></div>
     </div>
-    <div class="nov-c"><div class="txt"><b>Novedades de Cliks por correo</b><small>Solo cuando haya algo nuevo en la app. Te das de baja con un clic.</small></div>
-      <div id="nov-caja"><form class="pastilla-f" id="nov-form" novalidate><input type="email" id="nov-correo" placeholder="tu@correo.com" aria-label="Tu correo para novedades" autocomplete="email" maxlength="254"><button type="submit">Avisarme</button></form><p class="pf-msg" id="nov-msg" aria-live="polite"></p></div></div>
     <p id="domicilio" class="domicilio">Cliks · <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a><button type="button" class="copiar-b" data-copiar="contacto@cliks.mx" aria-label="Copiar correo">Copiar</button></p>
   </div>
 </section>
@@ -1458,41 +1441,6 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // «Novedades de Cliks por correo»: el servidor manda un enlace; hasta que la persona lo confirma no recibe nada.
-  (function () {
-    var form = document.getElementById("nov-form"); if (!form) return;
-    var campo = document.getElementById("nov-correo"), msg = document.getElementById("nov-msg"), boton = form.querySelector("button");
-    var FORMA = /^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i;
-    function mal(texto) {
-      msg.textContent = texto; form.classList.add("mal");
-      if (!QUIETO) { form.classList.remove("tiembla"); void form.offsetWidth; form.classList.add("tiembla"); }
-      campo.focus();
-    }
-    campo.addEventListener("input", function () { form.classList.remove("mal"); msg.textContent = ""; });
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var correo = campo.value.trim();
-      if (!correo) return mal("Escribe tu correo.");
-      if (correo.indexOf("@") < 0) return mal("A tu correo le falta la @.");
-      if (!FORMA.test(correo)) return mal("Revisa tu correo: parece que le falta algo (como .com o .mx).");
-      boton.disabled = true; boton.textContent = "Enviando…";
-      fetch("https://servidor-licencias-37nv.onrender.com/novedades", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo: correo })
-      }).then(function (r) {
-        if (r.ok) return null;
-        return r.json().then(function (j) { return (j && j.detail) || "No pudimos apuntarte. Intenta en un rato."; },
-                             function () { return "No pudimos apuntarte. Intenta en un rato."; });
-      }).then(function (error) {
-        if (error) { boton.disabled = false; boton.textContent = "Avisarme"; return mal(error); }
-        var caja = document.getElementById("nov-caja"), ok = document.createElement("div");
-        ok.className = "pf-ok"; ok.setAttribute("role", "status");
-        ok.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b style="font-size:14px;margin:0">Revisa tu correo</b><small></small></span>';
-        ok.querySelector("small").textContent = "Te mandamos un enlace a " + correo + " para confirmar.";
-        caja.textContent = ""; caja.appendChild(ok);
-      }).catch(function () { boton.disabled = false; boton.textContent = "Avisarme"; mal("No hay conexión. Intenta de nuevo."); });
-    });
-  })();
 
   // 19 · cerrar la franja: se encoge, no brinca
   var fa = $("banner-aviso");

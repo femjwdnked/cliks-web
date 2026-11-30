@@ -98,8 +98,8 @@ with sync_playwright() as p:
     pagina.goto(BASE + "/index.html", wait_until="networkidle")
     revisar("carga sin errores de JavaScript", not errores_de_consola, "; ".join(errores_de_consola[:3]))
     revisar("hay 4 plazos para elegir", pagina.locator("#planes button").count() == 4)
-    revisar("aparece el aviso de promoción en los precios, con los lugares que quedan",
-            pagina.locator("#promo").is_visible() and "quedan 7 lugares" in pagina.locator("#promo").inner_text(), pagina.locator("#promo").inner_text())
+    revisar("aparece el aviso «Precio de lanzamiento» en los precios, SIN decir cuántos lugares quedan",
+            pagina.locator("#promo").is_visible() and pagina.locator("#promo").inner_text().strip() == "Precio de lanzamiento", pagina.locator("#promo").inner_text())
     revisar("aparece el aviso de promoción en la portada", pagina.locator("#promo-hero").is_visible() and "primeras 10" in pagina.locator("#promo-hero").inner_text())
     precios = precios_en_pantalla()
     revisar("los precios son $69, $180, $330 y $499", all(f"${v}" in precios[k] for k, v in (("1", "69"), ("3", "180"), ("6", "330"), ("12", "499"))), str(precios))
@@ -128,7 +128,7 @@ with sync_playwright() as p:
     peticiones_al_servidor.clear()
     estado.update(quedan=1, responder_409=True)
     pagina.goto(BASE + "/index.html", wait_until="networkidle")
-    revisar("con 1 lugar dice «queda 1 lugar»", "queda 1 lugar" in pagina.locator("#promo").inner_text(), pagina.locator("#promo").inner_text())
+    revisar("con 1 lugar tampoco dice cuántos quedan", "lugar" not in pagina.locator("#promo").inner_text(), pagina.locator("#promo").inner_text())
     abrir_pago()
     pagina.locator("#correo").fill("prueba@ejemplo.mx")
     pagina.locator("#acepto").check(force=True)

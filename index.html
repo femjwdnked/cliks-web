@@ -1122,11 +1122,10 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 
     // ---- La promoción: sólo se muestra si el servidor confirma que todavía quedan lugares; se apaga sola al llegar a la décima venta ----
     function pintarPromocion() {
-      const n = LANZ.quedan, lugares = n === 1 ? "queda 1 lugar" : "quedan " + n + " lugares";
       $("promo").hidden = !LANZ.activo;
       $("promo-hero").hidden = !LANZ.activo;
       if (LANZ.activo) {
-        $("promo").innerHTML = "Precio de lanzamiento · <b>" + lugares + "</b> de " + LANZ.cupo + " · lo conservas mientras no canceles";
+        $("promo").textContent = "Precio de lanzamiento";   // a propósito no dice cuántos lugares quedan (decisión de Rodrigo, 29-nov)
         $("promo-hero").textContent = "Precio de lanzamiento para las primeras " + LANZ.cupo + " licencias";
       }
     }

@@ -551,11 +551,48 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
   #seccion-precio .pa-ok svg { width: 22px; height: 22px; padding: 5px; margin-top: 0; border-radius: 50%; background: var(--azul); color: #fff; stroke-width: 3.2; box-sizing: border-box; }
   #seccion-precio .pa-otros { font-size: 15px; margin-top: 24px; }
   @media (max-width: 760px) { #seccion-precio .pa-card { padding: 26px 22px; } #seccion-precio .pa-p { font-size: 44px; } #seccion-precio .pa-cards { margin-top: 36px; } }
+
+  /* ===== Piezas nuevas: aviso, correo, interruptor, precio y copiar ===== */
+  /* 19 · Franja de aviso */
+  #banner-aviso.fa{display:flex;align-items:center;justify-content:center;gap:10px;background:#eef4ff;color:#1d3f8f;text-align:left;padding:0 12px;font-weight:500;overflow:hidden;max-height:80px;transition:max-height .3s var(--ease-out),opacity .2s}
+  #banner-aviso.fa.cierra{max-height:0;opacity:0}
+  #banner-aviso.fa .fa-in{display:flex;align-items:center;gap:10px;padding:10px 0;max-width:980px;width:100%}
+  #banner-aviso.fa .fa-ico{width:20px;height:20px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font:700 12px/1 Georgia,serif;flex:none}
+  #banner-aviso.fa #banner-texto{flex:1;min-width:0}
+  #banner-aviso.fa .fa-x{width:30px;height:30px;border:0;border-radius:50%;background:none;color:#1d3f8f;font-size:20px;line-height:1;cursor:pointer;flex:none}
+  #banner-aviso.fa .fa-x:hover{background:rgba(47,111,237,.12)}
+  /* 5 · Campo de correo con ícono, borrar y estado */
+  .campo-c{position:relative}
+  .campo-c .ci{position:absolute;left:13px;top:50%;margin-top:-9px;width:18px;height:18px;color:var(--muy-tenue);pointer-events:none}
+  .campo-c input{padding-left:40px !important;padding-right:72px !important}
+  .campo-c .cx{position:absolute;right:36px;top:50%;margin-top:-14px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--tenue);font-size:18px;cursor:pointer}
+  .campo-c .cx:hover{background:rgba(0,0,0,.06)}
+  .campo-c .cok{position:absolute;right:10px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;transform:scale(.3);opacity:0;transition:transform .25s var(--ease-out),opacity .2s}
+  .campo-c.ok .cok{transform:none;opacity:1}
+  .campo-c.mal input{box-shadow:inset 0 0 0 1.5px #d92d20 !important;background:#fff6f5 !important}
+  .campo-msg{font-size:12.5px;color:#b42318;margin:6px 2px 0;min-height:0}
+  /* 11 · Interruptor en lugar de casilla (solo para lo opcional) */
+  .casilla.sw{align-items:center}
+  .casilla.sw input{appearance:none;-webkit-appearance:none;width:40px !important;height:24px !important;margin:0 !important;border-radius:999px;background:#d0d5dd;position:relative;transition:background .2s;flex:none}
+  .casilla.sw input::before{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .25s var(--ease-out)}
+  .casilla.sw input:checked{background:var(--azul)}
+  .casilla.sw input:checked::before{transform:translateX(16px)}
+  .casilla.sw input:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+  /* 24 · Precio que rueda */
+  .rueda{display:inline-flex;overflow:hidden;vertical-align:bottom;font-variant-numeric:tabular-nums}
+  .rueda .col{display:inline-block;height:1.15em;overflow:hidden;position:relative}
+  .rueda .col span{display:block;height:1.15em;line-height:1.15em;transition:transform .55s var(--ease-out)}
+  /* 4 / 10 · Copiar */
+  .copiar-b{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;margin-left:6px;border:0;border-radius:999px;background:var(--relleno);color:var(--texto);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;vertical-align:middle;min-width:84px;justify-content:center}
+  .copiar-b:hover{background:#ebebef}.copiar-b svg{width:14px;height:14px}
+  .copiar-b.hecho{color:var(--verde)}
+  @media (prefers-reduced-motion:reduce){.rueda .col span,#banner-aviso.fa,.campo-c .cok,.casilla.sw input::before{transition:none}}
+  #banner-aviso[hidden]{display:none}
 </style>
 </head>
 <body>
 
-<div id="banner-aviso" style="display:none;"></div>
+<div id="banner-aviso" class="fa" role="status" hidden><div class="fa-in"><span class="fa-ico" aria-hidden="true">i</span><span id="banner-texto"></span><button type="button" class="fa-x" aria-label="Cerrar aviso">×</button></div></div>
 
 <header class="cabecera">
   <div class="cont">
@@ -874,7 +911,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       <div class="tarjeta pv-pago app-clara" id="pa-pago" hidden>
         <div class="pv-elegido"><span id="pv-nombre">1 año</span><b id="pv-precio">$899</b></div>
         <div class="segmento pa-plazos" id="planes" role="radiogroup" aria-label="Plazo del plan"></div>
-        <div class="campo"><label for="correo">Tu correo</label><input id="correo" type="email" placeholder="nombre@despacho.mx" autocomplete="email"></div>
+        <div class="campo"><label for="correo">Tu correo</label><div class="campo-c" id="correo-c"><svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input id="correo" type="email" placeholder="nombre@despacho.mx" autocomplete="email" aria-describedby="correo-msg"><button type="button" class="cx" id="correo-x" aria-label="Borrar correo" hidden>×</button><span class="cok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><p class="campo-msg" id="correo-msg" aria-live="polite"></p></div>
         <label class="casilla">
           <input type="checkbox" id="acepto">
           <span id="texto-acepto"></span>
@@ -883,8 +920,8 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
           Acepto los Términos y condiciones y el Aviso de privacidad, y autorizo el cargo recurrente según el plan elegido, al terminar la prueba de 7 días.
           La suscripción se renueva sola al terminar cada periodo; se me avisará por correo antes de cada cargo y puedo cancelar cuando quiera, sin penalización.
         </p>
-        <label class="casilla">
-          <input type="checkbox" id="acepta-promos">
+        <label class="casilla sw">
+          <input type="checkbox" id="acepta-promos" role="switch">
           <span>Quiero recibir novedades y promociones <span style="color:var(--muy-tenue)">(opcional)</span></span>
         </label>
         <button id="btn-pagar" class="btn btn-1" type="button" onclick="pagar()">Empezar mis 7 días gratis</button>
@@ -956,7 +993,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       <div class="tarjeta"><b>WhatsApp o Instagram</b><small>Te responde una persona.</small><span class="abajo">WhatsApp: <a href="https://wa.me/525566738980" target="_blank" rel="noopener">55 6673 8980</a> · Instagram: <a href="https://ig.me/m/cliks.mx" target="_blank" rel="noopener">@cliks.mx</a></span></div>
       <div class="tarjeta"><b>Tu suscripción</b><small>Cancela cuando quieras, sin penalización.</small><span class="abajo"><a href="https://billing.stripe.com/p/login/5kQcMY9Lz4Mz1Cs0IoefC00" target="_blank" rel="noopener">Cancelar mi suscripción</a></span></div>
     </div>
-    <p id="domicilio" class="domicilio">Cliks · <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a></p>
+    <p id="domicilio" class="domicilio">Cliks · <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a><button type="button" class="copiar-b" data-copiar="contacto@cliks.mx" aria-label="Copiar correo">Copiar</button></p>
   </div>
 </section>
 </main>
@@ -981,8 +1018,8 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .then((datos) => {
       if (!datos.activo || !datos.mensaje) return;
       const banner = document.getElementById("banner-aviso");
-      banner.textContent = datos.mensaje;
-      banner.style.display = "block";
+      document.getElementById("banner-texto").textContent = datos.mensaje;
+      banner.hidden = false;
     })
     .catch(() => {});
 
@@ -1083,7 +1120,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     $("planes").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-meses]"); if (!b) return;
       PLAN_ELEGIDO = +b.dataset.meses; pintarPlazos(); pintar();
-      if (!QUIETO) $("pv-precio").animate([{ opacity: 0, transform: "translateY(20%)", filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 320, easing: "cubic-bezier(.23,1,.32,1)" });
+      if (window.rodarPrecio) window.rodarPrecio($("pv-precio"));
       if (PLAN_ELEGIDO === 12 && typeof feliz === "function") feliz(1400);
     });
     // Paso 2: al tocar el botón de una tarjeta (o «3 meses»/«6 meses») aparece el pago con ese plazo ya elegido.
@@ -1368,7 +1405,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 </script>
 
 <script src="visita.js" defer></script>
-<script src="mascota.js?v=5" defer></script>
+<script src="mascota.js?v=6" defer></script>
 
 <script>
 // Opiniones REALES de clientes. La sección está oculta y sólo aparece si el servidor confirma que ya hay suficientes calificaciones.
@@ -1396,6 +1433,64 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       seccion.hidden = false;
     })
     .catch(function () { /* sin conexión o sin opiniones: la sección simplemente no aparece */ });
+})();
+</script>
+
+<script>
+/* ===== Piezas nuevas: aviso que se cierra, correo con palomita, precio que rueda y botones de copiar ===== */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 19 · cerrar la franja: se encoge, no brinca
+  var fa = $("banner-aviso");
+  if (fa) fa.querySelector(".fa-x").addEventListener("click", function () { fa.classList.add("cierra"); setTimeout(function () { fa.hidden = true; }, 320); });
+
+  // 5 · correo: palomita cuando está bien, aviso claro al salir del campo si está mal
+  var ci = $("correo"), cc = $("correo-c"), cm = $("correo-msg"), cx = $("correo-x");
+  function bien(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function porQue(v) { if (!v) return ""; if (v.indexOf("@") < 0) return "Le falta la @."; if (!/@[^@]+\.[^@]{2,}$/.test(v)) return "Le falta el final, por ejemplo .com o .mx."; if (/\s/.test(v)) return "Tiene un espacio."; return "Revisa que esté bien escrito."; }
+  ci.addEventListener("input", function () { var v = ci.value.trim(); cx.hidden = !ci.value; cc.classList.toggle("ok", bien(v)); if (bien(v) || !v) { cc.classList.remove("mal"); cm.textContent = ""; } });
+  ci.addEventListener("blur", function () { var v = ci.value.trim(); if (v && !bien(v)) { cc.classList.add("mal"); cm.textContent = porQue(v); } });
+  cx.addEventListener("click", function () { ci.value = ""; ci.dispatchEvent(new Event("input")); ci.focus(); });
+
+  // 24 · el precio rueda dígito por dígito
+  window.rodarPrecio = function (el) {
+    var txt = el.textContent, viejo = el.dataset.antes || txt; el.dataset.antes = txt;
+    if (QUIETO || viejo === txt) return;
+    var r = document.createElement("span"); r.className = "rueda"; r.setAttribute("aria-hidden", "true");
+    var cols = [];
+    for (var i = 0; i < txt.length; i++) {
+      var ch = txt[i];
+      if (!/\d/.test(ch)) { var f = document.createElement("span"); f.textContent = ch; r.appendChild(f); continue; }
+      var col = document.createElement("span"); col.className = "col"; var tira = document.createElement("span"); tira.style.display = "block";
+      for (var d = 0; d <= 9; d++) { var c = document.createElement("span"); c.textContent = d; tira.appendChild(c); }
+      col.appendChild(tira); r.appendChild(col);
+      var desde = /\d/.test(viejo[i] || "") ? +viejo[i] : 0; cols.push([tira, desde, +ch]);
+    }
+    el.textContent = ""; el.appendChild(r); el.setAttribute("aria-label", txt);
+    cols.forEach(function (c) { c[0].querySelectorAll("span").forEach(function (s) { s.style.transition = "none"; s.style.transform = "translateY(" + (-c[1] * 100) + "%)"; }); });
+    void r.offsetWidth;
+    cols.forEach(function (c, k) { c[0].querySelectorAll("span").forEach(function (s) { s.style.transition = "transform .55s cubic-bezier(.23,1,.32,1) " + (k * 40) + "ms"; s.style.transform = "translateY(" + (-c[2] * 100) + "%)"; }); });
+    clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = txt; el.removeAttribute("aria-label"); }, 900);
+  };
+  setTimeout(function () { var p = $("pv-precio"); if (p) p.dataset.antes = p.textContent; }, 1500);
+
+  // 4 / 10 · copiar: el botón no cambia de tamaño y dice «Copiado» 2 segundos
+  var ICO_C = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+  var ICO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  // también junto al WhatsApp de la tarjeta de Ayuda
+  document.querySelectorAll('#ayuda a[href="https://wa.me/525566738980"]').forEach(function (a) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "copiar-b"; b.dataset.copiar = "55 6673 8980"; b.setAttribute("aria-label", "Copiar número de WhatsApp"); a.after(b);
+  });
+  document.querySelectorAll("[data-copiar]").forEach(function (b) {
+    b.innerHTML = ICO_C + "Copiar";
+    b.addEventListener("click", function () {
+      var ok = function () { b.classList.add("hecho"); b.innerHTML = ICO_OK + "Copiado"; clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove("hecho"); b.innerHTML = ICO_C + "Copiar"; }, 2000); };
+      try { navigator.clipboard.writeText(b.dataset.copiar).then(ok, ok); } catch (e) { ok(); }
+    });
+  });
+
 })();
 </script>
 </body>

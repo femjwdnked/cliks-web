@@ -68,10 +68,28 @@
     // Igual que el chat de la app (1.36): Clik contesta sin globo (texto limpio) y, mientras piensa, su símbolo gira y «respira».
     ".cm-msg.ia{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:2px;padding-right:2px;max-width:96%}",
     ".cm-msg.pensando{padding:4px 2px;gap:9px}",
+    ".cm-puntos{display:inline-flex;gap:5px;padding:10px 2px}.cm-puntos i{width:7px;height:7px;border-radius:50%;background:#98a2b3;animation:cm-punto 1.1s ease-in-out infinite}.cm-puntos i:nth-child(2){animation-delay:.15s}.cm-puntos i:nth-child(3){animation-delay:.3s}",
+    "@keyframes cm-punto{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}",
+    ".cm-msg.pensando .cm-fase{display:flex;align-items:center;gap:9px;animation:cm-entra .2s ease-out}",
     ".cm-cab-t{display:flex;align-items:center;gap:10px}.cm-cab-t img{width:22px;height:22px;flex:none}",
     ".cm-msg.pensando img{width:20px;height:20px;flex:none;animation:cm-chispa 1.4s ease-in-out infinite}",
     "@keyframes cm-chispa{0%{transform:rotate(0) scale(1)}50%{transform:rotate(60deg) scale(.8)}100%{transform:rotate(120deg) scale(1)}}",
-    "@media (prefers-reduced-motion:reduce){.cm-msg.pensando img{animation:none}}",
+    "@media (prefers-reduced-motion:reduce){.cm-msg.pensando img,.cm-puntos i,.cm-msg.pensando .cm-fase{animation:none}}",
+    ".cm-quien{display:flex;align-items:center;gap:8px;margin:2px 0 6px}.cm-quien img{width:18px;height:18px}.cm-quien b{font-size:13.5px;color:#101828}.cm-quien small{color:#98a2b3;font-size:12px}",
+    ".cm-acc{display:flex;gap:2px;margin:2px 0 0 -7px}",
+    ".cm-ib{width:34px;height:34px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:#667085;cursor:pointer;transition:background .15s,color .15s,transform .1s}.cm-ib:hover{background:rgba(16,24,40,.07);color:#101828}.cm-ib:active{transform:scale(.88)}.cm-ib svg{width:18px;height:18px}.cm-ib:focus-visible{outline:2px solid #2f6fed;outline-offset:1px}",
+    ".cm-ib.abajo svg{transform:rotate(180deg)}.cm-ib[aria-pressed=true]{color:#2f6fed}.cm-ib[aria-pressed=true] .lleno{fill:currentColor}",
+    ".cm-nota{font-size:12px;color:#667085;margin:2px 0 6px;min-height:16px}",
+    ".cm-mal{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);border-radius:18px;padding:12px;margin:4px 0 12px;box-shadow:0 14px 30px -18px rgba(26,42,122,.45);transform-origin:top left;animation:cm-entra .2s ease-out}",
+    ".cm-mal b{display:block;font-size:13.5px;margin:0 0 8px}.cm-mal .ops{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}",
+    ".cm-op{height:30px;padding:0 11px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(16,24,40,.14);font:inherit;font-size:12.5px;color:#101828;cursor:pointer}.cm-op[aria-pressed=true]{background:#eef4ff;color:#1d4fc4;box-shadow:inset 0 0 0 1.5px #2f6fed}",
+    ".cm-mal .pie{display:flex;align-items:center;gap:10px;margin-top:8px}.cm-mal .pie small{flex:1;color:#667085;font-size:11.5px;line-height:1.3}",
+    ".cm-mal .pie button{border:0;border-radius:999px;height:32px;padding:0 16px;font:inherit;font-weight:700;font-size:13px;color:#fff;background:#2f6fed;cursor:pointer}.cm-mal .pie button:disabled{opacity:.4;cursor:default}",
+    ".cm-busca{position:relative;margin:0 0 10px}.cm-busca svg{position:absolute;left:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:#98a2b3;pointer-events:none}",
+    ".cm-busca input{width:100%;box-sizing:border-box;height:40px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.6);border-radius:999px;padding:0 36px 0 36px;font:inherit;font-size:13.5px;color:#101828;box-shadow:inset 0 1px 2px rgba(16,24,40,.06)}.cm-busca input:focus{outline:2px solid #2f6fed}",
+    ".cm-busca .x{position:absolute;right:6px;top:50%;margin-top:-14px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:#667085;font-size:18px;line-height:1;cursor:pointer}.cm-busca .x:hover{background:rgba(16,24,40,.07)}",
+    ".cm-vacio{text-align:center;color:#667085;font-size:13px;padding:14px 6px}.cm-vacio b{display:block;color:#101828;margin-bottom:2px}",
+    ".cm-q mark{background:#dbe7ff;color:inherit;border-radius:3px}",
   ].join("");
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -185,9 +203,59 @@
     setTimeout(function () { burbuja.style.color = ""; for (var q = 0; q < hijos.length; q++) if (hijos[q].style) hijos[q].style.opacity = ""; }, 380);
     setTimeout(function () { if (mos.parentNode) mos.parentNode.removeChild(mos); }, 1100);
   }
-  function mensaje(quien, texto) {
+
+  var IC = {
+    copiar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    listo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    mano: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect class="lleno" x="2" y="10" width="3.5" height="12" rx="1.25"/><path class="lleno" d="M8.25 10.6 12 2a3.13 3.13 0 0 1 3 3.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H8.25Z"/></svg>',
+    lupa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+  };
+  function hora() { var d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  var hacerQuien = function () {
+    var q = el("div", "cm-quien"), im = el("img"); im.src = "imagenes/simbolo-cliks.svg"; im.alt = "";
+    q.appendChild(im); q.appendChild(el("b", "", "Clik")); q.appendChild(el("small", "", hora())); return q;
+  };
+  // 👍 / 👎 al servidor: anónimo, solo «sirvió o no» y el motivo. Si no contesta, no pasa nada.
+  function calificar(util, motivo) {
+    try { fetch(API + "/asistente/calificar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ util: util, motivo: motivo || "" }) }).catch(function () {}); } catch (e) {}
+  }
+  // Copiar, 👍 y 👎 debajo de cada respuesta. Con 👎 se abre «¿Qué salió mal?».
+  function acciones(texto) {
+    var caja = el("div"), fila = el("div", "cm-acc"), nota = el("p", "cm-nota"), tarjeta = null;
+    nota.setAttribute("role", "status");
+    function boton(icono, etiqueta, cls, cuando) {
+      var b = el("button", "cm-ib" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = icono;
+      b.setAttribute("aria-label", etiqueta); b.title = etiqueta; b.addEventListener("click", function () { cuando(b); }); fila.appendChild(b); return b;
+    }
+    boton(IC.copiar, "Copiar", "", function (b) {
+      var ok = function () { b.innerHTML = IC.listo; nota.textContent = "Copiado"; setTimeout(function () { b.innerHTML = IC.copiar; nota.textContent = ""; }, 1400); };
+      try { navigator.clipboard.writeText(texto).then(ok, ok); } catch (e) { ok(); }
+    });
+    function votar(este, otro) { var ya = este.getAttribute("aria-pressed") === "true"; este.setAttribute("aria-pressed", String(!ya)); otro.setAttribute("aria-pressed", "false"); return !ya; }
+    function cerrar() { if (tarjeta) { tarjeta.remove(); tarjeta = null; } }
+    var arriba = boton(IC.mano, "Me sirvió", "", function () { cerrar(); var si = votar(arriba, abajo); if (si) calificar(true, ""); nota.textContent = si ? "Gracias, nos ayuda a mejorar." : ""; });
+    var abajo = boton(IC.mano, "No me sirvió", "abajo", function () {
+      nota.textContent = ""; if (!votar(abajo, arriba)) { cerrar(); return; }
+      tarjeta = el("div", "cm-mal"); tarjeta.appendChild(el("b", "", "¿Qué salió mal?"));
+      var ops = el("div", "ops"), elegido = "";
+      [["no_entendio", "No entendió mi pregunta"], ["incorrecta", "La información está mal"], ["incompleta", "Le faltó información"], ["otra", "Otra cosa"]].forEach(function (m) {
+        var o = el("button", "cm-op", m[1]); o.type = "button"; o.setAttribute("aria-pressed", "false");
+        o.addEventListener("click", function () { ops.querySelectorAll(".cm-op").forEach(function (x) { x.setAttribute("aria-pressed", String(x === o)); }); elegido = m[0]; enviarB.disabled = false; });
+        ops.appendChild(o);
+      });
+      tarjeta.appendChild(ops);
+      var pieT = el("div", "pie"); pieT.appendChild(el("small", "", "Solo se guarda el motivo, sin tu pregunta ni tus datos."));
+      var enviarB = el("button", "", "Enviar"); enviarB.type = "button"; enviarB.disabled = true; pieT.appendChild(enviarB); tarjeta.appendChild(pieT);
+      enviarB.addEventListener("click", function () { calificar(false, elegido); cerrar(); nota.textContent = "Gracias. Con esto mejoramos la respuesta."; });
+      caja.insertBefore(tarjeta, nota.nextSibling); ops.querySelector(".cm-op").focus();
+    });
+    caja.appendChild(fila); caja.appendChild(nota); return caja;
+  }
+  function sinAcentos(t) { return t.normalize ? t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() : t.toLowerCase(); }
+  function mensaje(quien, texto, sinAcciones) {
     var d = el("div", "cm-msg " + quien); if (quien === "ia") conEnlaces(d, texto); else d.textContent = texto;
-    cuerpo.appendChild(d); cuerpo.scrollTop = cuerpo.scrollHeight; return d;
+    if (quien === "ia") cuerpo.appendChild(hacerQuien());
+    cuerpo.appendChild(d); if (quien === "ia" && !sinAcciones) cuerpo.appendChild(acciones(texto)); cuerpo.scrollTop = cuerpo.scrollHeight; return d;
   }
   function botonPersona() {
     var ig = el("a", "cm-btn wa", "Escribirnos por Instagram"); ig.href = INSTAGRAM; ig.target = "_blank"; ig.rel = "noopener"; cuerpo.appendChild(ig);
@@ -202,9 +270,14 @@
     if (!ia.historial.length) conversacion();
     ia.historial.push({ rol: "usuario", texto: texto.slice(0, 600) }); mensaje("yo", texto);
     ia.esperando = true; campo.value = ""; campo.disabled = boton.disabled = true;
-    var pens = el("div", "cm-msg ia pensando"); pens.setAttribute("aria-label", "Escribiendo"); var chispa = el("img"); chispa.src = "imagenes/simbolo-cliks.svg"; chispa.alt = ""; pens.appendChild(chispa); pens.appendChild(el("span", "", "Pensando…")); cuerpo.appendChild(pens); cuerpo.scrollTop = cuerpo.scrollHeight;
+    var pens = el("div", "cm-msg ia pensando"); pens.setAttribute("role", "status"); pens.setAttribute("aria-label", "Clik está escribiendo");
+    var puntos = el("span", "cm-puntos"); puntos.setAttribute("aria-hidden", "true"); puntos.innerHTML = "<i></i><i></i><i></i>"; pens.appendChild(puntos); cuerpo.appendChild(pens); cuerpo.scrollTop = cuerpo.scrollHeight;
+    var fase = setTimeout(function () {                                  // si tarda, se dice qué está haciendo
+      if (!pens.parentNode) return; var f = el("span", "cm-fase"), chispa = el("img"); chispa.src = "imagenes/simbolo-cliks.svg"; chispa.alt = "";
+      f.appendChild(chispa); f.appendChild(el("span", "", "Buscando en la ayuda de Cliks…")); pens.replaceChild(f, puntos);
+    }, 1000);
     var listo = function (txt, persona, guardar) {
-      pens.remove(); ia.esperando = false; campo.disabled = boton.disabled = false; revela(mensaje("ia", txt)); if (persona) botonPersona();
+      clearTimeout(fase); pens.remove(); ia.esperando = false; campo.disabled = boton.disabled = false; revela(mensaje("ia", txt, !guardar)); if (persona) botonPersona();
       if (guardar) ia.historial.push({ rol: "asistente", texto: txt.slice(0, 600) });      // los avisos de error no cuentan como parte de la plática
       campo.focus();
     };
@@ -260,15 +333,36 @@
   function lista() {
     cuerpo.textContent = ""; ia.historial = []; ia.esperando = false;
     cuerpo.appendChild(el("p", "cm-saludo", ia.activo ? saludoDeHoy() + " Soy el asistente con IA de Cliks. ¿En qué te ayudo? Escribe tu duda abajo o elige una de estas:" : "¡Hola! ¿Qué quieres saber de Cliks?"));
+    var busca = el("div", "cm-busca"); busca.innerHTML = IC.lupa;
+    var q = el("input"); q.type = "search"; q.placeholder = "Busca tu duda: factura, Windows, cancelar…"; q.setAttribute("aria-label", "Buscar entre las dudas"); q.autocomplete = "off";
+    var x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Borrar búsqueda"); x.hidden = true;
+    busca.appendChild(q); busca.appendChild(x); cuerpo.appendChild(busca);
+    var botones = [], vacio = el("div", "cm-vacio"); vacio.innerHTML = "<b>No encontré esa duda</b>Prueba con otra palabra o escríbenos abajo."; vacio.hidden = true;
     FAQ.forEach(function (f, i) {
       var b = el("button", "cm-q", f.p); b.type = "button"; b.addEventListener("click", function () { respuesta(i); }); cuerpo.appendChild(b);
+      botones.push({ b: b, p: f.p, t: sinAcentos(f.p + " " + JSON.stringify(f.r)) });
     });
+    cuerpo.appendChild(vacio);
+    function filtra() {
+      var t = sinAcentos(q.value.trim()), n = 0; x.hidden = !q.value;
+      botones.forEach(function (o) {
+        var si = !t || t.split(/\s+/).every(function (w) { return o.t.indexOf(w) >= 0; }); o.b.hidden = !si; if (si) n++;
+        o.b.textContent = o.p;
+        if (si && t) { var k = sinAcentos(o.p).indexOf(t); if (k >= 0) { o.b.textContent = ""; o.b.appendChild(document.createTextNode(o.p.slice(0, k))); o.b.appendChild(el("mark", "", o.p.slice(k, k + t.length))); o.b.appendChild(document.createTextNode(o.p.slice(k + t.length))); } }
+      });
+      vacio.hidden = n > 0;
+    }
+    q.addEventListener("input", filtra);
+    q.addEventListener("keydown", function (e) { if (e.key === "Escape" && q.value) { e.stopPropagation(); q.value = ""; filtra(); } if (e.key === "Enter") { var pr = botones.filter(function (o) { return !o.b.hidden; })[0]; if (pr) pr.b.click(); } });
+    x.addEventListener("click", function () { q.value = ""; filtra(); q.focus(); });
   }
   function respuesta(i) {
     var f = FAQ[i]; cuerpo.textContent = "";
     var v = el("button", "cm-volver", "← Otras preguntas"); v.type = "button"; v.addEventListener("click", lista); cuerpo.appendChild(v);
     cuerpo.appendChild(el("p", "cm-pregunta", f.p));
+    cuerpo.appendChild(hacerQuien());
     f.r.forEach(function (par) { cuerpo.appendChild(parrafo(par)); });
+    cuerpo.appendChild(acciones(f.r.map(function (par) { return par.map(function (t) { return typeof t === "string" ? t : t.t; }).join(""); }).join("\n")));
     cuerpo.scrollTop = 0;
   }
   function construye() {

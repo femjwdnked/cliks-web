@@ -64,13 +64,15 @@ const IC = {
   buscar: s('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', 2.2),
   atras: s('<path d="M15 5l-7 7 7 7"/>', 2.4),
   ancla: `<svg class="ancla" viewBox="0 0 24 24" fill="currentColor" aria-label="Favorito">${PIN}</svg>`,
+  persona: s('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>', 1.9),
   doc: s('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'),
   compartir: s('<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/>', 1.9),
   alerta: s('<path d="M12 3.8L2.8 19.6h18.4z"/><path d="M12 10v4.3"/><path d="M12 17h.01"/>', 2),
   ok: s('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4),
   llave: s('<circle cx="8" cy="15" r="3.8"/><path d="M10.8 12.2L19 4M15.5 7.5l2.2 2.2M13.3 9.7l2 2"/>', 2),
-  candado: s('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', 2),
+  candado: s('<path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>', 2),
   sobre: s('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/>', 1.9),
+  abajo: s('<path d="M7 10l5 5 5-5"/>', 2),
   reloj: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 1.9),
   mas: s('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>', 1.9),
   salir: s('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16l-4-4 4-4M6 12h10"/>', 1.9),
@@ -79,6 +81,10 @@ const IC = {
   flecha: '<svg class="flecha" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
   hoy: s('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>', 1.8),
   clientes: s('<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.7-3.3 3.2-5 6-5s5.3 1.7 6 5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16.5 14.6c2.3.2 4 1.7 4.5 4.4"/>', 1.8),
+  campana: s('<path d="M6 10a6 6 0 0 1 12 0c0 4.5 1.6 6 2.2 6.6H3.8C4.4 16 6 14.5 6 10z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>', 1.9),
+  imss: s('<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.5 20.5V10M14.5 20.5V10"/><path d="M3.5 9.5L12 4l8.5 5.5z"/>', 1.8),
+  copiar: s('<rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>', 1.8),
+  estrella: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
   ajustes: s('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>', 1.8),
 };
 const COLORES = [['#5b8def', '#2f6fed'], ['#a07cf0', '#7b5ae6'], ['#f07ab0', '#e2558f'], ['#4fc58a', '#2fa66b'], ['#f59a5b', '#ef6f3c'], ['#38bfd0', '#1d9db0'], ['#7d8cf2', '#5463e6']];
@@ -194,6 +200,15 @@ function deResumen(r) {
 function usarResumen(r) {
   CLIENTES = deResumen(r);
   generado = deFecha(r && r.generado);
+  AUTO = deAuto(r && r.descarga_auto);
+}
+// La descarga automática de la computadora: sólo si está prendida y a qué hora (la manda la computadora en el resumen).
+let AUTO = null;
+function deAuto(a) {
+  if (!a || typeof a !== 'object') return null;
+  const h = Math.floor(+a.hora), m = Math.floor(+a.minuto);
+  if (!(h >= 0 && h <= 23 && m >= 0 && m <= 59)) return null;
+  return { activa: !!a.activa, hora: h, minuto: m };
 }
 // Los mismos 7 clientes de ejemplo de la demostración.
 function datosDeEjemplo() {
@@ -206,6 +221,7 @@ function datosDeEjemplo() {
   ];
   CLIENTES = L.map(([rfc, nombre, res, vence, dia, cons, fav]) => ({ rfc, nombre, res, fav: !!fav, venceF: enDias(vence), vence, resF: a630(dia), consF: enDias(-cons) }));
   generado = a630(0);
+  AUTO = { activa: true, hora: 7, minuto: 30 };
 }
 
 const porRfc = (r) => CLIENTES.find((c) => c.rfc === r);
@@ -232,7 +248,7 @@ function estado(c) {
 function fila(c) {
   const [t, cls] = estado(c), nombre = escapar(c.nombre);
   return `<button class="fila" data-rfc="${escapar(c.rfc)}">${av(c)}<span class="datos"><span class="nom">${c.fav ? nombre.replace(/(\S+)$/, `<span style="white-space:nowrap">$1${IC.ancla}</span>`) : nombre}</span></span>
-    <span class="der ${cls}">${t}</span></button>`;
+    <span class="der chapa ${cls}">${t}</span></button>`;
 }
 const urgencia = (c) => (neg(c) ? 0 : vencida(c) ? 1 : porVencer(c) ? 2 : 3);
 const venceOrden = (c) => (c.vence === null ? 1e9 : c.vence);
@@ -267,7 +283,7 @@ function cuandoActualizado() {
 P.hoy = () => {
   const tot = CLIENTES.length;
   const head = `${cab('Hoy', false, tot ? `<button class="ic-btn solo-compacta" data-ir="buscar" aria-label="Buscar">${IC.buscar}</button>` : '')}<div class="jalar" aria-hidden="true">${SIMBOLO}</div>
-    <div class="pad"><h1 data-titulo>Hoy</h1><div class="cuando" data-actualizado>${cuandoActualizado()}</div>`;
+    <div class="pad"><div class="titulo-fila"><h1 data-titulo>Hoy</h1>${tot ? campana() : ''}</div><div class="cuando" data-actualizado>${cuandoActualizado()}</div>`;
   if (!tot) {
     return `${head}${banner()}<div class="vacio">Tu computadora todavía no ha mandado a tus clientes.<br>Cliks los manda solo después de cada descarga; también puedes abrir Cliks en tu computadora y descargar.</div></div>`;
   }
@@ -288,14 +304,84 @@ P.hoy = () => {
         <div class="tira" aria-hidden="true">${ordenar(CLIENTES).map((c, k) => `<i class="${neg(c) ? 'n' : pos(c) ? '' : 's'}" style="--k:${k}"></i>`).join('')}</div>
       </div>
       <h2 class="sec">Por atender</h2>
-      ${grupos.length ? `<div class="grupo-ios con-ico">${grupos.map(([k, t, cu]) => `<button class="celda" data-grupo="${k}">${ico(...ICG[k])}<span class="txt">${t}</span><b>${cu}</b>${IC.flecha}</button>`).join('')}</div>`
+      ${grupos.length ? `<div class="mosaico n${grupos.length}">${grupos.map(([k, t, cu]) => `<button class="tesela ${ICG[k][0]}" data-grupo="${k}">${ico(...ICG[k])}<b class="cu">${cu}</b><span class="tt">${t}</span></button>`).join('')}</div>`
         : '<div class="vacio">Nada pendiente. Todos tus clientes están al día.</div>'}
       ${ops.length ? `<h2 class="sec">Documentos</h2>
-      <div class="grupo-ios con-ico">
-        <button class="celda" data-ir="docs">${ico('azul', IC.doc)}<span class="txt">Opiniones de cumplimiento<small>${subOps}</small></span>${IC.flecha}</button>
-      </div>` : ''}
+      <button class="tarjeta-ir" data-ir="docs">${ico('azul', IC.doc)}<span class="txt"><b>Opiniones de cumplimiento</b><small>${subOps}</small></span>${IC.flecha}</button>` : ''}
+      ${tarjetaAuto()}
     </div>`;
 };
+// «Descarga automática»: sólo la próxima; la flechita discreta enseña las dos siguientes y el reintento.
+let autoAbierta = false;
+const horaTxt = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }); };
+function proximasAuto(n) {
+  const d = new Date(), ahora = new Date(), out = [];
+  d.setHours(AUTO.hora, AUTO.minuto, 0, 0);
+  if (d <= ahora) d.setDate(d.getDate() + 1);
+  for (let i = 0; i < n; i++) { out.push(new Date(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function diaTxt(d) {
+  const k = diasHasta(d);
+  if (k === 0) return 'Hoy';
+  if (k === 1) return 'Mañana';
+  const t = d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function enCuanto(d) {
+  const min = Math.max(1, Math.round((d - Date.now()) / 60000));
+  if (min < 60) return `en ${min} min`;
+  const h = Math.round(min / 60);
+  return h < 24 ? `en ${h} h` : `en ${plural(diasHasta(d), 'día', 'días')}`;
+}
+function tarjetaAuto() {
+  if (!AUTO) return '';
+  if (!AUTO.activa) return `<h2 class="sec">Descarga automática</h2><div class="auto-c">${ico('gris', IC.reloj)}<span class="txt"><b>Apagada</b><small>Préndela en Cliks, en tu computadora.</small></span></div>`;
+  const [p1, ...resto] = proximasAuto(3), hora = horaTxt(AUTO.hora, AUTO.minuto), reint = horaTxt((AUTO.hora + 1) % 24, AUTO.minuto);
+  return `<h2 class="sec">Descarga automática</h2>
+      <div class="auto-c${autoAbierta ? ' abierta' : ''}">
+        <button class="auto-fila" data-acc="auto-mas" aria-expanded="${autoAbierta}" aria-controls="auto-mas">${ico('azul', IC.reloj)}<span class="txt"><b>${diaTxt(p1)}, ${hora}</b><small>Próxima descarga · ${enCuanto(p1)}</small></span><span class="auto-flecha" aria-label="Ver más">${IC.abajo}</span></button>
+        <div class="auto-mas" id="auto-mas"><div>
+          ${resto.map((d) => `<div class="auto-dia"><span>${diaTxt(d)}</span><small>${enCuanto(d)}</small></div>`).join('')}
+          <p class="auto-nota">Todos los días a las ${hora}; si algo falla, Cliks lo vuelve a intentar a las ${reint}</p>
+        </div></div>
+      </div>`;
+}
+// Campanita: cuenta los avisos que no has visto (negativas y e.firmas vencidas o por vencer).
+let avisosVistos = 0;
+const avisos = () => ordenar(CLIENTES.filter(pendiente)).map((c) => { const [t, cls] = estado(c); return { c, t, cls }; });
+function campana() {
+  const n = Math.max(0, avisos().length - avisosVistos);
+  return `<button class="campana${n ? ' suena' : ''}" data-acc="campana" aria-haspopup="dialog" aria-expanded="false" aria-label="${n ? `Avisos, ${n} sin ver` : 'Avisos'}">${IC.campana}${n ? `<span class="globo">${n > 9 ? '9+' : n}</span>` : ''}</button>`;
+}
+// Hoja que sube desde abajo (para avisos y otras ventanitas). Se cierra tocando afuera, con «Listo», con Esc o jalándola hacia abajo.
+function abrirHoja(titulo, html, alCerrar) {
+  cerrarHoja(true);
+  const tel = $('#tel'), velo = document.createElement('div'), hoja = document.createElement('div');
+  velo.className = 'velo'; hoja.className = 'subehoja'; hoja.setAttribute('role', 'dialog'); hoja.setAttribute('aria-modal', 'true'); hoja.setAttribute('aria-label', titulo);
+  hoja.innerHTML = `<div class="agarre" aria-hidden="true"></div><div class="hoja-cab"><h3>${escapar(titulo)}</h3><button class="hoja-listo" data-cierra-hoja>Listo</button></div>${html}`;
+  tel.appendChild(velo); tel.appendChild(hoja); hoja._alCerrar = alCerrar;
+  requestAnimationFrame(() => requestAnimationFrame(() => { velo.classList.add('ver'); hoja.classList.add('ver'); }));
+  velo.addEventListener('click', () => cerrarHoja());
+  let y0 = null, dy = 0;
+  hoja.addEventListener('pointerdown', (e) => { if (e.target.closest('button') || !e.target.closest('.agarre, .hoja-cab')) return; y0 = e.clientY; dy = 0; hoja.setPointerCapture(e.pointerId); hoja.style.transition = 'none'; });
+  hoja.addEventListener('pointermove', (e) => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); hoja.style.transform = `translateY(${dy}px)`; });
+  const suelta = () => { if (y0 === null) return; y0 = null; hoja.style.transition = ''; hoja.style.transform = ''; if (dy > 80) cerrarHoja(); };
+  hoja.addEventListener('pointerup', suelta); hoja.addEventListener('pointercancel', suelta);
+  setTimeout(() => $('.hoja-listo', hoja)?.focus({ preventScroll: true }), 60);
+}
+function cerrarHoja(ya) {
+  const hoja = $('#tel > .subehoja'), velo = $('#tel > .velo'); if (!hoja) return;
+  if (hoja._alCerrar) hoja._alCerrar();
+  if (ya) { hoja.remove(); velo?.remove(); return; }
+  hoja.classList.remove('ver'); velo?.classList.remove('ver');
+  setTimeout(() => { hoja.remove(); velo?.remove(); }, lento());
+}
+function abrirCampana(b) {
+  const l = avisos(); avisosVistos = l.length;
+  $('.globo', b)?.remove(); b.classList.remove('suena'); b.setAttribute('aria-label', 'Avisos'); b.setAttribute('aria-expanded', 'true');
+  abrirHoja('Avisos', l.length ? `<div class="hoja-lista">${l.map(({ c, t, cls }) => `<button class="av-f" data-rfc="${escapar(c.rfc)}" data-cierra-hoja>${av(c, 'chico')}<span><b>${escapar(c.nombre)}</b><small class="${cls}">${t}</small></span>${IC.flecha}</button>`).join('')}</div>` : '<p class="vacio-av">No hay avisos nuevos.</p>', () => b.setAttribute('aria-expanded', 'false'));
+}
 P.grupo = (k) => {
   const [t, , f] = GRUPOS[k];
   return `${cab(t)}<div class="pad"><h1 data-titulo>${t}</h1><div style="height:14px"></div>
@@ -362,7 +448,7 @@ let filtro = 'todos';
 const FILTROS = { todos: ['Todos', () => true], pend: ['Con pendientes', pendiente], fav: ['Favoritos', (c) => c.fav] };
 P.clientes = () => `${cab('Clientes', false)}<div class="pad"><h1 data-titulo>Clientes</h1>
     <label class="buscar">${IC.buscar}<input type="search" data-buscar placeholder="Nombre o RFC" autocomplete="off" aria-label="Buscar por nombre o RFC"></label>
-    <div class="filtros" role="group" aria-label="Mostrar">${Object.entries(FILTROS).map(([k, [t]]) => `<button data-f="${k}" aria-pressed="${k === filtro}">${t}</button>`).join('')}</div>
+    <div class="filtros" role="group" aria-label="Mostrar">${Object.entries(FILTROS).map(([k, [t, f]]) => `<button data-f="${k}" aria-pressed="${k === filtro}">${t}<span class="cuenta-f">${CLIENTES.filter(f).length}</span></button>`).join('')}</div>
     <div data-lista></div></div>`;
 function pintarLista(p) {
   const q = norm(($('[data-buscar]', p)?.value || '').trim());
@@ -370,6 +456,25 @@ function pintarLista(p) {
   $('[data-lista]', p).innerHTML = l.length ? `<div class="lista">${l.map(fila).join('')}</div>`
     : `<div class="vacio">${q ? `Ningún cliente coincide con “${escapar(q)}”.<br>Prueba con parte del nombre o del RFC.` : CLIENTES.length ? 'Aquí no hay clientes.' : 'Tu computadora todavía no ha mandado a tus clientes.'}</div>`;
 }
+
+// «Avísame cuando salga»: conectado, se guarda en el servidor (la misma lista que la app de la computadora); de ejemplo, sólo aquí.
+let avisoImss = false;
+try { avisoImss = localStorage.getItem('cliks-imss-aviso') === '1'; } catch (e) {}
+const ponerSwImss = () => { const sw = $('[data-acc="imss-aviso"]'); if (sw) sw.setAttribute('aria-checked', String(avisoImss)); };
+const guardarImssLocal = () => { try { localStorage.setItem('cliks-imss-aviso', avisoImss ? '1' : '0'); } catch (e) {} };
+async function leerAvisoImss() {
+  if (modo !== 'conectado' || !cuenta) return;
+  try { const r = await pedir('/imss/aviso', { correo: cuenta.correo, token_celular: cuenta.secreto }); avisoImss = !!r.activo; guardarImssLocal(); ponerSwImss(); } catch (e) {}
+}
+P.imss = () => `${cab('IMSS', false)}<div class="pad"><span class="pronto"><i aria-hidden="true"></i>Muy pronto</span><h1 data-titulo>IMSS</h1>
+    <div class="cuando">Estamos preparando esta sección para que también veas lo del IMSS de tus clientes, aquí junto a ellos.</div>
+    <div class="grupo-ios" style="margin-top:22px"><div class="celda sw-celda"><span class="txt">Avísame cuando salga<small>${modo === 'conectado' ? `Te llega un correo a ${escapar(cuenta.correo)}` : 'Te llega un correo a la cuenta de tu computadora'}</small></span>
+      <button class="sw" data-acc="imss-aviso" role="switch" aria-checked="${avisoImss}" aria-label="Avísame cuando salga"></button></div></div>
+    <p class="nota-sw">No tienes que hacer nada más: cuando esté lista, aparece aquí sola.</p></div>`;
+
+const NOMBRES_ESTRELLAS = ['Mala', 'Regular', 'Buena', 'Muy buena', 'Excelente'];
+let misEstrellas = 0, tEstrellas = 0;
+try { misEstrellas = +localStorage.getItem('cliks-estrellas') || 0; } catch (e) {}
 
 let tema = 'sistema';
 try { tema = localStorage.getItem('cliks-tema') || 'sistema'; } catch (e) {}
@@ -384,6 +489,8 @@ P.ajustes = () => `${cab('Ajustes', false)}<div class="pad"><h1 data-titulo>Ajus
     ${instalada() ? '' : `<div class="grupo-ios con-ico" style="margin-top:16px"><button class="celda" data-ir="instalar">${ico('azul', IC.mas)}<span class="txt">Agregar a pantalla de inicio</span>${IC.flecha}</button></div>`}
     <h2 class="sub">Apariencia</h2>
     <div class="grupo-ios temas" role="group" aria-label="Apariencia">${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['sistema', 'Automático']].map(([k, t]) => `<button class="tema-op" data-tema="${k}" aria-pressed="${k === tema}"><span class="mini ${k}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${t}</span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
+    <h2 class="sub">Tu opinión</h2>
+    <div class="grupo-ios calif"><div class="calif-in"><b>¿Qué te parece Cliks?</b><div class="estrellas" role="radiogroup" aria-label="Calificación">${[1, 2, 3, 4, 5].map((n) => `<button data-acc="estrella" data-n="${n}" role="radio" aria-checked="${n === misEstrellas}" aria-label="${n} de 5"${n <= misEstrellas ? ' class="on"' : ''}>${IC.estrella}</button>`).join('')}</div><small data-calif>${misEstrellas ? `${NOMBRES_ESTRELLAS[misEstrellas - 1]} · gracias por tu opinión` : 'Toca una estrella.'}</small></div></div>
     <h2 class="sub">Seguridad</h2>
     <div class="grupo-ios con-ico"><button class="celda" data-ir="cifrado">${ico('azul', IC.candado)}<span class="txt">Cifrado de punta a punta</span>${IC.flecha}</button></div>
     <h2 class="sub">Ayuda</h2>
@@ -436,7 +543,7 @@ P.conectar = (error = '') => `${cab('', modo === 'ejemplo')}
     <ol class="pasos"><li>En tu computadora abre Cliks y ve a Configuración → Celular.</li><li>Toca «Conectar un celular» y escanea el código que aparece.</li></ol>
     <button class="btn ancho presiona" data-acc="escanear" style="margin-top:22px">Escanear código</button>
     <button class="otra" data-acc="pegar" ${mostrarPegado ? 'hidden' : ''}>Pegar el código</button>
-    <form data-form class="pegar" ${mostrarPegado ? '' : 'hidden'} novalidate><input class="campo" data-codigo placeholder="CLIKS1:…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código de conexión">
+    <form data-form class="pegar" ${mostrarPegado ? '' : 'hidden'} novalidate><div class="campo-pegar"><input class="campo" data-codigo placeholder="CLIKS1:…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código de conexión"><button type="button" class="cp-x" data-acc="borrar-codigo" aria-label="Borrar" hidden>${IC.cerrar}</button><button type="button" class="cp-pegar" data-acc="pegar-codigo">Pegar</button></div>
       <div class="error-txt" data-err hidden></div>
       <button class="btn ancho presiona" type="submit">Conectar</button></form>
     ${modo === 'ejemplo' ? '' : '<button class="btn suave ancho" data-acc="ejemplo">Ver con clientes de ejemplo</button>'}
@@ -467,12 +574,12 @@ P.ficha = (c) => {
       <div class="num sm ${o.cls}">${o.t}</div><div class="cuando">${cuando}</div>
       ${k ? `<div class="alerta ${k.cls}"><i class="al-ic">${IC.alerta}</i><div><b>${k.t}</b><span>${k.s}</span></div></div>` : ''}
       <h2 class="sec">Datos</h2>
-      <div class="dato"><span>RFC</span><b class="rfc">${escapar(c.rfc)}</b></div>
+      <div class="caja-datos"><div class="dato"><span>RFC</span><b class="rfc">${escapar(c.rfc)}<button class="copia-b" data-acc="copiar-rfc" data-v="${escapar(c.rfc)}" aria-label="Copiar RFC">${IC.copiar}</button></b></div>
       <div class="dato"><span>e.firma</span><b class="${vCls}">${vTxt}</b></div>
       ${c.venceF ? `<div class="dato"><span>Fecha de la e.firma</span><b>${fecha(c.venceF)}</b></div>` : ''}
-      <h2 class="sec">Documentos</h2>
-      <div class="dato"><span>Opinión de cumplimiento</span><b>${c.resF ? fecha(c.resF) : '—'}</b></div>
-      <div class="dato"><span>Constancia de situación fiscal</span><b>${c.consF ? fecha(c.consF) : '—'}</b></div>
+      </div><h2 class="sec">Documentos</h2>
+      <div class="caja-datos"><div class="dato"><span>Opinión de cumplimiento</span><b>${c.resF ? fecha(c.resF) : '—'}</b></div>
+      <div class="dato"><span>Constancia de situación fiscal</span><b>${c.consF ? fecha(c.consF) : '—'}</b></div></div>
       <div class="nota-doc">${IC.candado}<span>Los PDF se quedan en tu computadora. Ábrelos ahí, en Cliks.</span></div>
     </div>`;
 };
@@ -503,15 +610,20 @@ function repintarRaiz() {
   if (pestana === 'hoy') p.innerHTML = P.hoy();
   if (pestana === 'clientes') pintarLista(p);
   if (pestana === 'ajustes') p.innerHTML = P.ajustes();
+  if (pestana === 'imss') { p.innerHTML = P.imss(); leerAvisoImss(); }
   p.scrollTop = y;
 }
 function irA(t) {
   pestana = t; paginas.innerHTML = ''; pila = [];
   const p = nueva(P[t](), false);
   if (t === 'clientes') pintarLista(p);
+  if (t === 'imss') leerAvisoImss();
   barraEl.hidden = false;
-  barraEl.innerHTML = [['hoy', 'Hoy'], ['clientes', 'Clientes'], ['ajustes', 'Ajustes']]
-    .map(([k, txt]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ''}>${IC[k]}${txt}</button>`).join('');
+  const TABS = ['hoy', 'clientes', 'imss', 'ajustes'], ia = TABS.indexOf(t), ib = barraEl.dataset.i === undefined ? ia : +barraEl.dataset.i;
+  barraEl.dataset.i = ia;
+  barraEl.innerHTML = `<span class="pulgar-b" style="--i:${ib}" aria-hidden="true"></span>` + [['hoy', 'Hoy'], ['clientes', 'Clientes'], ['imss', 'IMSS'], ['ajustes', 'Ajustes']]
+    .map(([k, txt]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ''}><span class="tab-ic">${IC[k]}${k === 'imss' ? '<i class="tab-pt" aria-label="Muy pronto"></i>' : ''}</span>${txt}</button>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => $('.pulgar-b', barraEl)?.style.setProperty('--i', ia)));
   return p;
 }
 function pantallaSola(html) {
@@ -522,8 +634,19 @@ function pantallaConectar(error = '') {
   modo = 'sin'; CLIENTES = []; generado = null;
   return pantallaSola(P.conectar(error));
 }
+function rodar(el) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const nodo = el.firstChild; if (!nodo || nodo.nodeType !== 3) return;
+  const txt = nodo.textContent.trim(); if (!/^\d+$/.test(txt)) return;
+  const r = document.createElement('span'); r.className = 'rueda'; r.setAttribute('aria-hidden', 'true');
+  const tiras = [...txt].map((ch) => { const col = document.createElement('span'); col.className = 'col'; const tira = document.createElement('span'); tira.innerHTML = '0123456789'.split('').map((d) => `<span>${d}</span>`).join(''); col.appendChild(tira); r.appendChild(col); return [tira, +ch]; });
+  const real = document.createElement('span'); real.className = 'solo-lector'; real.textContent = txt;
+  nodo.replaceWith(r, real, document.createTextNode(' '));
+  requestAnimationFrame(() => requestAnimationFrame(() => tiras.forEach(([tira, n], k) => { tira.style.transition = `transform .9s var(--ease) ${k * 60 + 150}ms`; tira.style.transform = `translateY(${-n * 10}%)`; })));
+  setTimeout(() => { r.replaceWith(document.createTextNode(txt)); real.remove(); }, 1500);
+}
 function entrar() {
-  const p = irA('hoy');
+  const p = irA('hoy'); rodar($('.resumen .num', p));
   p.classList.add('estreno'); setTimeout(() => p.classList.remove('estreno'), 1400);
 }
 
@@ -684,11 +807,63 @@ $('#tel').addEventListener('click', (ev) => {
   if (ignorarClick) return;
   const t = ev.target.closest('button'); if (!t || (t.type === 'submit' && t.form)) return;
   const d = t.dataset;
+  if ('cierraHoja' in d) { cerrarHoja(); if (!d.rfc) return; }
   if (d.tab) return irA(d.tab);
   if ('atras' in d) return atras();
   if (d.acc === 'escanear') return abrirEscaner();
   if (d.acc === 'cerrar-escaner') return cerrarEscaner();
   if (d.acc === 'pegar') return verPegar();
+  if (d.acc === 'campana') return abrirCampana(t);
+  if (d.acc === 'copiar-rfc') {
+    const ok = () => { t.innerHTML = IC.ok; t.classList.add('hecho'); aviso('RFC copiado'); setTimeout(() => { t.innerHTML = IC.copiar; t.classList.remove('hecho'); }, 2000); };
+    try { navigator.clipboard.writeText(d.v).then(ok, ok); } catch (e) { ok(); }
+    return;
+  }
+  if (d.acc === 'imss-aviso') {
+    if (t.disabled) return;
+    const antes = avisoImss;
+    avisoImss = !antes; ponerSwImss(); vibrar();
+    const listo = () => { guardarImssLocal(); aviso(avisoImss ? 'Listo, te avisamos cuando salga' : 'Ya no te avisaremos', avisoImss ? 'verde' : 'tenue'); };
+    if (modo !== 'conectado' || !cuenta) return listo();
+    t.disabled = true;
+    pedir('/imss/aviso', { correo: cuenta.correo, token_celular: cuenta.secreto, activo: avisoImss })
+      .then((r) => { avisoImss = !!r.activo; ponerSwImss(); listo(); })
+      .catch((e) => { avisoImss = antes; ponerSwImss(); aviso(e.message || 'No se pudo guardar. Intenta de nuevo.', 'rojo'); })
+      .finally(() => { t.disabled = false; });
+    return;
+  }
+  if (d.acc === 'auto-mas') {
+    autoAbierta = !autoAbierta; vibrar(5);
+    t.setAttribute('aria-expanded', String(autoAbierta)); t.closest('.auto-c').classList.toggle('abierta', autoAbierta);
+    return;
+  }
+  if (d.acc === 'copiar-rfc-hoja') {
+    const ok = () => { cerrarHoja(); aviso('RFC copiado'); };
+    try { navigator.clipboard.writeText(d.v).then(ok, () => { cerrarHoja(); aviso(d.v, 'azul'); }); } catch (e) { cerrarHoja(); aviso(d.v, 'azul'); }
+    return;
+  }
+  if (d.acc === 'estrella') {
+    const n = +d.n, caja = t.closest('.estrellas'), txt = $('[data-calif]', caja.parentNode);
+    $$('button', caja).forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-checked', String(i + 1 === n)); });
+    vibrar(); misEstrellas = n;
+    try { localStorage.setItem('cliks-estrellas', String(n)); } catch (e) {}
+    if (modo !== 'conectado' || !cuenta) { txt.textContent = NOMBRES_ESTRELLAS[n - 1] + ' · en el modo de ejemplo no se envía'; return; }
+    txt.textContent = NOMBRES_ESTRELLAS[n - 1];
+    clearTimeout(tEstrellas);            // si cambia de opinión rápido, sólo se manda la última
+    tEstrellas = setTimeout(() => {
+      pedir('/opiniones', { correo: cuenta.correo, token_celular: cuenta.secreto, estrellas: n })
+        .then(() => { txt.textContent = NOMBRES_ESTRELLAS[n - 1] + ' · gracias por tu opinión'; })
+        .catch((e) => { txt.textContent = e.message || 'No se pudo enviar. Intenta de nuevo.'; });
+    }, 900);
+    return;
+  }
+  if (d.acc === 'borrar-codigo') { const c = $('[data-codigo]', t.form); c.value = ''; t.hidden = true; c.classList.remove('error'); $('[data-err]', t.form).hidden = true; return c.focus(); }
+  if (d.acc === 'pegar-codigo') {
+    const c = $('[data-codigo]', t.form);
+    const poner = (x) => { c.value = (x || '').trim(); c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); };
+    try { navigator.clipboard.readText().then(poner, () => { c.focus(); aviso('Mantén presionado el campo y toca Pegar', 'azul'); }); } catch (e) { c.focus(); }
+    return;
+  }
   if (d.acc === 'ejemplo') { modo = 'ejemplo'; datosDeEjemplo(); return entrar(); }
   if (d.acc === 'desvincular') return desvincular(t);
   if (d.acc === 'instalar' && promptInstalar) { const pi = promptInstalar; promptInstalar = null; pi.prompt(); return; }
@@ -726,7 +901,7 @@ $('#tel').addEventListener('input', (ev) => {
   if (ev.target.matches('[data-buscar]')) pintarLista(ev.target.closest('.pagina'));
   if (ev.target.matches('[data-q]')) pintarBusqueda(ev.target.closest('.pagina'));
   if (ev.target.matches('[data-qdocs]')) pintarDocs(ev.target.closest('.pagina'));
-  if (ev.target.matches('[data-codigo]')) { ev.target.classList.remove('error'); $('[data-err]', ev.target.form).hidden = true; }
+  if (ev.target.matches('[data-codigo]')) { ev.target.classList.remove('error'); $('[data-err]', ev.target.form).hidden = true; $('.cp-x', ev.target.form).hidden = !ev.target.value; }
 });
 $('#tel').addEventListener('submit', (ev) => {
   ev.preventDefault();
@@ -738,9 +913,30 @@ $('#tel').addEventListener('submit', (ev) => {
   }
   conectarCon(campo.value);
 });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (!$('#escaner').hidden) cerrarEscaner(); else atras(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if ($('#tel > .subehoja')) cerrarHoja(); else if (!$('#escaner').hidden) cerrarEscaner(); else atras(); } });
 
 // ───────────── Gestos: siguen al dedo y respetan su velocidad ─────────────
+let largo = null;
+function menuCliente(rfc) {
+  const c = CLIENTES.find((x) => x.rfc === rfc); if (!c) return;
+  vibrar(12);
+  abrirHoja(c.nombre, `<div class="hoja-lista">
+      <button class="av-f" data-rfc="${escapar(c.rfc)}" data-cierra-hoja>${ico('azul', IC.persona)}<span><b>Ver ficha</b><small class="rfc-s">${escapar(c.rfc)}</small></span>${IC.flecha}</button>
+      <button class="av-f" data-acc="copiar-rfc-hoja" data-v="${escapar(c.rfc)}">${ico('gris', IC.copiar)}<span><b>Copiar RFC</b></span></button>
+    </div>`);
+}
+paginas.addEventListener('pointerdown', (e) => {
+  const f = e.target.closest('.lista .fila[data-rfc]'); if (!f || e.button > 0) return;
+  clearTimeout(largo && largo.t);
+  largo = { x: e.clientX, y: e.clientY, t: setTimeout(() => { largo = null; tragarClick(); menuCliente(f.dataset.rfc); }, 520) };
+});
+const soltarLargo = () => { if (largo) { clearTimeout(largo.t); largo = null; } };
+paginas.addEventListener('pointermove', (e) => { if (largo && Math.hypot(e.clientX - largo.x, e.clientY - largo.y) > 10) soltarLargo(); });
+['pointerup', 'pointercancel', 'scroll'].forEach((ev) => paginas.addEventListener(ev, soltarLargo, true));
+paginas.addEventListener('contextmenu', (e) => {
+  const f = e.target.closest('.lista .fila[data-rfc]'); if (!f) return;
+  e.preventDefault(); soltarLargo(); menuCliente(f.dataset.rfc);
+});
 let ignorarClick = false;
 const tragarClick = () => { ignorarClick = true; setTimeout(() => { ignorarClick = false; }, 0); };
 function vibrar(ms = 8) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} }

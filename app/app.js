@@ -63,6 +63,8 @@ const PIN = '<path d="M15 3l6 6-2.5 1-3.6 3.6.6 4.4-1.5 1.5-4-4L5 20.5 3.5 19l4.
 const IC = {
   buscar: s('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', 2.2),
   atras: s('<path d="M15 5l-7 7 7 7"/>', 2.4),
+  // 1.41: e.firma verificada (el SAT la aceptó y está vigente; lo calcula la computadora).
+  sello: `<svg class="sello" viewBox="0 0 24 24" role="img" aria-label="e.firma verificada"><g fill="#2f6fed"><circle cx="12" cy="12" r="8.6"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${(12 + 7.6 * Math.cos(i * Math.PI / 4)).toFixed(2)}" cy="${(12 + 7.6 * Math.sin(i * Math.PI / 4)).toFixed(2)}" r="3.7"/>`).join('')}</g><path d="m7.9 12.4 2.8 2.8 5.4-6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   ancla: `<svg class="ancla" viewBox="0 0 24 24" fill="currentColor" aria-label="Favorito">${PIN}</svg>`,
   persona: s('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>', 1.9),
   doc: s('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'),
@@ -193,7 +195,7 @@ function deResumen(r) {
   return lista.filter((x) => x && x.rfc).map((x) => {
     const op = x.opinion || null, venceF = deFecha(x.efirma_vence);
     const res = op && op.resultado === 'Negativo' ? 'Negativo' : op && op.resultado === 'Positivo' ? 'Positivo' : null;
-    return { rfc: String(x.rfc), nombre: String(x.nombre || x.rfc), fav: !!x.favorito, venceF, vence: diasHasta(venceF),
+    return { rfc: String(x.rfc), nombre: String(x.nombre || x.rfc), fav: !!x.favorito, ok: x.verificado === true, venceF, vence: diasHasta(venceF),
       res, resF: op ? deFecha(op.fecha) : null, consF: x.constancia ? deFecha(x.constancia.fecha) : null };
   });
 }
@@ -219,7 +221,7 @@ function datosDeEjemplo() {
     ['TMH131415IJ3', 'Taller Mecánico Hernández', 'Positivo', 420, -1, 40], ['CDS161718KL5', 'Clínica Dental Sonrisa', 'Positivo', -4, 0, 20],
     ['ECN192021MN6', 'Estudio Creativo Norte', 'Positivo', 150, 0, 33],
   ];
-  CLIENTES = L.map(([rfc, nombre, res, vence, dia, cons, fav]) => ({ rfc, nombre, res, fav: !!fav, venceF: enDias(vence), vence, resF: a630(dia), consF: enDias(-cons) }));
+  CLIENTES = L.map(([rfc, nombre, res, vence, dia, cons, fav]) => ({ rfc, nombre, res, fav: !!fav, ok: vence >= 0, venceF: enDias(vence), vence, resF: a630(dia), consF: enDias(-cons) }));
   generado = a630(0);
   AUTO = { activa: true, hora: 7, minuto: 30 };
 }
@@ -245,9 +247,11 @@ function estado(c) {
   if (c.venceF) return [`Vence ${MESES[c.venceF.getMonth()]} ${c.venceF.getFullYear()}`, 'tenue'];
   return pos(c) ? ['Positiva', 'verde'] : ['Sin opinión', 'tenue'];
 }
+// Las marcas van pegadas a la última palabra; si ésa es muy larga se dejan bajar de renglón (si no, se cortarían).
+const conMarcas = (nombre, marcas) => (/\S{12,}$/.test(nombre) ? nombre + marcas : nombre.replace(/(\S*)$/, `<span style="white-space:nowrap">$1${marcas}</span>`));
 function fila(c) {
   const [t, cls] = estado(c), nombre = escapar(c.nombre);
-  return `<button class="fila" data-rfc="${escapar(c.rfc)}">${av(c)}<span class="datos"><span class="nom">${c.fav ? nombre.replace(/(\S+)$/, `<span style="white-space:nowrap">$1${IC.ancla}</span>`) : nombre}</span></span>
+  return `<button class="fila" data-rfc="${escapar(c.rfc)}">${av(c)}<span class="datos"><span class="nom">${c.fav || c.ok ? conMarcas(nombre, (c.ok ? IC.sello : '') + (c.fav ? IC.ancla : '')) : nombre}</span></span>
     <span class="der chapa ${cls}">${t}</span></button>`;
 }
 const urgencia = (c) => (neg(c) ? 0 : vencida(c) ? 1 : porVencer(c) ? 2 : 3);
@@ -570,7 +574,7 @@ P.ficha = (c) => {
   const cuando = c.resF ? `Descargada ${cuandoFue(c.resF)}` : 'Se descarga en la próxima consulta de tu computadora';
   return `${cab(c.nombre)}
     <div class="pad">
-      <div class="quien" data-titulo>${av(c, 'chico')}<span>${escapar(c.nombre)}${c.fav ? IC.ancla : ''}</span></div>
+      <div class="quien" data-titulo>${av(c, 'chico')}<span>${escapar(c.nombre)}${c.ok ? IC.sello : ''}${c.fav ? IC.ancla : ''}</span></div>
       <div class="num sm ${o.cls}">${o.t}</div><div class="cuando">${cuando}</div>
       ${k ? `<div class="alerta ${k.cls}"><i class="al-ic">${IC.alerta}</i><div><b>${k.t}</b><span>${k.s}</span></div></div>` : ''}
       <h2 class="sec">Datos</h2>

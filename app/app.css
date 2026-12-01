@@ -98,6 +98,7 @@ h1 { font-family: var(--titulo); font-size: 34px; line-height: 1.1; font-weight:
 .fila .nom { white-space: normal; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .der { flex: none; text-align: right; font-size: 14px; font-weight: 600; }
 .der.tenue { font-weight: 500; }
+.sello { width: 14px; height: 14px; display: inline; vertical-align: -2px; margin-left: 4px; }
 .ancla { width: 13px; height: 13px; color: var(--azul); display: inline; vertical-align: -1px; margin-left: 5px; }
 .pie-demo { margin-top: 30px; text-align: center; font-size: 13px; color: var(--tenue); line-height: 1.5; }
 .pie-demo button { color: var(--azul); font-weight: 600; }
@@ -520,7 +521,9 @@ a.celda { color: inherit; text-decoration: none; }
 /* listas de clientes dentro de una tarjeta */
 .lista { border-radius: var(--r-g); overflow: hidden; border-top: 1px solid var(--borde); }
 .pad .lista .fila, .pad .lista .renglon { width: 100%; margin-inline: 0; padding-inline: 14px; position: relative; }
-.pad .lista .fila + .fila::before, .pad .lista .renglon + .renglon::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; height: 1px; background: var(--borde); }
+/* 1.41: sin líneas entre clientes; los separa el espacio */
+.pad .lista .fila { background-image: none; }
+.pad .lista .renglon + .renglon::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; height: 1px; background: var(--borde); }
 .pad .lista .fila:active, .pad .lista .renglon:active { background: var(--sup-toque); }
 .mes { margin-left: 4px; }
 

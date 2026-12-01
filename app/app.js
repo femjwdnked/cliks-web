@@ -88,7 +88,7 @@ const IC = {
   ajustes: s('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>', 1.8),
 };
 const COLORES = [['#5b8def', '#2f6fed'], ['#a07cf0', '#7b5ae6'], ['#f07ab0', '#e2558f'], ['#4fc58a', '#2fa66b'], ['#f59a5b', '#ef6f3c'], ['#38bfd0', '#1d9db0'], ['#7d8cf2', '#5463e6']];
-const color = (rfc) => { let h = 0; for (const c of rfc) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [a, b] = COLORES[h % COLORES.length]; return `linear-gradient(145deg,${a},${b})`; };
+const color = (rfc) => { let h = 0; for (const c of rfc) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORES[h % COLORES.length][1]; };   // 1.41: color plano, sin degradado
 const ico = (c, svg) => `<span class="ico ${c}-f">${svg}</span>`;
 
 // ───────────── Lo guardado en este celular (IndexedDB) ─────────────

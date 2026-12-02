@@ -1,6 +1,6 @@
 # Instrucciones para agentes de IA en Cliks
 
-Este archivo lo leen solos Grok Build, Claude Code, Cursor y otros agentes. Aplica a cualquier persona o agente que trabaje en el proyecto.
+Este archivo lo leen solos Grok Build, Claude Code, Cursor y otros agentes. Rodrigo trabaja solo, con agentes de IA (Grok Build y Claude).
 Los tres repositorios (`sat_app`, `servidor_licencias`, `cliks-web`) traen **la misma parte común**. Si cambias una regla común, cámbiala en los tres.
 
 ## 1. El dueño
@@ -41,7 +41,7 @@ La e.firma de un cliente (.cer, .key y contraseña) permite firmar ante el SAT e
 
 ## 5. Cómo trabajar con Git
 
-- Trabaja en una **rama propia** (`nombre/tema`) y abre un Pull Request. Nada va directo a `main` sin que Rodrigo lo apruebe.
+- Trabaja en `main` con commits locales. **Nunca subas** (push): Rodrigo revisa y sube con GitHub Desktop.
 - Commits pequeños, con mensaje claro en español.
 - Antes de decir «ya está», compruébalo: pruebas en verde, y en lo publicado, verifícalo en vivo.
 - **Orden para publicar** (lo hace Rodrigo): 1) `cliks-web`, 2) `servidor_licencias` + «Manual Deploy» en Render, 3) `sat_app` y después la etiqueta `vX.Y`.

@@ -21,6 +21,8 @@ Los tres repositorios (`sat_app`, `servidor_licencias`, `cliks-web`) traen **la 
 | `servidor_licencias` | Servidor FastAPI en Render: licencias, Stripe, cuentas, panel, resumen del celular, chat IA de la web | Privado |
 | `cliks-web` | cliks.mx (GitHub Pages detrás de Cloudflare) + panel + app del celular en `app/` | **Público**: nada privado aquí |
 
+**Dónde viven:** en la Mac de Rodrigo, las tres carpetas están juntas en su carpeta personal: `~/sat_app`, `~/servidor_licencias` y `~/cliks-web`. Aunque te abran sólo una, puedes leer y cambiar las otras dos con esas rutas: un cambio de diseño casi siempre toca app y web a la vez.
+
 Contexto completo del producto: `sat_app/docs/guias/Contexto_completo_para_bots_Cliks.md`.
 Errores pasados y sus lecciones: `sat_app/docs/guias/Errores_y_lecciones.md`. **Léelo antes de publicar o de tocar Windows.**
 

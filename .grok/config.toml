@@ -1,0 +1,21 @@
+# Candados para Grok Build (y agentes compatibles). Los «deny» siempre ganan.
+# Ver AGENTS.md, secciones 3 y 4.
+[permission]
+deny = [
+  # Llaves, contraseñas y datos reales
+  "Read(**/.env)", "Edit(**/.env)",
+  "Read(**/.env.local)", "Read(**/.env.production)",
+  "Read(**/*.db)", "Edit(**/*.db)",
+  "Read(**/*.key)", "Read(**/*.cer)", "Read(**/*.pem)", "Read(**/*.p12)", "Read(**/*.pfx)",
+  "Read(**/credenciales/**)", "Read(**/sesion_navegador/**)", "Read(**/sesion_webkit/**)",
+  "Read(**/documentos/**)",
+  # Datos reales de la app y llaveros (Mac y Windows)
+  "Read(**/Library/Application Support/ConsultasSAT/**)", "Edit(**/Library/Application Support/ConsultasSAT/**)",
+  "Read(**/AppData/Roaming/ConsultasSAT/**)", "Edit(**/AppData/Roaming/ConsultasSAT/**)",
+  "Read(**/Library/Keychains/**)", "Read(**/.ssh/**)", "Read(**/Cliks_Privado/**)",
+  # Publicar, borrar en grande, cerrar apps, tocar el llavero o cuentas en la nube
+  "Bash(git push)", "Bash(git push *)", "Bash(git tag *)",
+  "Bash(rm -rf *)", "Bash(security *)", "Bash(launchctl *)",
+  "Bash(pkill *)", "Bash(killall *)",
+  "Bash(stripe *)", "Bash(render *)", "Bash(wrangler *)", "Bash(gh *)",
+]

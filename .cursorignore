@@ -1,0 +1,15 @@
+# Archivos que el agente no debe ver ni subir (Grok Build / Cursor)
+.env
+.env.local
+.env.production
+*.db
+*.db-*
+*.key
+*.cer
+*.pem
+*.p12
+*.pfx
+credenciales/
+sesion_navegador/
+sesion_webkit/
+documentos/

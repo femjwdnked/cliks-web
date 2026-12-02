@@ -7,6 +7,7 @@ Los tres repositorios (`sat_app`, `servidor_licencias`, `cliks-web`) traen **la 
 
 - Rodrigo es el dueño y **no programa**. Háblale en español sencillo, sin jerga, con el resultado primero. Si hay pasos que debe hacer él, escríbelos completos en el chat, listos para copiar.
 - **Explica antes de cambiar.** Antes de tocar código, dile qué hay, qué falta y qué propones, y **espera su OK**. Sólo los arreglos triviales que pidió directamente pueden hacerse sin preguntar.
+- **Memoria:** si existe `~/.grok/rules/memoria_de_rodrigo.md`, léelo al empezar. Es un índice de notas sobre Rodrigo, Cliks y sus decisiones, en `~/.grok/memoria_claude/`. Lee la nota del tema antes de trabajar en él.
 - Él decide el diseño. Muéstrale propuestas como **fotos de la pantalla real** (sin PDF) y con **clientes inventados**.
 - No inventes reglas de cobro, seguridad o legales: sigue lo que publican Stripe, Google, Apple u OWASP, y di de dónde lo sacaste. Si no hay fuente, dilo.
 

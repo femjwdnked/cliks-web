@@ -127,6 +127,12 @@ for aviso in ('id="promo" class="pc-promo" hidden', 'id="promo-hero" class="h4-p
 visible = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", "", portada, flags=re.S)
 if re.search(r"asiento|\$4\b|por persona adicional", visible, re.I):
     falla("index.html", "todavía habla de «asientos» o de un cobro por persona adicional (ya no se vende así)")
+# Precios y gráfica del panel: datos del servidor como texto, no pegados en innerHTML (revisión XSS).
+if "precioConTachado" not in portada or "Number.isFinite" not in portada:
+    falla("index.html", "los precios del servidor tienen que pintarse como texto (precioConTachado / Number.isFinite)")
+panel = (RAIZ / "panel.html").read_text(encoding="utf-8")
+if 'num.textContent' not in panel or re.search(r"barra-mes[\s\S]{0,200}innerHTML\s*=\s*`[^`]*\$\{cantidad\}", panel):
+    falla("panel.html", "la gráfica de altas no debe meter cantidad/mes con innerHTML")
 
 # Los Cliks (la mascota) de colores: el azul es el principal (portada, ícono de la app y asistente de ayuda); CUALQUIER otro color sólo puede
 # aparecer UNA vez en todo el sitio, para que nada parezca repetido. Y cada color que se pida tiene que tener su imagen.

@@ -276,16 +276,23 @@
     const maximo = Math.max(...Object.values(por_mes));
     cont.innerHTML = "";
     for (const clave of claves) {
-      const cantidad = por_mes[clave];
-      const [anio, mes] = clave.split("-");
+      const cantidad = Number(por_mes[clave]);
+      const [anio, mes] = String(clave).split("-");
       const alturaPct = maximo ? Math.max(6, (cantidad / maximo) * 100) : 6;
       const div = document.createElement("div");
       div.className = "barra-mes";
-      div.innerHTML = `
-        <div class="num">${cantidad}</div>
-        <div class="barra" style="height:${alturaPct}%"></div>
-        <div class="mes">${MESES_CORTOS[parseInt(mes, 10) - 1]} ${anio.slice(2)}</div>
-      `;
+      const num = document.createElement("div");
+      num.className = "num";
+      num.textContent = Number.isFinite(cantidad) ? String(cantidad) : "0";
+      const barra = document.createElement("div");
+      barra.className = "barra";
+      barra.style.height = (Number.isFinite(alturaPct) ? alturaPct : 6) + "%";
+      const etiqueta = document.createElement("div");
+      etiqueta.className = "mes";
+      const mesIdx = parseInt(mes, 10) - 1;
+      const mesTxt = (mesIdx >= 0 && mesIdx < MESES_CORTOS.length) ? MESES_CORTOS[mesIdx] : "";
+      etiqueta.textContent = mesTxt + " " + String(anio || "").slice(2);
+      div.append(num, barra, etiqueta);
       cont.appendChild(div);
     }
   }

@@ -23,6 +23,7 @@ Los tres repositorios (`sat_app`, `servidor_licencias`, `cliks-web`) traen **la 
 
 **Dónde viven:** en la Mac de Rodrigo, las tres carpetas están juntas en su carpeta personal: `~/sat_app`, `~/servidor_licencias` y `~/cliks-web`. Aunque te abran sólo una, puedes leer y cambiar las otras dos con esas rutas: un cambio de diseño casi siempre toca app y web a la vez.
 
+**Antes de empezar, lee** `sat_app/docs/guias/Contexto_total_para_agentes.md`: arquitectura, estado actual, diseño vigente y lo que YA NO se usa (por ejemplo, la mascota), pendientes y mapa del código.
 Contexto completo del producto: `sat_app/docs/guias/Contexto_completo_para_bots_Cliks.md`.
 Errores pasados y sus lecciones: `sat_app/docs/guias/Errores_y_lecciones.md`. **Léelo antes de publicar o de tocar Windows.**
 

@@ -144,12 +144,25 @@ if "Content-Security-Policy" not in panel:
 if 'name="referrer" content="no-referrer"' not in panel:
     falla("panel.html", "falta referrer=no-referrer")
 # frame-ancestors en <meta> lo ignoran los navegadores: no debe fingir protección ahí.
-if re.search(
-    r'http-equiv=["\']Content-Security-Policy["\'][^>]*content=["\'][^"\']*frame-ancestors',
-    panel,
-    re.I,
-):
-    falla("panel.html", "frame-ancestors no sirve en <meta>; va en cabecera HTTP (_headers / Cloudflare)")
+# Hay que leer TODO el content del meta (usa comillas simples adentro: 'self', 'none');
+# un [^"']* se cortaba en la primera y no veía frame-ancestors al final.
+def _politicas_csp_meta(html: str) -> list[str]:
+    encontradas: list[str] = []
+    for etiqueta in re.findall(r"<meta\b[^>]*>", html, flags=re.I):
+        if not re.search(r'\bhttp-equiv\s*=\s*["\']Content-Security-Policy["\']', etiqueta, flags=re.I):
+            continue
+        m = re.search(r'\bcontent\s*=\s*"([^"]*)"', etiqueta, flags=re.I)
+        if not m:
+            m = re.search(r"\bcontent\s*=\s*'([^']*)'", etiqueta, flags=re.I)
+        if m:
+            encontradas.append(m.group(1))
+    return encontradas
+
+
+for politica in _politicas_csp_meta(panel):
+    if re.search(r"(?i)(?:^|;)\s*frame-ancestors\b", politica):
+        falla("panel.html", "frame-ancestors no sirve en <meta>; va en cabecera HTTP (_headers / Cloudflare)")
+        break
 # Anti-iframe del panel: cabecera HTTP (formato Cloudflare Pages).
 cabeceras = RAIZ / "_headers"
 if not cabeceras.exists():

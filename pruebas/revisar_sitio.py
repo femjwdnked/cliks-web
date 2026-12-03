@@ -143,6 +143,25 @@ if "Content-Security-Policy" not in panel:
     falla("panel.html", "falta Content-Security-Policy")
 if 'name="referrer" content="no-referrer"' not in panel:
     falla("panel.html", "falta referrer=no-referrer")
+# frame-ancestors en <meta> lo ignoran los navegadores: no debe fingir protección ahí.
+if re.search(
+    r'http-equiv=["\']Content-Security-Policy["\'][^>]*content=["\'][^"\']*frame-ancestors',
+    panel,
+    re.I,
+):
+    falla("panel.html", "frame-ancestors no sirve en <meta>; va en cabecera HTTP (_headers / Cloudflare)")
+# Anti-iframe del panel: cabecera HTTP (formato Cloudflare Pages).
+cabeceras = RAIZ / "_headers"
+if not cabeceras.exists():
+    falla("_headers", "falta el archivo de cabeceras HTTP (X-Frame-Options / frame-ancestors del panel)")
+else:
+    texto_cab = cabeceras.read_text(encoding="utf-8")
+    if "/panel.html" not in texto_cab:
+        falla("_headers", "tiene que cubrir /panel.html")
+    if "X-Frame-Options: DENY" not in texto_cab:
+        falla("_headers", "falta X-Frame-Options: DENY para el panel")
+    if "frame-ancestors 'none'" not in texto_cab and 'frame-ancestors "none"' not in texto_cab:
+        falla("_headers", "falta Content-Security-Policy con frame-ancestors 'none' para el panel")
 
 # Los Cliks (la mascota) de colores: el azul es el principal (portada, ícono de la app y asistente de ayuda); CUALQUIER otro color sólo puede
 # aparecer UNA vez en todo el sitio, para que nada parezca repetido. Y cada color que se pida tiene que tener su imagen.

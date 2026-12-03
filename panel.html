@@ -5,8 +5,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<!-- Candado extra: el panel sólo habla con el servidor de Cliks y no carga scripts de fuera. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://servidor-licencias-37nv.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
+<!-- Candado del panel: scripts/estilos propios y sólo habla con el servidor de Cliks.
+     Anti-iframe (frame-ancestors / X-Frame-Options) NO va aquí: en <meta> el navegador lo ignora.
+     Vive en _headers (cabecera HTTP / Cloudflare). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://servidor-licencias-37nv.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" type="image/png" href="imagenes/favicon.png">
 <title>Cliks — Panel de control</title>
 <style>

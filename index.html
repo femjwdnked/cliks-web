@@ -1080,26 +1080,61 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 
   (function () {
     const $ = (id) => document.getElementById(id);
-    const peso = (n) => "$" + n.toLocaleString("es-MX");
-    const totalPrimerCobro = () => PLANES[PLAN_ELEGIDO].precio;
+    // Sólo números finitos: si /precios mandara basura, no se pinta como HTML.
+    const numero = (n) => { const x = Number(n); return Number.isFinite(x) ? x : NaN; };
+    const peso = (n) => { const x = numero(n); return Number.isFinite(x) ? "$" + x.toLocaleString("es-MX") : "$—"; };
+    const totalPrimerCobro = () => numero(PLANES[PLAN_ELEGIDO].precio);
+    function precioConTachado(el, meses) {
+      el.textContent = "";
+      el.appendChild(document.createTextNode(peso(PLANES[meses].precio)));
+      if (LANZ.activo && numero(PLANES[meses].lista) > numero(PLANES[meses].precio)) {
+        el.appendChild(document.createTextNode(" "));
+        const s = document.createElement("s");
+        s.textContent = peso(PLANES[meses].lista);
+        el.appendChild(s);
+      }
+    }
 
     // Precios: tarjetas con el precio de HOY (del servidor) + los 4 plazos como segmento dentro del pago.
     function pintarPlazos() {
-      let h = '<span class="pulgar" aria-hidden="true"></span>';
+      const cont = $("planes");
+      cont.textContent = "";
+      const pulgar = document.createElement("span");
+      pulgar.className = "pulgar";
+      pulgar.setAttribute("aria-hidden", "true");
+      cont.appendChild(pulgar);
       for (const m of [1, 3, 6, 12]) {
         const sel = m === PLAN_ELEGIDO;
-        h += `<button type="button" role="radio" aria-checked="${sel}" aria-pressed="${sel}" data-meses="${m}">${PLANES[m].nombre}</button>`;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(sel));
+        b.setAttribute("aria-pressed", String(sel));
+        b.dataset.meses = String(m);
+        b.textContent = PLANES[m].nombre;
+        cont.appendChild(b);
       }
-      $("planes").innerHTML = h;
       requestAnimationFrame(() => moverPulgar($("planes")));
-      const tachado = (m) => LANZ.activo && PLANES[m].lista > PLANES[m].precio ? ` <s>${peso(PLANES[m].lista)}</s>` : "";
-      $("pa-p1").innerHTML = peso(PLANES[1].precio) + tachado(1);
+      precioConTachado($("pa-p1"), 1);
       $("pa-pm1").textContent = "al mes, IVA incluido";
-      const ahorro = PLANES[1].precio * 12 - PLANES[12].precio;
-      $("pa-p12").innerHTML = peso(PLANES[12].precio) + tachado(12);
-      $("pa-pm12").textContent = "al año (" + peso(Math.round(PLANES[12].precio / 12)) + " al mes)" + (ahorro > 0 ? ". Ahorras " + peso(ahorro) : "");
-      $("pa-otros").innerHTML = `También hay <button type="button" class="pa-elegir" data-meses="3">3 meses (${peso(PLANES[3].precio)})</button> y ` +
-        `<button type="button" class="pa-elegir" data-meses="6">6 meses (${peso(PLANES[6].precio)})</button>. Precios en pesos, con IVA incluido. Una licencia es para una persona, en hasta 2 computadoras.`;
+      const ahorro = numero(PLANES[1].precio) * 12 - numero(PLANES[12].precio);
+      precioConTachado($("pa-p12"), 12);
+      $("pa-pm12").textContent = "al año (" + peso(Math.round(numero(PLANES[12].precio) / 12)) + " al mes)" +
+        (ahorro > 0 ? ". Ahorras " + peso(ahorro) : "");
+      const otros = $("pa-otros");
+      otros.textContent = "";
+      otros.appendChild(document.createTextNode("También hay "));
+      for (const [m, sep] of [[3, " y "], [6, ". "]]) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pa-elegir";
+        b.dataset.meses = String(m);
+        b.textContent = m + " meses (" + peso(PLANES[m].precio) + ")";
+        otros.appendChild(b);
+        otros.appendChild(document.createTextNode(sep));
+      }
+      otros.appendChild(document.createTextNode(
+        "Precios en pesos, con IVA incluido. Una licencia es para una persona, en hasta 2 computadoras."));
     }
 
     function pintar() {
@@ -1107,10 +1142,27 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       $("pv-nombre").textContent = "Plan de " + p.nombre;
       $("pv-precio").textContent = peso(p.precio);
       // La casilla dice el monto exacto del plan elegido: ahí está el consentimiento al cargo.
-      $("texto-acepto").innerHTML = 'Acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos</a>, el ' +
-        '<a href="privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a> y el cobro de <b>' + peso(totalPrimerCobro()) + " " + p.cada +
-        '</b> al terminar los 7 días gratis. <button type="button" class="pc-mas" id="ver-detalle" aria-expanded="false">Ver detalle</button>';
-      $("ver-detalle").onclick = (e) => {
+      // Enlaces fijos en HTML; el monto y el periodo van como texto (nunca innerHTML con datos del servidor).
+      const caja = $("texto-acepto");
+      caja.textContent = "";
+      caja.appendChild(document.createTextNode("Acepto los "));
+      const aTerm = document.createElement("a");
+      aTerm.href = "terminos.html"; aTerm.target = "_blank"; aTerm.rel = "noopener"; aTerm.textContent = "Términos";
+      caja.appendChild(aTerm);
+      caja.appendChild(document.createTextNode(", el "));
+      const aPriv = document.createElement("a");
+      aPriv.href = "privacidad.html"; aPriv.target = "_blank"; aPriv.rel = "noopener"; aPriv.textContent = "Aviso de privacidad";
+      caja.appendChild(aPriv);
+      caja.appendChild(document.createTextNode(" y el cobro de "));
+      const monto = document.createElement("b");
+      monto.textContent = peso(totalPrimerCobro()) + " " + p.cada;
+      caja.appendChild(monto);
+      caja.appendChild(document.createTextNode(" al terminar los 7 días gratis. "));
+      const ver = document.createElement("button");
+      ver.type = "button"; ver.className = "pc-mas"; ver.id = "ver-detalle";
+      ver.setAttribute("aria-expanded", "false"); ver.textContent = "Ver detalle";
+      caja.appendChild(ver);
+      ver.onclick = (e) => {
         e.preventDefault();
         const d = $("detalle-acepto"); d.hidden = !d.hidden;
         e.target.setAttribute("aria-expanded", String(!d.hidden));
@@ -1173,7 +1225,9 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
         const d = await r.json();
         for (const m of [1, 3, 6, 12]) {
           const x = d.planes[String(m)];
-          PLANES[m].precio = x.precio; PLANES[m].lista = x.lista;
+          const precio = numero(x && x.precio), lista = numero(x && x.lista);
+          if (Number.isFinite(precio)) PLANES[m].precio = precio;
+          if (Number.isFinite(lista)) PLANES[m].lista = lista;
         }
         LANZ = d.lanzamiento;
       } catch (e) { /* sin respuesta: se queda el precio de lista y ninguna promoción */ }
@@ -1207,6 +1261,21 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     if (!el) return;
     el.classList.remove("tiembla"); void el.offsetWidth; el.classList.add("tiembla");
     el.addEventListener("animationend", () => el.classList.remove("tiembla"), { once: true });
+  }
+
+  // Sólo Stripe o esta misma página: un url_de_pago raro no debe llevarte a un sitio falso.
+  function urlDePagoSegura(url) {
+    try {
+      const u = new URL(String(url || ""), window.location.href);
+      const host = u.hostname.toLowerCase();
+      if (u.protocol === "https:") {
+        if (host === "checkout.stripe.com" || host === "billing.stripe.com") return u.href;
+        if (host === "cliks.mx" || host === "www.cliks.mx") return u.href;
+      }
+      // Pruebas locales (humo): mismo origen http://127.0.0.1
+      if (host === window.location.hostname && (u.protocol === "https:" || u.protocol === window.location.protocol)) return u.href;
+      return null;
+    } catch (e) { return null; }
   }
 
   async function pagar() {
@@ -1270,7 +1339,9 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       if (!respuesta.ok) {
         throw new Error(datos.detail || "No se pudo abrir el pago.");
       }
-      window.location.href = datos.url_de_pago;
+      const destino = urlDePagoSegura(datos.url_de_pago);
+      if (!destino) throw new Error("El enlace de pago no es válido. Intenta de nuevo o escríbenos.");
+      window.location.href = destino;
     } catch (err) {
       errorEl.textContent = "No se pudo conectar: " + err.message;
       errorEl.style.display = "block";

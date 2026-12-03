@@ -1,0 +1,8 @@
+# Cabeceras HTTP para Cloudflare Pages.
+# En GitHub Pages este archivo NO se aplica solo: hace falta una regla en Cloudflare
+# (Transform Rules → modificar cabecera de respuesta) con lo mismo, o publicar con Pages.
+# frame-ancestors / X-Frame-Options NUNCA van en <meta>: el navegador los ignora ahí.
+
+/panel.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'

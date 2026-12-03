@@ -1,0 +1,24 @@
+---
+description: graphify knowledge graph context
+alwaysApply: true
+---
+
+This project has a graphify knowledge graph at `graphify-out/` (local CLI) and may also be indexed in hosted Graphify MCP.
+
+**When exploring code structure, callers, dependencies, or impact: prefer Graphify before broad Grep/Glob/Read.**
+
+Local CLI (if `graphify` is installed):
+- `graphify query "<question>"` — scoped subgraph
+- `graphify path "<A>" "<B>"` — dependency path
+- `graphify explain "<concept>"` — neighbors of a concept
+- If `graphify-out/graph.json` is missing: `graphify update . --no-cluster` then query
+- After code edits: `graphify update .` (AST-only, no API cost)
+
+Hosted MCP (if Graphify tools are available): use `query_graph` / `graphify_find` / `graphify_callers` / `graphify_impact` before grepping for structure questions.
+
+Fall back to Read/Grep/Glob when:
+1. Graphify already oriented you and you need exact lines to edit
+2. `graphify` CLI is not installed and hosted MCP tools are unavailable
+3. You need an exact string (error text, config key)
+
+Never skip Graphify just because files feel "already known" when the tools are available.

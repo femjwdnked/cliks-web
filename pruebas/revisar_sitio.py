@@ -133,6 +133,16 @@ if "precioConTachado" not in portada or "Number.isFinite" not in portada:
 panel = (RAIZ / "panel.html").read_text(encoding="utf-8")
 if 'num.textContent' not in panel or re.search(r"barra-mes[\s\S]{0,200}innerHTML\s*=\s*`[^`]*\$\{cantidad\}", panel):
     falla("panel.html", "la gráfica de altas no debe meter cantidad/mes con innerHTML")
+# Tras /clientes/pagar sólo se sigue un enlace de Stripe o de este mismo sitio (anti-phishing).
+if "urlDePagoSegura" not in portada or "checkout.stripe.com" not in portada:
+    falla("index.html", "tiene que validar url_de_pago (urlDePagoSegura / checkout.stripe.com) antes de redirigir")
+if "window.location.href = datos.url_de_pago" in portada:
+    falla("index.html", "no debe redirigir a url_de_pago sin pasarlo por urlDePagoSegura")
+# Panel: CSP y sin filtrar el referrer hacia el servidor.
+if "Content-Security-Policy" not in panel:
+    falla("panel.html", "falta Content-Security-Policy")
+if 'name="referrer" content="no-referrer"' not in panel:
+    falla("panel.html", "falta referrer=no-referrer")
 
 # Los Cliks (la mascota) de colores: el azul es el principal (portada, ícono de la app y asistente de ayuda); CUALQUIER otro color sólo puede
 # aparecer UNA vez en todo el sitio, para que nada parezca repetido. Y cada color que se pida tiene que tener su imagen.

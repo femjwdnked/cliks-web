@@ -1263,6 +1263,21 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     el.addEventListener("animationend", () => el.classList.remove("tiembla"), { once: true });
   }
 
+  // Sólo Stripe o esta misma página: un url_de_pago raro no debe llevarte a un sitio falso.
+  function urlDePagoSegura(url) {
+    try {
+      const u = new URL(String(url || ""), window.location.href);
+      const host = u.hostname.toLowerCase();
+      if (u.protocol === "https:") {
+        if (host === "checkout.stripe.com" || host === "billing.stripe.com") return u.href;
+        if (host === "cliks.mx" || host === "www.cliks.mx") return u.href;
+      }
+      // Pruebas locales (humo): mismo origen http://127.0.0.1
+      if (host === window.location.hostname && (u.protocol === "https:" || u.protocol === window.location.protocol)) return u.href;
+      return null;
+    } catch (e) { return null; }
+  }
+
   async function pagar() {
     const correo = document.getElementById("correo").value.trim();
     const errorEl = document.getElementById("error");
@@ -1324,7 +1339,9 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       if (!respuesta.ok) {
         throw new Error(datos.detail || "No se pudo abrir el pago.");
       }
-      window.location.href = datos.url_de_pago;
+      const destino = urlDePagoSegura(datos.url_de_pago);
+      if (!destino) throw new Error("El enlace de pago no es válido. Intenta de nuevo o escríbenos.");
+      window.location.href = destino;
     } catch (err) {
       errorEl.textContent = "No se pudo conectar: " + err.message;
       errorEl.style.display = "block";

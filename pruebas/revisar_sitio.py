@@ -133,6 +133,48 @@ if "precioConTachado" not in portada or "Number.isFinite" not in portada:
 panel = (RAIZ / "panel.html").read_text(encoding="utf-8")
 if 'num.textContent' not in panel or re.search(r"barra-mes[\s\S]{0,200}innerHTML\s*=\s*`[^`]*\$\{cantidad\}", panel):
     falla("panel.html", "la gráfica de altas no debe meter cantidad/mes con innerHTML")
+# Tras /clientes/pagar sólo se sigue un enlace de Stripe o de este mismo sitio (anti-phishing).
+if "urlDePagoSegura" not in portada or "checkout.stripe.com" not in portada:
+    falla("index.html", "tiene que validar url_de_pago (urlDePagoSegura / checkout.stripe.com) antes de redirigir")
+if "window.location.href = datos.url_de_pago" in portada:
+    falla("index.html", "no debe redirigir a url_de_pago sin pasarlo por urlDePagoSegura")
+# Panel: CSP y sin filtrar el referrer hacia el servidor.
+if "Content-Security-Policy" not in panel:
+    falla("panel.html", "falta Content-Security-Policy")
+if 'name="referrer" content="no-referrer"' not in panel:
+    falla("panel.html", "falta referrer=no-referrer")
+# frame-ancestors en <meta> lo ignoran los navegadores: no debe fingir protección ahí.
+# Hay que leer TODO el content del meta (usa comillas simples adentro: 'self', 'none');
+# un [^"']* se cortaba en la primera y no veía frame-ancestors al final.
+def _politicas_csp_meta(html: str) -> list[str]:
+    encontradas: list[str] = []
+    for etiqueta in re.findall(r"<meta\b[^>]*>", html, flags=re.I):
+        if not re.search(r'\bhttp-equiv\s*=\s*["\']Content-Security-Policy["\']', etiqueta, flags=re.I):
+            continue
+        m = re.search(r'\bcontent\s*=\s*"([^"]*)"', etiqueta, flags=re.I)
+        if not m:
+            m = re.search(r"\bcontent\s*=\s*'([^']*)'", etiqueta, flags=re.I)
+        if m:
+            encontradas.append(m.group(1))
+    return encontradas
+
+
+for politica in _politicas_csp_meta(panel):
+    if re.search(r"(?i)(?:^|;)\s*frame-ancestors\b", politica):
+        falla("panel.html", "frame-ancestors no sirve en <meta>; va en cabecera HTTP (_headers / Cloudflare)")
+        break
+# Anti-iframe del panel: cabecera HTTP (formato Cloudflare Pages).
+cabeceras = RAIZ / "_headers"
+if not cabeceras.exists():
+    falla("_headers", "falta el archivo de cabeceras HTTP (X-Frame-Options / frame-ancestors del panel)")
+else:
+    texto_cab = cabeceras.read_text(encoding="utf-8")
+    if "/panel.html" not in texto_cab:
+        falla("_headers", "tiene que cubrir /panel.html")
+    if "X-Frame-Options: DENY" not in texto_cab:
+        falla("_headers", "falta X-Frame-Options: DENY para el panel")
+    if "frame-ancestors 'none'" not in texto_cab and 'frame-ancestors "none"' not in texto_cab:
+        falla("_headers", "falta Content-Security-Policy con frame-ancestors 'none' para el panel")
 
 # Los Cliks (la mascota) de colores: el azul es el principal (portada, ícono de la app y asistente de ayuda); CUALQUIER otro color sólo puede
 # aparecer UNA vez en todo el sitio, para que nada parezca repetido. Y cada color que se pida tiene que tener su imagen.

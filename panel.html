@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!-- Candado del panel: scripts/estilos propios y sólo habla con el servidor de Cliks.
+     Anti-iframe (frame-ancestors / X-Frame-Options) NO va aquí: en <meta> el navegador lo ignora.
+     Vive en _headers (cabecera HTTP / Cloudflare). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://servidor-licencias-37nv.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" type="image/png" href="imagenes/favicon.png">
 <title>Cliks — Panel de control</title>
 <style>
@@ -494,17 +499,21 @@
     return r.json();
   }
 
+  function dinero(n) {
+    const x = Number(n);
+    return Number.isFinite(x) ? "$" + x.toLocaleString("es-MX", { minimumFractionDigits: 2 }) + " MXN" : "—";
+  }
+
   function pintar(datos) {
-    document.getElementById("n-total").textContent = datos.total_clientes;
-    document.getElementById("n-prueba").textContent = datos.en_prueba;
-    document.getElementById("n-activos").textContent = datos.activos;
-    document.getElementById("n-cancelados").textContent = datos.cancelados;
-    document.getElementById("n-ingreso").textContent =
-      "$" + datos.ingreso_mensual_estimado_pesos.toLocaleString("es-MX", { minimumFractionDigits: 2 }) + " MXN";
+    document.getElementById("n-total").textContent = Number.isFinite(Number(datos.total_clientes)) ? String(datos.total_clientes) : "—";
+    document.getElementById("n-prueba").textContent = Number.isFinite(Number(datos.en_prueba)) ? String(datos.en_prueba) : "—";
+    document.getElementById("n-activos").textContent = Number.isFinite(Number(datos.activos)) ? String(datos.activos) : "—";
+    document.getElementById("n-cancelados").textContent = Number.isFinite(Number(datos.cancelados)) ? String(datos.cancelados) : "—";
+    document.getElementById("n-ingreso").textContent = dinero(datos.ingreso_mensual_estimado_pesos);
     document.getElementById("n-cobrado").textContent =
       datos.total_cobrado_12m_pesos == null
         ? "No disponible"
-        : "$" + datos.total_cobrado_12m_pesos.toLocaleString("es-MX", { minimumFractionDigits: 2 }) + " MXN";
+        : dinero(datos.total_cobrado_12m_pesos);
 
     pintarGrafica(datos.por_mes);
 

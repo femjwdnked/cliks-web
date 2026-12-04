@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Candado (Content-Security-Policy): sólo corre JavaScript de archivos de cliks.mx y el filtro anti-robots de Cloudflare (Turnstile); nada escrito dentro de la página. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://servidor-licencias-37nv.onrender.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="imagenes/favicon.png">
 <link rel="canonical" href="https://cliks.mx/instalar.html">
@@ -119,37 +121,9 @@
 
 <footer><div class="cont"><nav><a href="terminos.html">Términos y condiciones</a><a href="privacidad.html">Aviso de privacidad</a><a href="index.html">Inicio</a></nav><span>© 2026 Cliks. Todos los derechos reservados.</span></div></footer>
 
-<script>
-  // Liga directa al archivo: "latest/download/<nombre>" siempre apunta al archivo de la versión más reciente publicada.
-  const BASE_DESCARGAS = "https://github.com/femjwdnked/ConsultasSAT-descargas/releases/latest/download/";
-  const ES_MAC = /Mac/.test(navigator.platform) || /Macintosh/.test(navigator.userAgent);
-  // Con #windows o #mac en la liga se abre esa; si no, la de tu computadora. Puedes cambiar con las pestañas.
-  const deLaLiga = (location.hash || "").replace("#", "").toLowerCase();
-  const MAC = deLaLiga === "windows" || deLaLiga === "win" ? false : deLaLiga === "mac" ? true : ES_MAC;
-
-  // El botón grande es para tu sistema y abajo queda el enlace al otro.
-  const PROPIO = MAC ? ["Mac", "ConsultasSAT-Mac.zip", "Archivo .zip · macOS"] : ["Windows", "ConsultasSAT.exe", "Archivo .exe · Windows 10 u 11"];
-  const OTRO = MAC ? ["Windows", "ConsultasSAT.exe"] : ["Mac", "ConsultasSAT-Mac.zip"];
-  const bajar = document.getElementById("bajar"), otro = document.getElementById("otro");
-  bajar.href = BASE_DESCARGAS + PROPIO[1]; bajar.textContent = "Descargar para " + PROPIO[0];
-  otro.href = BASE_DESCARGAS + OTRO[1]; otro.textContent = "¿Usas " + OTRO[0] + "? Descárgala aquí";
-  document.getElementById("detalle-archivo").textContent = "Siempre la versión más reciente · " + PROPIO[2];
-  if (!deLaLiga) document.getElementById("detectado").textContent = "Detectamos que usas " + PROPIO[0] + ".";
-
-  // Pestañas Mac / Windows.
-  const PESTANAS = { mac: ["tab-mac", "panel-mac"], win: ["tab-win", "panel-win"] };
-  function mostrar(cual) {
-    for (const k in PESTANAS) {
-      const [tab, panel] = PESTANAS[k];
-      document.getElementById(tab).setAttribute("aria-selected", k === cual ? "true" : "false");
-      document.getElementById(panel).hidden = k !== cual;
-    }
-  }
-  for (const k in PESTANAS) document.getElementById(PESTANAS[k][0]).addEventListener("click", () => mostrar(k));
-  mostrar(MAC ? "mac" : "win");
-</script>
+<script src="instalar.js?v=1"></script>
 
 <script src="visita.js" defer></script>
-<script src="mascota.js?v=6" defer></script>
+<script src="mascota.js?v=7" defer></script>
 </body>
 </html>

@@ -14,6 +14,8 @@ from urllib.parse import unquote, urlparse
 RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = sorted(RAIZ.glob("*.html"))
 PRIVADAS = {"c.html", "gracias.html", "panel.html"}          # no se indexan: llevan noindex y están en robots.txt
+# Páginas que todavía no llevan su Content-Security-Policy (dic-2026: estaban en revisión legal y no se tocaron). Quitar de aquí al ponérsela.
+CSP_PENDIENTE = {"terminos.html", "privacidad.html"}
 fallas: list[str] = []
 
 
@@ -26,6 +28,7 @@ class Lector(HTMLParser):
         super().__init__()
         self.enlaces, self.recursos, self.ids, self.imagenes_sin_alt = [], [], set(), []
         self.titulo, self.meta, self.en_titulo, self.lang = "", {}, False, None
+        self.scripts_en_linea, self.manejadores_en_linea = 0, []
 
     def handle_starttag(self, etiqueta, atributos):
         a = dict(atributos)
@@ -41,6 +44,10 @@ class Lector(HTMLParser):
             self.enlaces.append(a["href"])
         if etiqueta in ("img", "script", "source", "video", "link") and (a.get("src") or a.get("href") or a.get("poster")):
             self.recursos.append(a.get("src") or a.get("href") or a.get("poster"))
+        # Content-Security-Policy: nada de JavaScript escrito dentro de la página (ni <script> sin src, ni onclick="…").
+        if etiqueta == "script" and not a.get("src") and (a.get("type") or "text/javascript") != "application/ld+json":
+            self.scripts_en_linea += 1
+        self.manejadores_en_linea += [n for n in a if n.lower().startswith("on")]
         if etiqueta == "img" and "alt" not in a:
             self.imagenes_sin_alt.append(a.get("src", "?"))
 
@@ -60,12 +67,45 @@ def _existe(origen: Path, destino: str) -> bool:
     return ((origen.parent / unquote(ruta)).resolve() if not ruta.startswith("/") else (RAIZ / unquote(ruta[1:])).resolve()).exists()
 
 
+def _politicas_csp_meta(html: str) -> list[str]:
+    encontradas: list[str] = []
+    for etiqueta in re.findall(r"<meta\b[^>]*>", html, flags=re.I):
+        if not re.search(r'\bhttp-equiv\s*=\s*["\']Content-Security-Policy["\']', etiqueta, flags=re.I):
+            continue
+        m = re.search(r'\bcontent\s*=\s*"([^"]*)"', etiqueta, flags=re.I)
+        if not m:
+            m = re.search(r"\bcontent\s*=\s*'([^']*)'", etiqueta, flags=re.I)
+        if m:
+            encontradas.append(m.group(1))
+    return encontradas
+
+
 lectores: dict[str, Lector] = {}
-for pagina in PAGINAS:
+for pagina in PAGINAS + [RAIZ / "app" / "index.html"]:
     texto = pagina.read_text(encoding="utf-8")
     l = Lector()
     l.feed(texto)
-    lectores[pagina.name] = l
+    lectores[str(pagina.relative_to(RAIZ))] = l
+    if l.scripts_en_linea:
+        falla(pagina.name, f"tiene {l.scripts_en_linea} <script> escrito(s) dentro de la página: muévelo(s) a un archivo .js (la CSP los bloquea)")
+    if l.manejadores_en_linea:
+        falla(pagina.name, f"tiene manejadores en línea ({', '.join(sorted(set(l.manejadores_en_linea)))}): usa addEventListener en un .js")
+    politicas = _politicas_csp_meta(texto)
+    if not politicas and pagina.name not in CSP_PENDIENTE:
+        falla(pagina.name, "falta <meta http-equiv=\"Content-Security-Policy\"> (cada página pública lleva su candado)")
+    for politica in politicas:
+        directivas = {d.strip().split()[0].lower(): d.strip() for d in politica.split(";") if d.strip()}
+        guion = directivas.get("script-src") or directivas.get("default-src", "")
+        if "'unsafe-inline'" in guion or "'unsafe-eval'" in guion or "*" in guion.split():
+            falla(pagina.name, f"la CSP deja correr código en línea o de cualquier lado: {guion}")
+        if "object-src" not in directivas and "'none'" not in directivas.get("default-src", ""):
+            falla(pagina.name, "la CSP tiene que poner object-src 'none'")
+        if "base-uri" not in directivas:
+            falla(pagina.name, "la CSP tiene que poner base-uri")
+        if re.search(r"(?i)(?:^|;)\s*frame-ancestors\b", politica):
+            falla(pagina.name, "frame-ancestors no sirve en <meta>; va en cabecera HTTP (Cloudflare)")
+    if pagina.parent != RAIZ:
+        continue
     if not l.lang:
         falla(pagina.name, "el <html> no dice su idioma (lang)")
     if not l.titulo.strip():
@@ -104,7 +144,9 @@ for privada in PRIVADAS:
 # Dos escalones: LISTA (lo que la portada muestra de arranque) y LANZAMIENTO (las primeras 10 ventas; lo dice el servidor y lo explican los términos).
 LISTA = {1: 99, 3: 269, 6: 479, 12: 899}
 LANZAMIENTO = {1: 69, 3: 180, 6: 330, 12: 499}
-portada, terminos = (RAIZ / "index.html").read_text(encoding="utf-8"), (RAIZ / "terminos.html").read_text(encoding="utf-8")
+# El JavaScript de la portada vive en portada.js (la CSP no deja código dentro de la página): las revisiones de código leen los dos.
+portada_html, terminos = (RAIZ / "index.html").read_text(encoding="utf-8"), (RAIZ / "terminos.html").read_text(encoding="utf-8")
+portada = portada_html + "\n" + (RAIZ / "portada.js").read_text(encoding="utf-8")
 for meses, precio in LISTA.items():
     if not re.search(rf"{meses}:\s*\{{[^}}]*precio:\s*{precio}\b[^}}]*lista:\s*{precio}\b", portada):
         falla("index.html", f"el plan de {meses} mes(es) no arranca con el precio de lista ${precio}")
@@ -122,9 +164,9 @@ for pieza, que in (('fetch(SERVIDOR + "/precios")', "pide los precios al servido
     if pieza not in portada:
         falla("index.html", f"no {que}")
 for aviso in ('id="promo" class="pc-promo" hidden', 'id="promo-hero" class="h4-promo" hidden'):
-    if aviso not in portada:
+    if aviso not in portada_html:
         falla("index.html", f"el aviso de promoción no arranca oculto ({aviso.split()[0]}): se vería una promoción sin que el servidor la confirme")
-visible = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", "", portada, flags=re.S)
+visible = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", "", portada_html, flags=re.S)
 if re.search(r"asiento|\$4\b|por persona adicional", visible, re.I):
     falla("index.html", "todavía habla de «asientos» o de un cobro por persona adicional (ya no se vende así)")
 # Precios y gráfica del panel: datos del servidor como texto, no pegados en innerHTML (revisión XSS).
@@ -148,26 +190,6 @@ if "Content-Security-Policy" not in panel:
     falla("panel.html", "falta Content-Security-Policy")
 if 'name="referrer" content="no-referrer"' not in panel:
     falla("panel.html", "falta referrer=no-referrer")
-# frame-ancestors en <meta> lo ignoran los navegadores: no debe fingir protección ahí.
-# Hay que leer TODO el content del meta (usa comillas simples adentro: 'self', 'none');
-# un [^"']* se cortaba en la primera y no veía frame-ancestors al final.
-def _politicas_csp_meta(html: str) -> list[str]:
-    encontradas: list[str] = []
-    for etiqueta in re.findall(r"<meta\b[^>]*>", html, flags=re.I):
-        if not re.search(r'\bhttp-equiv\s*=\s*["\']Content-Security-Policy["\']', etiqueta, flags=re.I):
-            continue
-        m = re.search(r'\bcontent\s*=\s*"([^"]*)"', etiqueta, flags=re.I)
-        if not m:
-            m = re.search(r"\bcontent\s*=\s*'([^']*)'", etiqueta, flags=re.I)
-        if m:
-            encontradas.append(m.group(1))
-    return encontradas
-
-
-for politica in _politicas_csp_meta(panel):
-    if re.search(r"(?i)(?:^|;)\s*frame-ancestors\b", politica):
-        falla("panel.html", "frame-ancestors no sirve en <meta>; va en cabecera HTTP (_headers / Cloudflare)")
-        break
 # _headers NO se aplica en GitHub Pages: si existe, tiene que decirlo (para que nadie crea que protege algo).
 cabeceras = RAIZ / "_headers"
 if cabeceras.exists() and "NO SE APLICA" not in cabeceras.read_text(encoding="utf-8"):

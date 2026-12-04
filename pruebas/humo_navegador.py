@@ -167,7 +167,8 @@ with sync_playwright() as p:
     revisar("el botón vuelve a funcionar", pagina.locator("#btn-pagar").is_enabled() and "7 días gratis" in pagina.locator("#btn-pagar").inner_text())
 
     print("Las demás páginas:")
-    for nombre in ("instalar.html", "privacidad.html", "terminos.html", "404.html"):
+    # Un error de consola aquí incluye cualquier cosa que bloquee la Content-Security-Policy de la página.
+    for nombre in ("instalar.html", "gracias.html", "privacidad.html", "terminos.html", "404.html"):
         errores_de_consola.clear()
         pagina.goto(f"{BASE}/{nombre}", wait_until="networkidle")
         revisar(f"{nombre} carga sin errores", not errores_de_consola, "; ".join(errores_de_consola[:2]))

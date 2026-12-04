@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Candado (Content-Security-Policy): sólo corre JavaScript de archivos de cliks.mx y el filtro anti-robots de Cloudflare (Turnstile); nada escrito dentro de la página. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://servidor-licencias-37nv.onrender.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="imagenes/favicon.png">
@@ -81,30 +83,8 @@
   </div>
 </main>
 
-<script>
-  const BASE_DESCARGAS = "https://github.com/femjwdnked/ConsultasSAT-descargas/releases/latest/download/";
-  const ES_MAC = /Mac/.test(navigator.platform) || /Macintosh/.test(navigator.userAgent);
-  const ARCHIVO_PROPIO = ES_MAC ? "ConsultasSAT-Mac.zip" : "ConsultasSAT.exe";
-  const ARCHIVO_OTRO = ES_MAC ? "ConsultasSAT.exe" : "ConsultasSAT-Mac.zip";
-
-  const boton = document.getElementById("link-descargar"), otro = document.getElementById("otro");
-  boton.href = BASE_DESCARGAS + ARCHIVO_PROPIO;
-  boton.textContent = "Descargar para " + (ES_MAC ? "Mac" : "Windows");
-  otro.href = BASE_DESCARGAS + ARCHIVO_OTRO;
-  otro.textContent = ES_MAC ? "¿Usas Windows? Descárgala aquí" : "¿Usas Mac? Descárgala aquí";
-
-  // Pestañas Mac / Windows: la de tu sistema sale primero y abierta. Sin JavaScript se ven las dos listas.
-  function mostrar(mac) {
-    document.getElementById("panel-mac").hidden = !mac;
-    document.getElementById("panel-win").hidden = mac;
-    document.getElementById("tab-mac").setAttribute("aria-selected", String(mac));
-    document.getElementById("tab-win").setAttribute("aria-selected", String(!mac));
-  }
-  document.getElementById("tab-mac").addEventListener("click", () => mostrar(true));
-  document.getElementById("tab-win").addEventListener("click", () => mostrar(false));
-  mostrar(ES_MAC);
-</script>
+<script src="gracias.js?v=1"></script>
 <script src="visita.js" defer></script>
-<script src="mascota.js?v=6" defer></script>
+<script src="mascota.js?v=7" defer></script>
 </body>
 </html>

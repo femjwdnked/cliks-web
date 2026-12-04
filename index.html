@@ -487,7 +487,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .c-txt { font-size: 18px; color: var(--c-gris); margin-top: 12px !important; }
     .c-tarjeta { margin-top: 26px; border-radius: 28px; background: var(--c-suave); padding: 28px 24px; }
     .c-fondo-rojo { background: var(--c-rojo-f); } .c-fondo-ambar { background: var(--c-ambar-f); }
-    .c-hora { font-size: min(88px, 22vw); line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-azul); font-variant-numeric: tabular-nums; }
+    .c-hora { font-size: min(88px, calc((100vw - 96px) / 2.8)); white-space: nowrap; line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-azul); font-variant-numeric: tabular-nums; }
     .c-hora-pie { display: flex; align-items: center; gap: 10px; margin-top: 18px !important; font-size: 18px; font-weight: 600; }
     .c-palomita, .c-p { border-radius: 50%; display: grid; place-items: center; flex: none; }
     .c-palomita { width: 28px; height: 28px; background: var(--c-verde); color: #fff; } .c-palomita svg { width: 16px; height: 16px; }
@@ -496,7 +496,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .c-vig { background: #fde7c2; } .c-vig i { width: 7%; background: #f59e0b; }
     .c-neg-grande { background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 0 0 2px var(--c-rojo); }
     .c-neg-grande small { display: block; font-size: 15px; color: var(--c-gris); }
-    .c-palabra { font-size: min(52px, 14vw); overflow-wrap: anywhere; line-height: 1; font-weight: 800; letter-spacing: -.05em; color: var(--c-rojo); margin-top: 10px !important; }
+    .c-palabra { font-size: min(52px, calc((100vw - 148px) / 4.2)); white-space: nowrap; line-height: 1; font-weight: 800; letter-spacing: -.05em; color: var(--c-rojo); margin-top: 10px !important; }
     .c-pdf { display: inline-flex; max-width: 100%; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; font-weight: 600; background: var(--c-suave); padding: 8px 14px; border-radius: 999px; }
     .c-pdf svg { width: 18px; height: 18px; color: var(--c-gris); }
     .c-dias { display: flex; align-items: baseline; gap: 10px; } .c-dias b { font-size: min(88px, 22vw); line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-ambar); }

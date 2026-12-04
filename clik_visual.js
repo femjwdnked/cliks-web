@@ -1,10 +1,18 @@
 /* Clik visual: piezas para que Clik conteste con el PDF ya abierto, gráficas, tablas y tarjetas,
    no solo con texto. La usa la demostración del chat en index.html.
-   Cada función regresa HTML listo para meter en un mensaje del chat. */
+   Cada función regresa HTML listo para meter en un mensaje del chat.
+   SEGURIDAD: todo texto que llega como parámetro pasa por esc(); los colores pasan por color() y los números por num().
+   No hay parámetros de «HTML crudo»: si algún día Clik contesta con datos reales (de la IA o del servidor), no puede
+   colarse código en la página. */
 (function () {
   'use strict';
   const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Colores: sólo «#abc», «#aabbcc», «var(--nombre)» o varios separados por coma (para degradados). Cualquier otra cosa → gris.
+  const COLOR_OK = /^(#[0-9a-f]{3,8}|var\(--[a-z-]+\))(,\s*(#[0-9a-f]{3,8}|var\(--[a-z-]+\)))*$/i;
+  const color = (c, otro = 'var(--muy-tenue)') => (COLOR_OK.test(String(c ?? '')) ? String(c) : otro);
+  const num = (n) => { const x = Number(n); return Number.isFinite(x) ? x : 0; };
+  const CLASE_ESTADO = ['verde', 'rojo', 'gris', 'azul', 'ambar'];
   const SVG = {
     pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15h6"/></svg>',
     candado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
@@ -19,7 +27,7 @@
   const CABECERA = { opinion: 'OPINIÓN DEL CUMPLIMIENTO', constancia: 'CONSTANCIA FISCAL', cedula: 'CÉDULA FISCAL' };
   const colorDe = (r) => r === 'Negativo' ? 'rojo' : r === 'Positivo' ? 'verde' : 'gris';
   const chip = (r, otro = 'Constancia') => r ? `<span class="cv-chip ${colorDe(r)}">${r === 'Positivo' ? SVG.ok : ''}${esc(r)}</span>` : `<span class="cv-chip gris">${esc(otro)}</span>`;
-  const ini = (nombre, color, grande) => `<span class="cv-ini${grande ? ' grande' : ''}" style="background:linear-gradient(135deg,${color})">${esc(nombre.trim()[0] || '?')}</span>`;
+  const ini = (nombre, col, grande) => `<span class="cv-ini${grande ? ' grande' : ''}" style="background:linear-gradient(135deg,${color(col, '#98a2b3,#667085')})">${esc(String(nombre ?? '').trim()[0] || '?')}</span>`;
 
   /* Registro de PDFs que se pueden abrir en el visor */
   const docs = new Map(); let sigDoc = 0;
@@ -62,7 +70,7 @@
     const id = doc(d), col = (d.tipo || 'opinion') === 'opinion' ? colorDe(d.resultado) : 'gris';
     return `<div class="cv-pdf">
       <button type="button" class="cv-vista" data-cv-abrir="${id}" aria-label="Ver el PDF completo"><div class="cv-recorte">${hoja(d)}</div><span class="cv-lupa">${SVG.abrir}Ver completo</span></button>
-      <div class="cv-pdf-pie"><span class="cv-ic ${col}">${SVG.pdf}</span><span class="cv-txt"><b>${esc(d.archivo)}</b><small>${esc(d.nombre)} · ${(d.tipo || 'opinion') === 'opinion' && d.resultado ? `Opinión ${d.resultado === 'Negativo' ? 'negativa' : 'positiva'}` : (CORTO[d.tipo] || 'Opinión')}</small></span>${d.acciones || ''}</div>
+      <div class="cv-pdf-pie"><span class="cv-ic ${col}">${SVG.pdf}</span><span class="cv-txt"><b>${esc(d.archivo)}</b><small>${esc(d.nombre)} · ${(d.tipo || 'opinion') === 'opinion' && d.resultado ? `Opinión ${d.resultado === 'Negativo' ? 'negativa' : 'positiva'}` : (CORTO[d.tipo] || 'Opinión')}</small></span></div>
       <div class="cv-local">${SVG.candado}Se abre desde tu computadora. La IA no lee el PDF.</div>
     </div>`;
   }
@@ -91,7 +99,9 @@
   function cerrarVisor() { if (!visor || visor.hidden) return; visor.hidden = true; if (regreso && regreso.focus) regreso.focus({ preventScroll: true }); }
 
   /* Dona: cuántos clientes hay en cada estado */
-  function dona({ total, etiqueta = 'clientes', partes, nota, notaAttrs = '' }) {
+  // nota = texto; notaFuerte = la parte en negritas que va antes (p. ej. «2 e.firmas»). Las dos se escapan.
+  function dona({ total, etiqueta = 'clientes', partes, nota, notaFuerte }) {
+    partes = partes.map((p) => ({ etq: p.etq, n: num(p.n), col: color(p.col) }));
     const suma = partes.reduce((s, p) => s + p.n, 0) || 1, llenas = partes.filter((p) => p.n > 0);
     const hueco = llenas.length > 1 ? 2 : 0; let acum = 0;
     const arcos = llenas.map((p, k) => {
@@ -100,28 +110,28 @@
       acum += largo; return a;
     }).join('');
     const ley = partes.map((p) => {
-      const cuerpo = `<i style="background:${p.col}"></i><span>${esc(p.etq)}</span><b>${p.n}</b>`;
-      return p.attrs ? `<button type="button" class="cv-ley" ${p.attrs}>${cuerpo}</button>` : `<div class="cv-ley">${cuerpo}</div>`;
+      return `<div class="cv-ley"><i style="background:${p.col}"></i><span>${esc(p.etq)}</span><b>${p.n}</b></div>`;
     }).join('');
-    const notaHTML = nota ? (notaAttrs ? `<button type="button" class="cv-nota" ${notaAttrs}>${SVG.reloj}<span>${nota}</span></button>` : `<div class="cv-nota">${SVG.reloj}<span>${nota}</span></div>`) : '';
+    const notaHTML = nota || notaFuerte ? `<div class="cv-nota">${SVG.reloj}<span>${notaFuerte ? `<b>${esc(notaFuerte)}</b> ` : ''}${esc(nota || '')}</span></div>` : '';
     return `<div class="cv-tarjeta cv-resumen"><div class="cv-dona-caja"><div class="cv-dona"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="pista" r="15.915" cx="21" cy="21" fill="none" stroke-width="5.2"/>${arcos}</svg>
-      <div class="cv-dona-centro"><b>${total ?? suma}</b><small>${esc(etiqueta)}</small></div></div><div class="cv-leyenda">${ley}</div></div>${notaHTML}</div>`;
+      <div class="cv-dona-centro"><b>${esc(total ?? suma)}</b><small>${esc(etiqueta)}</small></div></div><div class="cv-leyenda">${ley}</div></div>${notaHTML}</div>`;
   }
 
   /* Vigencias: cuántos días le quedan a cada e.firma, en barras de 0 a 90 días */
   function vigencias(filas, { max = 90 } = {}) {
+    max = num(max) || 90;
     const nivel = (d) => d <= 30 ? 'rojo' : d <= 90 ? 'ambar' : 'verde';
     const esc0 = `<div class="cv-vig-esc"><span>Cliente</span><span class="cv-esc">${[0, 30, 60, 90].map((v) => `<em style="left:${v / max * 100}%">${v}</em>`).join('')}</span><span>Días</span></div>`;
     return `<div class="cv-tarjeta cv-vig">${esc0}${filas.map((f, k) => {
-      const n = nivel(f.dias), tag = f.attrs ? 'button' : 'div';
-      return `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="cv-vig-fila" ${f.attrs || ''}><span class="cv-vig-nom"><b>${esc(f.nombre)}</b><small>${esc(f.fecha || '')}</small></span>`
-        + `<span class="cv-pista"><i style="width:${Math.max(3, Math.min(f.dias, max) / max * 100)}%;background:var(--${n});animation-delay:${k * 90}ms"></i></span><span class="cv-dias ${n}">${f.dias}<small>d</small></span></${tag}>`;
+      const dias = num(f.dias), n = nivel(dias);
+      return `<div class="cv-vig-fila"><span class="cv-vig-nom"><b>${esc(f.nombre)}</b><small>${esc(f.fecha || '')}</small></span>`
+        + `<span class="cv-pista"><i style="width:${Math.max(3, Math.min(dias, max) / max * 100)}%;background:var(--${n});animation-delay:${k * 90}ms"></i></span><span class="cv-dias ${n}">${dias}<small>d</small></span></div>`;
     }).join('')}</div>`;
   }
 
   /* Estado del portal del SAT con su gráfica de las últimas 24 horas */
   function sat(o) {
-    const v = o.puntos, max = o.max || 6, n = v.length, tope = o.tope || 4;
+    const v = (o.puntos || []).map(num), max = num(o.max) || 6, n = v.length, tope = num(o.tope) || 4;
     const P = v.map((y, i) => `${(i / (n - 1) * 100).toFixed(2)},${(40 - Math.min(y, max) / max * 40).toFixed(2)}`);
     const yt = 40 - tope / max * 40;
     return `<div class="cv-tarjeta cv-sat">
@@ -163,7 +173,7 @@
     fila.dataset.clave = clave; fila.dataset.estado = estado;
     const est = fila.querySelector('.cv-prog-est');
     const etq = estado === 'bajando' ? '<span class="cv-chip azul"><span class="cv-giro"></span>Consultando…</span>'
-      : estado === 'Positivo' || estado === 'Negativo' ? (docId ? `<button type="button" class="cv-chip ${colorDe(estado)}" data-cv-abrir="${docId}" title="Ver el PDF">${estado === 'Positivo' ? SVG.ok : ''}${estado} · PDF</button>` : chip(estado))
+      : estado === 'Positivo' || estado === 'Negativo' ? (docId ? `<button type="button" class="cv-chip ${colorDe(estado)}" data-cv-abrir="${esc(docId)}" title="Ver el PDF">${estado === 'Positivo' ? SVG.ok : ''}${estado} · PDF</button>` : chip(estado))
       : '<span class="cv-chip gris">En fila</span>';
     est.innerHTML = etq;
     if (!QUIETO && est.firstElementChild && estado !== 'espera') est.firstElementChild.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
@@ -177,7 +187,7 @@
   /* Tabla: últimas descargas; cada fila abre su PDF */
   function tabla(filas) {
     return `<div class="cv-tarjeta cv-tabla"><div class="cv-tabla-cab"><span>Cliente</span><span>Resultado</span><span style="text-align:right">Cuándo</span></div>${filas.map((f) =>
-      `<button type="button" class="cv-tabla-fila" data-cv-abrir="${doc(f.doc)}"><span class="cv-tabla-nom"><b>${esc(f.doc.nombre)}</b><small>${CORTO[f.doc.tipo] || 'Opinión'}</small></span>${chip(f.doc.resultado)}<span>${f.cuando}</span></button>`).join('')}
+      `<button type="button" class="cv-tabla-fila" data-cv-abrir="${doc(f.doc)}"><span class="cv-tabla-nom"><b>${esc(f.doc.nombre)}</b><small>${CORTO[f.doc.tipo] || 'Opinión'}</small></span>${chip(f.doc.resultado)}<span>${esc(f.cuando)}</span></button>`).join('')}
       <div class="cv-tabla-pie">${SVG.mano}Toca una fila para ver su PDF</div></div>`;
   }
 
@@ -185,17 +195,17 @@
   function ficha(o) {
     const pos = o.historial.filter((h) => h.r === 'Positivo').length, neg = o.historial.length - pos;
     return `<div class="cv-tarjeta cv-ficha">
-      <div class="cv-ficha-cab">${ini(o.nombre, o.color, true)}<span class="cv-ficha-q"><b>${esc(o.nombre)}</b><span class="cv-ficha-sub"><small>${esc(o.rfc)}</small>${o.estado ? `<span class="cv-chip ${o.estadoCol || 'gris'}">${esc(o.estado)}</span>` : ''}</span></span></div>
+      <div class="cv-ficha-cab">${ini(o.nombre, o.color, true)}<span class="cv-ficha-q"><b>${esc(o.nombre)}</b><span class="cv-ficha-sub"><small>${esc(o.rfc)}</small>${o.estado ? `<span class="cv-chip ${CLASE_ESTADO.includes(o.estadoCol) ? o.estadoCol : 'gris'}">${esc(o.estado)}</span>` : ''}</span></span></div>
       <div><div class="cv-titulo"><b>Últimas ${o.historial.length} opiniones</b><small>${pos} positivas · ${neg} negativas</small></div>
-        <div class="cv-tira" style="margin-top:6px">${o.historial.map((h, k) => `<button type="button" class="${h.r === 'Negativo' ? 'n' : 'p'}" ${h.doc ? `data-cv-abrir="${h.doc}"` : ''} title="${esc(h.fecha)} · ${esc(h.r)}" aria-label="${esc(h.fecha)}, ${esc(h.r)}" style="animation-delay:${k * 25}ms"></button>`).join('')}</div>
+        <div class="cv-tira" style="margin-top:6px">${o.historial.map((h, k) => `<button type="button" class="${h.r === 'Negativo' ? 'n' : 'p'}" ${h.doc ? `data-cv-abrir="${esc(h.doc)}"` : ''} title="${esc(h.fecha)} · ${esc(h.r)}" aria-label="${esc(h.fecha)}, ${esc(h.r)}" style="animation-delay:${k * 25}ms"></button>`).join('')}</div>
         <div class="cv-eje"><span>${esc(o.historial[0] ? o.historial[0].fecha : '')}</span><span>Toca una para ver su PDF</span><span>Hoy</span></div></div>
       <div class="cv-datos">${(o.datos || []).map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
-      ${o.acciones || ''}
     </div>`;
   }
 
   /* Barras por semana: cuántas opiniones salieron positivas y negativas */
   function barras({ titulo, sub, columnas }) {
+    columnas = columnas.map((c) => ({ etq: c.etq, pos: num(c.pos), neg: num(c.neg) }));
     const max = Math.max(1, ...columnas.map((c) => c.pos + c.neg));
     return `<div class="cv-tarjeta cv-semanas"><div class="cv-titulo"><b>${esc(titulo)}</b><small>${esc(sub || '')}</small></div>
       <div class="cv-barras">${columnas.map((c, k) => {

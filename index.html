@@ -1358,7 +1358,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
   }
 </script>
 
-<script src="clik_visual.js?v=1"></script>
+<script src="clik_visual.js?v=2"></script>
 <script>
 // Las demostraciones de la página: la ventanita de la app que descarga sola, el chat de Clik y el historial.
 // Todo es de ejemplo (clientes ficticios) y no se conecta a nada.
@@ -1416,7 +1416,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     ["¿Qué e.firmas vencen pronto?", () => "Dos vencen en menos de un mes. Renuévalas en el SAT antes de esa fecha:"
       + CV.vigencias(DEMO.filter((c) => c.d <= 90).sort((a, b) => a.d - b.d).map((c) => ({ nombre: c.n, dias: c.d, fecha: venceEl(c.d) })))],
     ["¿Cómo van mis clientes?", () => "Vas bien: <b>5 de tus 6 clientes</b> están al corriente hoy."
-      + CV.dona({ total: 6, partes: [{ etq: "Positivos", n: 5, col: "var(--verde)" }, { etq: "Negativos", n: 1, col: "var(--rojo)" }, { etq: "Sin descargar hoy", n: 0, col: "var(--muy-tenue)" }], nota: "<b>2 e.firmas</b> vencen en menos de 30 días" })],
+      + CV.dona({ total: 6, partes: [{ etq: "Positivos", n: 5, col: "var(--verde)" }, { etq: "Negativos", n: 1, col: "var(--rojo)" }, { etq: "Sin descargar hoy", n: 0, col: "var(--muy-tenue)" }], notaFuerte: "2 e.firmas", nota: "vencen en menos de 30 días" })],
     ["Descarga a todos ahora", chatDescarga],
     ["¿Se cayó el portal del SAT?", () => "No, funciona normal. Hace 14 horas estuvo lento un rato, pero ya se compuso."
       + CV.sat({ puntos: SAT_24H, revisado: "hace 5 min", datos: [["Responde en", "1.2 s"], ["Lento hoy", "1 vez"], ["Tus descargas", "Sin errores"]] })],

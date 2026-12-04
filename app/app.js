@@ -136,6 +136,9 @@ const deB64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 const deB64url = (t) => deB64(t.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (t.length % 4)) % 4));
 
 class CodigoMalo extends Error {}
+// El QR de la computadora es «https://cliks.mx/c#CLIKS1:…» (o el código solo). El escáner sólo acepta textos que EMPIECEN así.
+const INICIOS_DEL_CODIGO = [PREFIJO, 'https://cliks.mx/c#' + PREFIJO, 'https://cliks.mx/app/#' + PREFIJO];
+const empiezaConCodigo = (t) => { const x = String(t || '').trim().toUpperCase(); return INICIOS_DEL_CODIGO.some((i) => x.startsWith(i.toUpperCase())); };
 // Acepta el código solo o el enlace completo del QR (https://cliks.mx/c#CLIKS1:…).
 function leerCodigo(texto) {
   let t = String(texto || '').trim();
@@ -738,6 +741,27 @@ async function conectarCon(texto) {
     falloAlConectar(e.message || 'Algo falló. Intenta de nuevo.');
   } finally { conectando = false; }
 }
+// Un enlace o un QR con OTRO código no cambia en silencio la conexión de este celular: primero se pregunta.
+// (Si no, alguien podría mandar por WhatsApp un enlace de su propia cuenta y el celular mostraría sus datos falsos.)
+let codigoPendiente = '';
+function otroCodigo(texto) {
+  if (!cuenta || !cuenta.correo || !cuenta.secreto) return null;
+  let cod;
+  try { cod = leerCodigo(texto); } catch (e) { return null; }       // un código malo lo explica conectarCon
+  return cod.correo !== cuenta.correo || cod.secreto !== cuenta.secreto ? cod : null;
+}
+function conectarOPreguntar(texto) {
+  const cod = otroCodigo(texto);
+  if (!cod) return conectarCon(texto);
+  codigoPendiente = texto;
+  pantallaSola(P.cambiarConexion(cuenta.correo, cod.correo));
+}
+P.cambiarConexion = (actual, nuevo) => `<div class="pad texto"><div class="portada"><div class="simbolo">${SIMBOLO}</div></div><h1 data-titulo>¿Cambiar la conexión de este celular?</h1>
+    <p>Este celular está conectado a <b>${escapar(actual)}</b>.</p>
+    <p>${nuevo === actual ? 'El código que abriste es otro código de esa misma cuenta.' : `El código que abriste es de otra cuenta: <b>${escapar(nuevo)}</b>. Si cambias, dejas de ver a tus clientes aquí.`}</p>
+    <p class="tenue">Si ese código no lo sacaste tú de tu computadora (por ejemplo, te llegó en un mensaje), toca «Cancelar».</p>
+    <button class="btn ancho presiona" data-acc="cambiar-conexion" style="margin-top:22px">Cambiar</button>
+    <button class="btn suave ancho" data-acc="no-cambiar-conexion">Cancelar</button></div>`;
 function falloAlConectar(msg) {
   if (modo === 'ejemplo') { paginas.innerHTML = ''; pila = []; modo = 'sin'; }
   pantallaConectar(msg);
@@ -764,7 +788,19 @@ async function actualizar({ silencioso = false } = {}) {
       const paquete = await bajarResumen(cuenta);
       ultimaVez = Date.now();
       if (paquete.vacio) return true;
-      if (cuenta.ultimo && paquete.version <= cuenta.ultimo.version) return true;
+      // La «versión» es la hora (en ms) de la computadora al mandar. Protege contra que alguien regrese un resumen viejo, pero si
+      // una vez se mandó con el reloj adelantado, todo lo que siguiera se ignoraría para siempre. Por eso: si lo guardado trae una
+      // fecha de más de un día en el futuro (según este celular), se acepta el resumen que mande el servidor y se avisa.
+      let adelantada = false;
+      if (cuenta.ultimo && paquete.version <= cuenta.ultimo.version) {
+        const delFuturo = Number(cuenta.ultimo.version) > Date.now() + DIA;
+        if (paquete.version === cuenta.ultimo.version || !delFuturo) {
+          if (!silencioso && delFuturo) aviso('Revisa que la fecha y hora de tu computadora y de este celular estén bien.', 'ambar');
+          else if (!silencioso && paquete.version !== cuenta.ultimo.version) aviso('Lo que llegó es más viejo que lo que ya tienes. Se queda lo que tienes.', 'ambar');
+          return paquete.version === cuenta.ultimo.version && !delFuturo;   // sólo «todo está al día» si de verdad lo está
+        }
+        adelantada = true;
+      }
       let resumen;
       try { resumen = await abrirResumen(cuenta, paquete); } catch (e) {
         if (!silencioso) aviso('No se pudo abrir lo que mandó tu computadora. Vuelve a conectar este celular.', 'rojo');
@@ -774,6 +810,7 @@ async function actualizar({ silencioso = false } = {}) {
       await guardar('cuenta', cuenta);
       usarResumen(resumen);
       repintarRaiz();
+      if (adelantada) { aviso('Tu computadora tenía la fecha adelantada. Ya ves lo más nuevo; revisa su fecha y hora.', 'ambar'); return false; }
       return true;
     } catch (e) {
       if (e.codigo === 401) { await borrarTodo(); cuenta = null; pantallaConectar('Este celular se desvinculó. Para volver a ver a tus clientes, conéctalo otra vez.'); return false; }
@@ -845,9 +882,9 @@ async function abrirEscaner() {
       }
     } catch (e) { texto = null; }
     if (!esc || turno !== escTurno) return;
-    if (texto && /CLIKS1:/i.test(texto)) {
+    if (texto && empiezaConCodigo(texto)) {
       esc.vivo = false; $('.mira', el).classList.add('leido'); vibrar(15);
-      return setTimeout(() => { cerrarEscaner(); conectarCon(texto); }, 380);
+      return setTimeout(() => { cerrarEscaner(); conectarOPreguntar(texto); }, 380);
     }
     if (texto && !esc.avisado) { esc.avisado = true; $('.esc-txt', el).innerHTML = '<b>Ese no es un código de Cliks</b>Usa el de tu computadora: Configuración → Celular.'; }
     setTimeout(ciclo, 150);
@@ -925,6 +962,8 @@ $('#tel').addEventListener('click', (ev) => {
     try { navigator.clipboard.readText().then(poner, () => { c.focus(); aviso('Mantén presionado el campo y toca Pegar', 'azul'); }); } catch (e) { c.focus(); }
     return;
   }
+  if (d.acc === 'cambiar-conexion') { const c = codigoPendiente; codigoPendiente = ''; return c ? conectarCon(c) : abrirConLaCuenta(); }
+  if (d.acc === 'no-cambiar-conexion') { codigoPendiente = ''; aviso('No se cambió nada'); return abrirConLaCuenta(); }
   if (d.acc === 'ejemplo') { modo = 'ejemplo'; datosDeEjemplo(); return entrar(); }
   if (d.acc === 'desvincular') return desvincular(t);
   if (d.acc === 'instalar' && promptInstalar) { const pi = promptInstalar; promptInstalar = null; pi.prompt(); return; }
@@ -972,7 +1011,7 @@ $('#tel').addEventListener('submit', (ev) => {
     err.hidden = false; err.textContent = campo.value.trim() ? e.message : 'Pega el código que te da tu computadora.';
     return;
   }
-  conectarCon(campo.value);
+  conectarOPreguntar(campo.value);
 });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if ($('#tel > .subehoja')) cerrarHoja(); else if (!$('#escaner').hidden) cerrarEscaner(); else atras(); } });
 
@@ -1122,7 +1161,11 @@ async function arrancar() {
   const codigo = codigoDeLaDireccion();
   pantallaSola(P.conectando());
   try { cuenta = (await guardado('cuenta')) || null; } catch (e) { cuenta = null; }
-  if (codigo) return conectarCon(codigo);
+  if (codigo) return conectarOPreguntar(codigo);
+  return abrirConLaCuenta();
+}
+// Abre lo que ya está guardado en este celular (al arrancar, o al decir «Cancelar» a un código de otra cuenta).
+async function abrirConLaCuenta() {
   if (!cuenta || !cuenta.correo || !cuenta.secreto) { cuenta = null; return pantallaConectar(); }
   modo = 'conectado';
   if (cuenta.ultimo) {

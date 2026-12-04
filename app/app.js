@@ -187,6 +187,50 @@ async function pedir(ruta, cuerpo) {
 }
 const bajarResumen = (c) => pedir('/sincronizacion/resumen/bajar', { correo: c.correo, token_celular: c.secreto });
 
+// ───────────── Un secreto propio para este celular (WEB-2) ─────────────
+// El secreto que viene en el QR pudo quedar en una foto, en el historial o en el portapapeles. Por eso, al conectarse (y en los
+// celulares ya conectados, la próxima vez que se abren) el celular inventa SU PROPIO secreto y se lo da al servidor: desde ese
+// momento el del QR ya no sirve. Reglas para nunca quedarse fuera:
+//   1. El secreto nuevo se guarda primero como «pendiente» en este celular; si no se puede guardar, no se cambia nada.
+//   2. Si la respuesta se pierde (sin internet, 409), se reintenta con el MISMO pendiente: el servidor lo acepta otra vez.
+//   3. Si el servidor no tiene la función (404) o pide esperar (429), se sigue con el secreto de siempre y se intenta otro día.
+//   4. Si algo falla, se sigue usando el secreto que ya funcionaba.
+const SECRETO_NUEVO_OK = /^[A-Za-z0-9_-]{32,64}$/;
+function inventarSecreto() {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  let s = ''; b.forEach((x) => { s += String.fromCharCode(x); });
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');   // 43 caracteres base64 URL
+}
+let rotando = null, rotacionEnPausa = false, reintentoRotar = null;
+function asegurarSecretoPropio() {
+  if (!cuenta || modo !== 'conectado' || cuenta.rotado || rotacionEnPausa) return Promise.resolve();
+  if (rotando) return rotando;
+  const c = cuenta;
+  rotando = (async () => {
+    try {
+      if (!c.pendiente || !SECRETO_NUEVO_OK.test(c.pendiente)) {
+        c.pendiente = inventarSecreto();
+        if (!(await guardar('cuenta', c))) { c.pendiente = null; return; }      // no quedó guardado: mejor no cambiar nada
+      }
+      let r;
+      try {
+        r = await pedir('/sincronizacion/celular/rotar', { correo: c.correo, token_celular: c.secreto, token_nuevo: c.pendiente });
+      } catch (e) {
+        if (e.codigo === 400) { c.pendiente = null; await guardar('cuenta', c); return; }     // el pendiente no sirvió: se inventa otro después
+        if (e.codigo === 404 || e.codigo === 429 || e.codigo === 403) { rotacionEnPausa = true; return; }   // otro día
+        // 409, sin internet o el servidor falló: el mismo pendiente, un poco más tarde. (401 lo resuelve actualizar().)
+        if (!reintentoRotar && e.codigo !== 401) reintentoRotar = setTimeout(() => { reintentoRotar = null; asegurarSecretoPropio(); }, 30e3);
+        return;
+      }
+      const nuevo = r && r.token_celular;
+      if (cuenta !== c || typeof nuevo !== 'string' || !SECRETO_NUEVO_OK.test(nuevo)) return;
+      c.secreto = nuevo; c.pendiente = null; c.rotado = true;
+      await guardar('cuenta', c);   // si esto no quedara guardado, al abrir de nuevo sigue el pendiente del paso 1 y el servidor lo acepta otra vez
+    } finally { rotando = null; }
+  })();
+  return rotando;
+}
+
 // ───────────── Los datos ─────────────
 let cuenta = null;         // lo guardado: {correo, secreto, llave | llaveCruda, ultimo}
 let modo = 'cargando';     // 'conectado' | 'ejemplo' | 'sin'
@@ -737,6 +781,8 @@ async function conectarCon(texto) {
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
     entrar(); vibrar(12);
     aviso('Listo, conectado con tu computadora');
+    rotacionEnPausa = false;
+    asegurarSecretoPropio();          // WEB-2: el secreto del QR deja de servir en cuanto este celular tiene el suyo
   } catch (e) {
     falloAlConectar(e.message || 'Algo falló. Intenta de nuevo.');
   } finally { conectando = false; }
@@ -785,7 +831,15 @@ async function actualizar({ silencioso = false } = {}) {
   if (actualizando) return actualizando;
   actualizando = (async () => {
     try {
-      const paquete = await bajarResumen(cuenta);
+      await asegurarSecretoPropio();
+      let paquete;
+      try { paquete = await bajarResumen(cuenta); } catch (e) {
+        // ¿El servidor ya cambió al secreto pendiente pero la respuesta no llegó? Entonces el pendiente es el bueno.
+        if (e.codigo !== 401 || !cuenta.pendiente) throw e;
+        paquete = await bajarResumen({ correo: cuenta.correo, secreto: cuenta.pendiente });
+        cuenta.secreto = cuenta.pendiente; cuenta.pendiente = null; cuenta.rotado = true;
+        await guardar('cuenta', cuenta);
+      }
       ultimaVez = Date.now();
       if (paquete.vacio) return true;
       // La «versión» es la hora (en ms) de la computadora al mandar. Protege contra que alguien regrese un resumen viejo, pero si

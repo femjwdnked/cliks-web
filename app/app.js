@@ -526,8 +526,6 @@ const ENGRANE = s('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6
 const dib = (html, ruta = '') => `<div class="dib" aria-hidden="true">${ruta ? `<div class="d-ruta">${ruta}</div>` : ''}${html}</div>`;
 const dFila = (txt, der = '', cls = '') => `<div class="d-fila ${cls}"><span>${txt}</span>${der}</div>`;
 const dMenu = (...filas) => `<div class="d-menu">${filas.join('')}</div>`;
-const alertaCamara = () => dib(`<div class="d-alerta"><b>«${instalada() ? 'Cliks' : 'cliks.mx'}» quiere usar la cámara</b>
-  <div class="d-alerta-bt"><span>No permitir</span><span class="d-sel">Permitir</span></div></div>`);
 const DIB = {
   barra: dib(`<div class="d-safari"><span class="d-bt">${IC.atras}</span><span class="d-url">cliks.mx/app</span><span class="d-bt d-sel">${PUNTOS}</span></div>`),
   menu: dib(dMenu(dFila('Compartir', IC.compartir, 'd-sel'), dFila('Copiar', IC.copiar, 'tenue'), dFila('Buscar en la página', IC.buscar, 'tenue'))),
@@ -574,26 +572,23 @@ function pasosCamara() {
   if (instSO === 'android') {
     return `<ol class="inst-pasos">${paso('Si la abriste desde el ícono: déjalo presionado y toca <b>Información de la app</b> → <b>Permisos</b> → <b>Cámara</b> → <b>Permitir</b>.')}
       ${paso('Si estás en Chrome: toca el ícono que está a la izquierda de la dirección → <b>Permisos</b> → prende <b>Cámara</b>.')}
-      ${paso('Regresa aquí, toca <b>Probar otra vez</b> y, cuando te pregunte, toca <b>Permitir</b>.', alertaCamara())}</ol>`;
+      ${paso('Regresa aquí y toca <b>Probar otra vez</b>.')}</ol>`;
   }
   return `<ol class="inst-pasos">${paso(`Abre <b>Ajustes</b> ${GLIFO(ENGRANE)}, entra a <b>Apps</b> y toca <b>Safari</b>. Cliks no sale en la lista de apps porque funciona dentro de Safari.`, DIB.apps)}
       ${paso('Baja casi hasta el final y toca <b>Cámara</b>.', DIB.camara)}
       ${paso('Elige <b>Preguntar</b>.', DIB.preguntar)}
-      ${paso('Regresa aquí y toca <b>Probar otra vez</b>. Cuando salga el aviso, toca <b>Permitir</b>.', alertaCamara())}</ol>
+      ${paso('Regresa aquí y toca <b>Probar otra vez</b>. Tu iPhone te volverá a preguntar.')}</ol>
     <p class="nota-cam">¿Sigue sin abrir? En <b>Ajustes → Tiempo en pantalla → Restricciones de contenido y privacidad</b>, revisa que la Cámara esté permitida.</p>`;
 }
 function verAyudaCamara() { nueva(P.camara(), true); barraEl.hidden = true; }
 
-// Antes de pedir la cámara: avisar qué va a salir y que hay que tocar «Permitir». Si ya la negó, directo a la ayuda.
+// Si el celular ya tiene negada la cámara, en vez de un error, la ayuda para darle permiso. Si no, se pide directo:
+// sin pantalla previa que copie el aviso del sistema ni diga qué botón elegir (lo prohíbe la guía de privacidad de Apple).
 async function antesDeEscanear() {
   let estado = 'prompt';
   try { if (navigator.permissions) estado = (await navigator.permissions.query({ name: 'camera' })).state; } catch (e) { estado = 'prompt'; }
-  if (estado === 'granted') return abrirEscaner();
   if (estado === 'denied') return verAyudaCamara();
-  abrirHoja('Antes de escanear', `<div class="cam-antes">${alertaCamara()}
-    <p>Tu ${ES_ANDROID ? 'celular' : 'iPhone'} te va a preguntar si Cliks puede usar la cámara. Toca <b>Permitir</b>.</p>
-    <p class="nota-cam">Sólo sirve para leer el código. No se toma ni se guarda ninguna foto.</p>
-    <button class="btn ancho presiona" data-acc="escanear-ya">Abrir la cámara</button></div>`);
+  return abrirEscaner();
 }
 
 let mostrarPegado = false;
@@ -604,6 +599,7 @@ P.conectar = (error = '') => `${cab('', modo === 'ejemplo')}
     ${error ? `<div class="alerta rojo"><i class="al-ic">${IC.alerta}</i><div><b>No se pudo conectar</b><span>${escapar(error)}</span></div></div>` : ''}
     <ol class="pasos"><li>En tu computadora abre Cliks y ve a Configuración → Celular.</li><li>Toca «Conectar un celular» y escanea el código que aparece.</li></ol>
     <button class="btn ancho presiona" data-acc="escanear" style="margin-top:22px">Escanear código</button>
+    <p class="nota-cam centro">La cámara sólo lee el código. No se toma ni se guarda ninguna foto.</p>
     <button class="otra" data-acc="pegar" ${mostrarPegado ? 'hidden' : ''}>Pegar el código</button>
     <form data-form class="pegar" ${mostrarPegado ? '' : 'hidden'} novalidate><div class="campo-pegar"><input class="campo" data-codigo placeholder="CLIKS1:…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código de conexión"><button type="button" class="cp-x" data-acc="borrar-codigo" aria-label="Borrar" hidden>${IC.cerrar}</button><button type="button" class="cp-pegar" data-acc="pegar-codigo">Pegar</button></div>
       <div class="error-txt" data-err hidden></div>
@@ -874,11 +870,7 @@ $('#tel').addEventListener('click', (ev) => {
   if (d.tab) return irA(d.tab);
   if ('atras' in d) return atras();
   if (d.acc === 'escanear') return antesDeEscanear();
-  if (d.acc === 'escanear-ya') {
-    if (t.closest('.subehoja')) cerrarHoja(true);
-    else if (t.closest('[data-camara]')) atras();
-    return abrirEscaner();
-  }
+  if (d.acc === 'escanear-ya') { if (t.closest('[data-camara]')) atras(); return abrirEscaner(); }
   if (d.acc === 'pegar-en-vez') { atras(); return verPegar(); }
   if (d.acc === 'cerrar-escaner') return cerrarEscaner();
   if (d.acc === 'pegar') return verPegar();

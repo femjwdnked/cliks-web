@@ -427,22 +427,15 @@ a.celda { color: inherit; text-decoration: none; }
 .d-inicio { display: grid; justify-items: center; gap: 6px; padding: 4px 0; } .d-inicio small { font-size: 12px; }
 .d-sw { flex: none; position: relative; width: 38px; height: 23px; border-radius: 99px; background: #34c759; }
 .d-sw::after { content: ''; position: absolute; right: 2px; top: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-.d-alerta { justify-self: center; width: min(100%, 250px); padding: 16px 14px 12px; border-radius: 22px; background: var(--relleno); text-align: center; }
-.d-alerta b { display: block; font-size: 14.5px; font-weight: 600; }
-.d-alerta-bt { display: flex; gap: 8px; margin-top: 14px; }
-.d-alerta-bt span { position: relative; flex: 1; height: 38px; border-radius: 99px; background: var(--relleno-2); display: grid; place-items: center; font-weight: 600; }
 /* Lo que hay que tocar */
 .dib .d-sel { color: var(--azul); background: var(--azul-suave); box-shadow: inset 0 0 0 2px var(--azul); font-weight: 600; }
 .dib .d-icono.d-sel { background: #2f6fed; box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--azul); }
 .dib .d-sel::after { content: ''; position: absolute; right: 10px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: rgba(47,111,237,.35); animation: d-dedo 1.6s ease-out infinite; }
-.dib .d-bt.d-sel::after, .dib .d-pill.d-sel::after, .dib .d-alerta-bt .d-sel::after, .dib .d-icono.d-sel::after { right: auto; left: 50%; margin-left: -11px; }
+.dib .d-bt.d-sel::after, .dib .d-pill.d-sel::after, .dib .d-icono.d-sel::after { right: auto; left: 50%; margin-left: -11px; }
 @keyframes d-dedo { 0% { transform: scale(.5); opacity: .9; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dib .d-sel::after { animation: none; opacity: .5; } }
-.cam-antes { display: grid; gap: 12px; padding: 4px 2px 6px; font-size: 15.5px; line-height: 1.45; }
-.cam-antes .dib { margin-top: 0; }
-.cam-antes p { margin: 0; }
+.nota-cam.centro { text-align: center; margin-top: 10px; }
 .nota-cam { margin: 14px 2px 0; font-size: 13.5px; line-height: 1.45; color: var(--tenue); }
-.cam-antes .nota-cam { margin: 0; }
 .inst-ya { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding: 14px; border-radius: 14px; background: var(--verde-suave, rgba(26,138,74,.11)); font-size: 15px; }
 
 /* Escáner del código QR: la cámara a pantalla completa con un marco al centro */

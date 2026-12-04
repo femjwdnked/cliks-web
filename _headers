@@ -1,8 +1,10 @@
-# Cabeceras HTTP para Cloudflare Pages.
-# En GitHub Pages este archivo NO se aplica solo: hace falta una regla en Cloudflare
-# (Transform Rules → modificar cabecera de respuesta) con lo mismo, o publicar con Pages.
-# frame-ancestors / X-Frame-Options NUNCA van en <meta>: el navegador los ignora ahí.
+# OJO: ESTE ARCHIVO NO SE APLICA. cliks.mx se publica con GitHub Pages (detrás de Cloudflare): GitHub Pages ignora
+# _headers y Jekyll ni siquiera lo publica (empieza con «_»). Las cabeceras de verdad se ponen en Cloudflare
+# (Rules → Transform Rules → Modify Response Header). Aquí queda sólo como referencia de lo que debe tener Cloudflare.
+# Hoy (dic-2026) Cloudflare ya manda X-Frame-Options: SAMEORIGIN, HSTS y nosniff en todo el sitio (verificado en vivo).
+# frame-ancestors / X-Frame-Options NUNCA van en <meta>: el navegador los ignora ahí. La CSP de cada página sí va en
+# su <meta http-equiv="Content-Security-Policy"> (ver pruebas/revisar_sitio.py).
 
-/panel.html
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'

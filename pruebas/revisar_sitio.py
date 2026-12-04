@@ -130,9 +130,14 @@ if re.search(r"asiento|\$4\b|por persona adicional", visible, re.I):
 # Precios y gráfica del panel: datos del servidor como texto, no pegados en innerHTML (revisión XSS).
 if "precioConTachado" not in portada or "Number.isFinite" not in portada:
     falla("index.html", "los precios del servidor tienen que pintarse como texto (precioConTachado / Number.isFinite)")
-panel = (RAIZ / "panel.html").read_text(encoding="utf-8")
-if 'num.textContent' not in panel or re.search(r"barra-mes[\s\S]{0,200}innerHTML\s*=\s*`[^`]*\$\{cantidad\}", panel):
-    falla("panel.html", "la gráfica de altas no debe meter cantidad/mes con innerHTML")
+# El panel de control vive en el servidor (/admin/panel). En cliks.mx sólo queda una página que lleva allá:
+# nada de código de administración ni sesiones guardadas en el navegador del sitio público.
+panel = (RAIZ / "panel.html").read_text(encoding="utf-8") + (RAIZ / "panel.js").read_text(encoding="utf-8")
+for pieza in ("/admin/entrar", "/admin/codigos", "/admin/cancelar", "localStorage.setItem", "Authorization"):
+    if pieza in panel:
+        falla("panel.html", f"no debe tener código de administración en el sitio público ({pieza}); el panel vive en el servidor")
+if "https://servidor-licencias-37nv.onrender.com/admin/panel" not in panel:
+    falla("panel.html", "tiene que llevar al panel del servidor (/admin/panel)")
 # Tras /clientes/pagar sólo se sigue un enlace de Stripe o de este mismo sitio (anti-phishing).
 if "urlDePagoSegura" not in portada or "checkout.stripe.com" not in portada:
     falla("index.html", "tiene que validar url_de_pago (urlDePagoSegura / checkout.stripe.com) antes de redirigir")
@@ -163,18 +168,10 @@ for politica in _politicas_csp_meta(panel):
     if re.search(r"(?i)(?:^|;)\s*frame-ancestors\b", politica):
         falla("panel.html", "frame-ancestors no sirve en <meta>; va en cabecera HTTP (_headers / Cloudflare)")
         break
-# Anti-iframe del panel: cabecera HTTP (formato Cloudflare Pages).
+# _headers NO se aplica en GitHub Pages: si existe, tiene que decirlo (para que nadie crea que protege algo).
 cabeceras = RAIZ / "_headers"
-if not cabeceras.exists():
-    falla("_headers", "falta el archivo de cabeceras HTTP (X-Frame-Options / frame-ancestors del panel)")
-else:
-    texto_cab = cabeceras.read_text(encoding="utf-8")
-    if "/panel.html" not in texto_cab:
-        falla("_headers", "tiene que cubrir /panel.html")
-    if "X-Frame-Options: DENY" not in texto_cab:
-        falla("_headers", "falta X-Frame-Options: DENY para el panel")
-    if "frame-ancestors 'none'" not in texto_cab and 'frame-ancestors "none"' not in texto_cab:
-        falla("_headers", "falta Content-Security-Policy con frame-ancestors 'none' para el panel")
+if cabeceras.exists() and "NO SE APLICA" not in cabeceras.read_text(encoding="utf-8"):
+    falla("_headers", "tiene que avisar que NO se aplica en GitHub Pages (las cabeceras reales viven en Cloudflare)")
 
 # Los Cliks (la mascota) de colores: el azul es el principal (portada, ícono de la app y asistente de ayuda); CUALQUIER otro color sólo puede
 # aparecer UNA vez en todo el sitio, para que nada parezca repetido. Y cada color que se pida tiene que tener su imagen.

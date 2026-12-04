@@ -86,7 +86,7 @@ La e.firma de un cliente (.cer, .key y contraseña) permite firmar ante el SAT e
 ## 9. Este repositorio: `cliks-web` (sitio y celular) — PÚBLICO
 
 - **Todo lo que se sube aquí lo ve cualquiera.** Nada de llaves, correos privados, datos de clientes ni notas internas.
-- `index.html` (portada y precios), `tema.css` (estilo general; sobrescribe a `mascota.js`), `paginas.css`, `panel.html` (panel), `app/` (app del celular: `app.js`, `app.css`), `imagenes/`, `fotos/`.
+- `index.html` (portada y precios), `tema.css` (estilo general; sobrescribe a `mascota.js`), `paginas.css`, `panel.html` (sólo lleva al panel del servidor, `/admin/panel`; aquí ya no hay código de administración), `app/` (app del celular: `app.js`, `app.css`), `imagenes/`, `fotos/`.
 - Nunca pintes datos con `innerHTML` sin escapar: usa `textContent` o la función de escape que ya existe.
 - Cambiar `index.html`, `privacidad.html`, `terminos.html` o `instalar.html` obliga a regenerar `conocimiento_web.txt` en `servidor_licencias` (ver la sección 5), y esta web se sube **antes** que el servidor.
 - Revisión: `python3 pruebas/revisar_sitio.py` (falla si un tono de azul de mascota se repite, entre otras cosas).

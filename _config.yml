@@ -1,0 +1,8 @@
+# GitHub Pages arma cliks.mx con Jekyll (no hay .nojekyll). Lo de esta lista sigue en GitHub (el repo es público),
+# pero NO se publica en cliks.mx: son notas para agentes y pruebas, no páginas para clientes.
+# Los archivos y carpetas que empiezan con «.» o «_» (como .github, .cursor, _headers) Jekyll ya no los publica solo.
+exclude:
+  - AGENTS.md
+  - pruebas
+  - README.md
+  - graphify-out

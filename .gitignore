@@ -1,3 +1,21 @@
 # Generados / locales
 graphify-out/
 .DS_Store
+
+# ESTE REPOSITORIO ES PÚBLICO (y lo que se sube sale en cliks.mx): nunca llaves, bases, respaldos ni datos de clientes.
+.env
+.env.*
+!.env.example
+!.env.ejemplo
+*.pem
+*.key
+*.cer
+*.p12
+*.pfx
+*.db
+*.db-*
+*.sqlite*
+*.csv
+*.xlsx
+credenciales/
+Respaldos*/

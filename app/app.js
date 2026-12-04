@@ -519,23 +519,81 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prom
 window.addEventListener('appinstalled', () => { promptInstalar = null; aviso('Listo, ya está en tu pantalla de inicio'); });
 let instSO = ES_ANDROID ? 'android' : 'iphone';
 const GLIFO = (svg) => `<span class="glifo">${svg}</span>`;
+// Dibujitos de «dónde tocar»: la pantalla del iPhone en chiquito, con lo que hay que tocar en azul y un dedito que late.
+const BLANCO = SIMBOLO.replaceAll('#2f6fed', '#fff');
+const PUNTOS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const ENGRANE = s('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>', 1.9);
+const dib = (html, ruta = '') => `<div class="dib" aria-hidden="true">${ruta ? `<div class="d-ruta">${ruta}</div>` : ''}${html}</div>`;
+const dFila = (txt, der = '', cls = '') => `<div class="d-fila ${cls}"><span>${txt}</span>${der}</div>`;
+const dMenu = (...filas) => `<div class="d-menu">${filas.join('')}</div>`;
+const alertaCamara = () => dib(`<div class="d-alerta"><b>«${instalada() ? 'Cliks' : 'cliks.mx'}» quiere usar la cámara</b>
+  <div class="d-alerta-bt"><span>No permitir</span><span class="d-sel">Permitir</span></div></div>`);
+const DIB = {
+  barra: dib(`<div class="d-safari"><span class="d-bt">${IC.atras}</span><span class="d-url">cliks.mx/app</span><span class="d-bt d-sel">${PUNTOS}</span></div>`),
+  menu: dib(dMenu(dFila('Compartir', IC.compartir, 'd-sel'), dFila('Copiar', IC.copiar, 'tenue'), dFila('Buscar en la página', IC.buscar, 'tenue'))),
+  compartir: dib(dMenu(dFila('Copiar', IC.copiar, 'tenue'), dFila('Agregar a pantalla de inicio', IC.mas, 'd-sel'), dFila('Imprimir', IC.papel, 'tenue'))),
+  agregar: dib(`<div class="d-cab"><span>Cancelar</span><span class="d-pill d-sel">Agregar</span></div>
+    <div class="d-app"><span class="d-icono">${BLANCO}</span><b>Cliks</b></div>
+    ${dMenu(dFila('Abrir como app web', '<i class="d-sw"></i>'))}`),
+  inicio: dib(`<div class="d-inicio"><span class="d-icono grande d-sel">${BLANCO}</span><small>Cliks</small></div>`),
+  apps: dib(dMenu(dFila('Recordatorios', IC.flecha, 'tenue'), dFila('Safari', IC.flecha, 'd-sel'), dFila('Salud', IC.flecha, 'tenue')), `Ajustes ${IC.flecha} Apps`),
+  camara: dib(dMenu(dFila('Micrófono', IC.flecha, 'tenue'), dFila('Cámara', IC.flecha, 'd-sel'), dFila('Ubicación', IC.flecha, 'tenue')), `Apps ${IC.flecha} Safari`),
+  preguntar: dib(dMenu(dFila('Preguntar', IC.ok, 'd-sel'), dFila('Permitir', '', 'tenue')), `Safari ${IC.flecha} Cámara`),
+};
+const tabsSO = () => `<div class="seg inst-tabs" role="group" aria-label="Tu celular">${[['iphone', 'iPhone'], ['android', 'Android']].map(([k, t]) => `<button data-so="${k}" aria-pressed="${k === instSO}">${t}</button>`).join('')}</div>`;
+const paso = (txt, dibujo = '') => `<li><div class="paso-txt">${txt}${dibujo}</div></li>`;
 P.instalar = () => `${cab('Pantalla de inicio')}<div class="pad"><h1 data-titulo>Agrégala a tu pantalla de inicio</h1>
     <div class="cuando" style="margin-top:6px">Queda con su ícono, se abre a pantalla completa como cualquier app y no ocupa espacio.</div>
     ${instalada() ? `<div class="inst-ya">${ico('verde', IC.ok)}<span>Ya la tienes en tu pantalla de inicio.</span></div>` : ''}
-    <div class="seg inst-tabs" role="group" aria-label="Tu celular">${[['iphone', 'iPhone'], ['android', 'Android']].map(([k, t]) => `<button data-so="${k}" aria-pressed="${k === instSO}">${t}</button>`).join('')}</div>
+    ${tabsSO()}
     <div data-pasos>${pasosInstalar()}</div></div>`;
 function pasosInstalar() {
   if (instSO === 'android') {
     return `${promptInstalar ? '<button class="btn ancho presiona" data-acc="instalar" style="margin-top:18px">Instalar Cliks</button>' : ''}
-      <ol class="inst-pasos"><li><span>Abre <b>cliks.mx/app</b> en <b>Chrome</b>.</span></li>
-      <li><span>Toca el menú ${GLIFO('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>')} de arriba a la derecha.</span></li>
-      <li><span>Toca <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>) y luego <b>Instalar</b>.</span></li>
-      <li><span>Ábrela desde el ícono nuevo. Si ya la habías conectado aquí, sigue conectada.</span></li></ol>`;
+      <ol class="inst-pasos">${paso('Abre <b>cliks.mx/app</b> en <b>Chrome</b>.')}
+      ${paso(`Toca el menú ${GLIFO('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>')} de arriba a la derecha.`)}
+      ${paso('Toca <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>) y luego <b>Instalar</b>.')}
+      ${paso('Ábrela desde el ícono nuevo. Si ya la habías conectado aquí, sigue conectada.', DIB.inicio)}</ol>`;
   }
-  return `<ol class="inst-pasos"><li><span>Abre <b>cliks.mx/app</b> en <b>Safari</b>.</span></li>
-      <li><span>Toca <b>Compartir</b> ${GLIFO(IC.compartir)}. Si no lo ves, toca primero <b>···</b>.</span></li>
-      <li><span>Baja y toca <b>Agregar a pantalla de inicio</b>, luego <b>Agregar</b>.</span></li>
-      <li><span>Ábrela desde el ícono nuevo y toca <b>Escanear código</b> con el código de tu computadora. El iPhone guarda la app aparte de Safari, por eso se conecta una vez más.</span></li></ol>`;
+  return `<ol class="inst-pasos">${paso('Abre <b>cliks.mx/app</b> en <b>Safari</b>.')}
+      ${paso(`Abajo a la derecha toca <b>···</b>. Si tu iPhone muestra <b>Compartir</b> ${GLIFO(IC.compartir)} directo, tócalo y salta al paso 4.`, DIB.barra)}
+      ${paso('Toca <b>Compartir</b>.', DIB.menu)}
+      ${paso('Baja y toca <b>Agregar a pantalla de inicio</b>.', DIB.compartir)}
+      ${paso('Deja prendido <b>Abrir como app web</b> y toca <b>Agregar</b>.', DIB.agregar)}
+      ${paso('Ábrela desde el ícono azul y toca <b>Escanear código</b> con el código de tu computadora. El iPhone guarda la app aparte de Safari, por eso se conecta una vez más.', DIB.inicio)}</ol>`;
+}
+
+// Cuando el celular no deja usar la cámara: cómo dar el permiso, con dibujos.
+P.camara = () => `${cab('Cámara')}<div class="pad" data-camara><h1 data-titulo>Deja que Cliks use la cámara</h1>
+    <div class="cuando" style="margin-top:6px">La cámara sólo sirve para leer el código de tu computadora. No se toma ni se guarda ninguna foto.</div>
+    ${tabsSO()}
+    <div data-pasos>${pasosCamara()}</div>
+    <button class="btn ancho presiona" data-acc="escanear-ya" style="margin-top:22px">Probar otra vez</button>
+    <button class="otra" data-acc="pegar-en-vez">Mejor pego el código</button></div>`;
+function pasosCamara() {
+  if (instSO === 'android') {
+    return `<ol class="inst-pasos">${paso('Si la abriste desde el ícono: déjalo presionado y toca <b>Información de la app</b> → <b>Permisos</b> → <b>Cámara</b> → <b>Permitir</b>.')}
+      ${paso('Si estás en Chrome: toca el ícono que está a la izquierda de la dirección → <b>Permisos</b> → prende <b>Cámara</b>.')}
+      ${paso('Regresa aquí, toca <b>Probar otra vez</b> y, cuando te pregunte, toca <b>Permitir</b>.', alertaCamara())}</ol>`;
+  }
+  return `<ol class="inst-pasos">${paso(`Abre <b>Ajustes</b> ${GLIFO(ENGRANE)}, entra a <b>Apps</b> y toca <b>Safari</b>. Cliks no sale en la lista de apps porque funciona dentro de Safari.`, DIB.apps)}
+      ${paso('Baja casi hasta el final y toca <b>Cámara</b>.', DIB.camara)}
+      ${paso('Elige <b>Preguntar</b>.', DIB.preguntar)}
+      ${paso('Regresa aquí y toca <b>Probar otra vez</b>. Cuando salga el aviso, toca <b>Permitir</b>.', alertaCamara())}</ol>
+    <p class="nota-cam">¿Sigue sin abrir? En <b>Ajustes → Tiempo en pantalla → Restricciones de contenido y privacidad</b>, revisa que la Cámara esté permitida.</p>`;
+}
+function verAyudaCamara() { nueva(P.camara(), true); barraEl.hidden = true; }
+
+// Antes de pedir la cámara: avisar qué va a salir y que hay que tocar «Permitir». Si ya la negó, directo a la ayuda.
+async function antesDeEscanear() {
+  let estado = 'prompt';
+  try { if (navigator.permissions) estado = (await navigator.permissions.query({ name: 'camera' })).state; } catch (e) { estado = 'prompt'; }
+  if (estado === 'granted') return abrirEscaner();
+  if (estado === 'denied') return verAyudaCamara();
+  abrirHoja('Antes de escanear', `<div class="cam-antes">${alertaCamara()}
+    <p>Tu ${ES_ANDROID ? 'celular' : 'iPhone'} te va a preguntar si Cliks puede usar la cámara. Toca <b>Permitir</b>.</p>
+    <p class="nota-cam">Sólo sirve para leer el código. No se toma ni se guarda ninguna foto.</p>
+    <button class="btn ancho presiona" data-acc="escanear-ya">Abrir la cámara</button></div>`);
 }
 
 let mostrarPegado = false;
@@ -765,7 +823,8 @@ async function abrirEscaner() {
   } catch (e) {
     if (turno !== escTurno) return;
     cerrarEscaner();
-    aviso(e && e.name === 'NotAllowedError' ? 'Cliks no tiene permiso para usar la cámara. Puedes pegar el código.' : 'No se pudo abrir la cámara. Puedes pegar el código.', 'ambar');
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) return verAyudaCamara();
+    aviso('No se pudo abrir la cámara. Puedes pegar el código.', 'ambar');
     return verPegar();
   }
   if (turno !== escTurno) { flujo.getTracks().forEach((t) => t.stop()); return; }      // se canceló mientras pedía permiso
@@ -814,7 +873,13 @@ $('#tel').addEventListener('click', (ev) => {
   if ('cierraHoja' in d) { cerrarHoja(); if (!d.rfc) return; }
   if (d.tab) return irA(d.tab);
   if ('atras' in d) return atras();
-  if (d.acc === 'escanear') return abrirEscaner();
+  if (d.acc === 'escanear') return antesDeEscanear();
+  if (d.acc === 'escanear-ya') {
+    if (t.closest('.subehoja')) cerrarHoja(true);
+    else if (t.closest('[data-camara]')) atras();
+    return abrirEscaner();
+  }
+  if (d.acc === 'pegar-en-vez') { atras(); return verPegar(); }
   if (d.acc === 'cerrar-escaner') return cerrarEscaner();
   if (d.acc === 'pegar') return verPegar();
   if (d.acc === 'campana') return abrirCampana(t);
@@ -893,7 +958,7 @@ $('#tel').addEventListener('click', (ev) => {
   }
   if (d.ir === 'cifrado') return nueva(P.cifrado(), true);
   if (d.ir === 'desvincular') return nueva(P.desvincular(), true);
-  if (d.so) { instSO = d.so; const p = t.closest('.pagina'); $$('[data-so]', p).forEach((x) => x.setAttribute('aria-pressed', x === t)); $('[data-pasos]', p).innerHTML = pasosInstalar(); return; }
+  if (d.so) { instSO = d.so; const p = t.closest('.pagina'); $$('[data-so]', p).forEach((x) => x.setAttribute('aria-pressed', x === t)); $('[data-pasos]', p).innerHTML = $('[data-camara]', p) ? pasosCamara() : pasosInstalar(); return; }
   if (d.orden) { ordenDocs = d.orden; const p = t.closest('.pagina'); $$('[data-orden]', p).forEach((x) => x.setAttribute('aria-pressed', x === t)); return pintarDocs(p); }
   if (d.f) { filtro = d.f; const p = t.closest('.pagina'); $$('[data-f]', p).forEach((x) => x.setAttribute('aria-pressed', x === t)); return pintarLista(p); }
   if (d.tema) { tema = d.tema; $$('[data-tema]').forEach((x) => x.setAttribute('aria-pressed', x === t)); return aplicarTema(); }

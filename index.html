@@ -193,7 +193,10 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
   .msg.yo { align-self: flex-end; background: var(--azul-fuerte); color: #fff; padding: 8px 13px; border-radius: var(--r-4); border-bottom-right-radius: var(--r-1); }
   .msg.clik { display: flex; gap: 8px; max-width: 100%; } .msg.clik .av { --t: 22px; margin-top: 1px; }
   .msg.clik .t { flex: 1; min-width: 0; } .msg.clik .t > div { margin-top: 8px; }
-  .orbe { width: 32px; height: 32px; }
+  /* Pensando: el asterisco de Clik gira y late (como en la app); nunca la bola de puntos. */
+  .msg.clik .av.pensando { animation: av-piensa 1.4s cubic-bezier(.45,0,.55,1) infinite; }
+  @keyframes av-piensa { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(90deg) scale(.82); } 100% { transform: rotate(180deg) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .msg.clik .av.pensando { animation: none; } }
   .confirma { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-3); background: var(--relleno); }
   .confirma .bts { display: flex; gap: 8px; flex-wrap: wrap; }
   .confirma .btn.apretado { transform: scale(.95); filter: brightness(.9); }
@@ -1427,7 +1430,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       if (!QUIETO && m.animate) m.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" }); return m; };
     const clik = (html) => poner("clik", `<span class="simbolo av" aria-hidden="true"></span><div class="t">${html}</div>`);
     poner("yo", pregunta);
-    const o = poner("clik", `<span class="simbolo av" aria-hidden="true"></span><img class="orbe" src="imagenes/orbe-pensando.webp" alt="Pensando">`);
+    const o = poner("clik", `<span class="simbolo av pensando" role="img" aria-label="Pensando"></span>`);
     await espera(QUIETO ? 0 : 900); if (!vivo()) return;
     o.remove();
     const r = resp({ clik, vivo });

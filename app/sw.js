@@ -1,7 +1,7 @@
 /* Cliks en el celular: guarda la app misma (sus pantallas, no tus datos) para que abra sin internet.
  * Tus clientes NO pasan por aquí: llegan cifrados del servidor de Cliks y se guardan cifrados aparte.
  * Siempre intenta traer la versión más nueva; si no hay internet, usa la que ya tenía. */
-const CAJA = 'cliks-app-v5';
+const CAJA = 'cliks-app-v6';
 const PIEZAS = ['/app/', '/app/app.css', '/app/app.js', '/app/manifest.webmanifest',
   '/app/iconos/icono-192.png', '/app/iconos/apple-touch-icon.png', '/app/iconos/favicon-64.png'];
 
@@ -14,6 +14,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith('/app/')) return;
+  // Sólo la página de la app se guarda como «la app»; abrir otro archivo de /app/ (p. ej. la licencia) no la reemplaza.
+  if (r.mode === 'navigate' && u.pathname !== '/app/' && u.pathname !== '/app/index.html') return;
   const clave = r.mode === 'navigate' ? '/app/' : u.pathname;          // el código del QR (después del «#») nunca llega aquí
   e.respondWith((async () => {
     const caja = await caches.open(CAJA);

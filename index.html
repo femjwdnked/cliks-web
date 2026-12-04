@@ -469,7 +469,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .c-btn-blanco { background: #fff; color: var(--c-azul-h); }
     .c-portada { padding-top: 28px !important; }
     .c-etiqueta { display: inline-flex; font-size: 14px; font-weight: 600; color: var(--c-azul); background: var(--c-azul-f); padding: 6px 12px; border-radius: 999px; }
-    .c-portada h1 { font-size: 50px; line-height: 1.02; letter-spacing: -.05em; font-weight: 800; margin-top: 18px; }
+    .c-portada h1 { font-size: min(50px, 13.5vw); line-height: 1.02; letter-spacing: -.05em; font-weight: 800; margin-top: 18px; }
     .c-sub { font-size: 19px; color: var(--c-gris); margin-top: 16px !important; line-height: 1.45; }
     .c-portada .c-btn { margin-top: 26px; }
     .c-chico { font-size: 14px; color: var(--c-gris-2); margin-top: 12px !important; }
@@ -483,11 +483,11 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .c-alerta { box-shadow: 0 0 0 2px var(--c-rojo), 0 18px 40px -18px rgba(217,45,32,.45); }
     .c-atras { opacity: .55; transform: scale(.96); }
     .c-bloque { padding-top: 76px !important; }
-    .c-bloque h2, .c-numeros h2 { font-size: 36px; line-height: 1.06; letter-spacing: -.04em; font-weight: 800; }
+    .c-bloque h2, .c-numeros h2 { font-size: min(36px, 10.5vw); line-height: 1.06; letter-spacing: -.04em; font-weight: 800; }
     .c-txt { font-size: 18px; color: var(--c-gris); margin-top: 12px !important; }
     .c-tarjeta { margin-top: 26px; border-radius: 28px; background: var(--c-suave); padding: 28px 24px; }
     .c-fondo-rojo { background: var(--c-rojo-f); } .c-fondo-ambar { background: var(--c-ambar-f); }
-    .c-hora { font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-azul); font-variant-numeric: tabular-nums; }
+    .c-hora { font-size: min(88px, 22vw); line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-azul); font-variant-numeric: tabular-nums; }
     .c-hora-pie { display: flex; align-items: center; gap: 10px; margin-top: 18px !important; font-size: 18px; font-weight: 600; }
     .c-palomita, .c-p { border-radius: 50%; display: grid; place-items: center; flex: none; }
     .c-palomita { width: 28px; height: 28px; background: var(--c-verde); color: #fff; } .c-palomita svg { width: 16px; height: 16px; }
@@ -496,17 +496,18 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .c-vig { background: #fde7c2; } .c-vig i { width: 7%; background: #f59e0b; }
     .c-neg-grande { background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 0 0 2px var(--c-rojo); }
     .c-neg-grande small { display: block; font-size: 15px; color: var(--c-gris); }
-    .c-palabra { font-size: 52px; line-height: 1; font-weight: 800; letter-spacing: -.05em; color: var(--c-rojo); margin-top: 10px !important; }
-    .c-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; font-weight: 600; background: var(--c-suave); padding: 8px 14px; border-radius: 999px; }
+    .c-palabra { font-size: min(52px, 14vw); overflow-wrap: anywhere; line-height: 1; font-weight: 800; letter-spacing: -.05em; color: var(--c-rojo); margin-top: 10px !important; }
+    .c-pdf { display: inline-flex; max-width: 100%; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; font-weight: 600; background: var(--c-suave); padding: 8px 14px; border-radius: 999px; }
     .c-pdf svg { width: 18px; height: 18px; color: var(--c-gris); }
-    .c-dias { display: flex; align-items: baseline; gap: 10px; } .c-dias b { font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-ambar); }
+    .c-dias { display: flex; align-items: baseline; gap: 10px; } .c-dias b { font-size: min(88px, 22vw); line-height: 1; font-weight: 800; letter-spacing: -.06em; color: var(--c-ambar); }
     .c-dias span { font-size: 22px; font-weight: 700; color: var(--c-ambar); }
     .c-vig-pie { font-size: 18px; color: var(--c-gris); margin-top: 10px !important; }
     .c-numeros { margin-top: 84px; background: var(--c-azul-f); padding-block: 64px !important; }
-    .c-numeros h2 { color: var(--c-azul-h); font-size: 40px; }
-    .c-rejilla { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .c-numeros h2 { color: var(--c-azul-h); font-size: min(40px, 11.5vw); }
+    .c-rejilla { margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .c-rejilla div { min-width: 0; }
     .c-rejilla div { background: #fff; border-radius: 20px; padding: 20px 18px; }
-    .c-rejilla b { display: block; font-size: 30px; line-height: 1.05; font-weight: 800; letter-spacing: -.04em; color: var(--c-azul); }
+    .c-rejilla b { display: block; font-size: min(30px, 7.6vw); overflow-wrap: anywhere; line-height: 1.05; font-weight: 800; letter-spacing: -.04em; color: var(--c-azul); }
     .c-rejilla span { display: block; margin-top: 6px; font-size: 15px; color: var(--c-gris); line-height: 1.3; }
     .c-seguro { margin-top: 26px; display: grid; gap: 12px; }
     .c-seguro div { display: flex; gap: 14px; align-items: center; background: var(--c-suave); border-radius: 20px; padding: 18px; }
@@ -523,10 +524,13 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     .c-faq details[open] summary::after { transform: rotate(-135deg); }
     .c-faq p { color: var(--c-gris); padding: 0 0 18px; }
     .c-final { margin-top: 80px; background: linear-gradient(160deg, #4a86ff, #2f6fed 55%, #2459d6); color: #fff; padding-block: 64px !important; }
-    .c-final h2 { color: #fff; font-size: 42px; line-height: 1.02; letter-spacing: -.05em; font-weight: 800; }
+    .c-final h2 { color: #fff; font-size: min(42px, 12vw); line-height: 1.02; letter-spacing: -.05em; font-weight: 800; }
     .c-final p { color: rgba(255,255,255,.85); font-size: 18px; margin-top: 14px !important; }
     .c-final .c-btn { margin-top: 28px; }
     #seccion-precio { margin-top: 76px; }
+    .pa-acc .btn, .pa-card .btn { white-space: normal; height: auto; min-height: 44px; padding-block: 10px; text-align: center; max-width: 100%; }
+    /* Pantallas muy angostas (o con el zoom de Safari): las cifras van una debajo de otra. */
+    @media (max-width: 340px) { .c-rejilla { grid-template-columns: minmax(0, 1fr); } .c-ini { display: none; } .c-cli { padding: 14px; gap: 10px; } .c-est { font-size: 13px; padding: 6px 10px; } }
   }
 
   /* Precios como el boceto de la web nueva (29-nov): sin íconos, precio grande,

@@ -110,7 +110,7 @@
     partes.forEach(function (t) {
       if (typeof t === "string") { p.appendChild(document.createTextNode(t)); return; }
       var a = el("a", "", t.t); a.href = t.h;
-      if (/^https?:/.test(t.h)) { a.target = "_blank"; a.rel = "noopener"; } else a.addEventListener("click", cierra);
+      if (/^https?:/.test(t.h)) { a.target = "_blank"; a.rel = "noopener noreferrer"; } else a.addEventListener("click", cierra);
       p.appendChild(a);
     });
     return p;
@@ -169,17 +169,22 @@
     document.head.appendChild(s);
   }
   // Sólo se hacen links los de la lista; cualquier otra dirección que venga en la respuesta se muestra como texto.
+  // Se revisa con el lector de direcciones del navegador (URL), no con una expresión: «https://cliks.mx:x@sitio-malo» parece
+  // de cliks.mx pero lleva a «sitio-malo». Sólo https, sin usuario ni contraseña, sin puerto y con el dominio EXACTO.
   function enlazable(u) {
     u = u.replace(/[.,;:!?]+$/, "");
+    var x;
+    try { x = new URL(u); } catch (e) { return false; }
+    if (x.protocol !== "https:" || x.username || x.password || x.port) return false;
     if (ENLACES_OK.indexOf(u) >= 0 || ENLACES_OK.some(function (e) { return u.indexOf(e + "?") === 0; })) return true;
-    var m = /^https:\/\/([^\/:?#]+)(?:[\/:?#]|$)/i.exec(u); return !!m && DOMINIOS_OK.indexOf(m[1].toLowerCase()) >= 0;
+    return DOMINIOS_OK.indexOf(x.hostname) >= 0;
   }
   function conEnlaces(p, texto) {
     var re = /https?:\/\/[^\s)\]>"']+/g, i = 0, m;
     while ((m = re.exec(texto))) {
       p.appendChild(document.createTextNode(texto.slice(i, m.index)));
       var u = m[0].replace(/[.,;:!?]+$/, ""), resto = m[0].slice(u.length);
-      if (enlazable(u)) { var a = el("a", "", u.indexOf("wa.me") > 0 ? "WhatsApp" : u.indexOf("ig.me") > 0 ? "Instagram" : u.indexOf("stripe") > 0 ? "este enlace" : u.replace(/^https:\/\//, "")); a.href = u; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a); }
+      if (enlazable(u)) { var a = el("a", "", u.indexOf("wa.me") > 0 ? "WhatsApp" : u.indexOf("ig.me") > 0 ? "Instagram" : u.indexOf("stripe") > 0 ? "este enlace" : u.replace(/^https:\/\//, "")); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; p.appendChild(a); }
       else p.appendChild(document.createTextNode(m[0]));
       if (resto) p.appendChild(document.createTextNode(resto));
       i = m.index + m[0].length;
@@ -258,8 +263,8 @@
     cuerpo.appendChild(d); if (quien === "ia" && !sinAcciones) cuerpo.appendChild(acciones(texto)); cuerpo.scrollTop = cuerpo.scrollHeight; return d;
   }
   function botonPersona() {
-    var ig = el("a", "cm-btn wa", "Escribirnos por Instagram"); ig.href = INSTAGRAM; ig.target = "_blank"; ig.rel = "noopener"; cuerpo.appendChild(ig);
-    var wa = el("a", "cm-btn co", "o por WhatsApp"); wa.href = WHATSAPP; wa.target = "_blank"; wa.rel = "noopener"; cuerpo.appendChild(wa); cuerpo.scrollTop = cuerpo.scrollHeight;
+    var ig = el("a", "cm-btn wa", "Escribirnos por Instagram"); ig.href = INSTAGRAM; ig.target = "_blank"; ig.rel = "noopener noreferrer"; cuerpo.appendChild(ig);
+    var wa = el("a", "cm-btn co", "o por WhatsApp"); wa.href = WHATSAPP; wa.target = "_blank"; wa.rel = "noopener noreferrer"; cuerpo.appendChild(wa); cuerpo.scrollTop = cuerpo.scrollHeight;
   }
   function conversacion() {
     cuerpo.textContent = "";
@@ -317,8 +322,8 @@
     }
   }
   function contactos() {
-    var c = el("div"), ig = el("a", "cm-btn wa", "Escribirnos por Instagram"); ig.href = INSTAGRAM; ig.target = "_blank"; ig.rel = "noopener";
-    var wa = el("a", "cm-btn co", "Escribirnos por WhatsApp"); wa.href = WHATSAPP; wa.target = "_blank"; wa.rel = "noopener";
+    var c = el("div"), ig = el("a", "cm-btn wa", "Escribirnos por Instagram"); ig.href = INSTAGRAM; ig.target = "_blank"; ig.rel = "noopener noreferrer";
+    var wa = el("a", "cm-btn co", "Escribirnos por WhatsApp"); wa.href = WHATSAPP; wa.target = "_blank"; wa.rel = "noopener noreferrer";
     var co = el("a", "cm-btn co", "Escribirnos un correo"); co.href = CORREO; c.appendChild(ig); c.appendChild(wa); c.appendChild(co); return c;
   }
   // «¡Buenas tardes! ¿Cómo estás? Hoy es sábado 3 de octubre.» según la hora y la fecha de quien visita (se arma aquí, sin mandar nada a nadie).
@@ -389,7 +394,7 @@
     });
     // Botón de soporte
     // Sigue siendo un enlace a WhatsApp por si el script falla; con el script, abre el chat de ayuda.
-    var a = document.createElement("a"); a.className = "cm-soporte"; a.href = WHATSAPP; a.target = "_blank"; a.rel = "noopener";
+    var a = document.createElement("a"); a.className = "cm-soporte"; a.href = WHATSAPP; a.target = "_blank"; a.rel = "noopener noreferrer";
     a.setAttribute("aria-label", "Abrir el chat de ayuda");
     a.addEventListener("click", function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); a.classList.remove("dice"); if (abierto) cierra(); else abre(); });
     var b = document.createElement("span"); b.className = "cm-burbuja"; b.textContent = "¿Dudas? Pregúntame"; a.appendChild(b);

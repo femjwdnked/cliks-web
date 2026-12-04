@@ -942,7 +942,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
         <h3>Para tu despacho</h3>
         <p>Cada persona de tu equipo contrata su licencia con su correo, al mismo precio. Una licencia es para una persona, en hasta 2 computadoras.</p>
         <p>¿Despacho grande o empresa? Te hacemos una cotización.</p>
-        <div class="pa-acc"><a class="btn btn-1" href="https://wa.me/525566738980?text=Hola%2C%20somos%20un%20despacho%20o%20empresa%20y%20queremos%20una%20cotizaci%C3%B3n%20de%20Cliks." target="_blank" rel="noopener">Pedir cotización por WhatsApp</a><button type="button" class="btn btn-2" id="pa-ver-ti">Ver precios por persona</button></div>
+        <div class="pa-acc"><a class="btn btn-1" href="https://wa.me/525566738980?text=Hola%2C%20somos%20un%20despacho%20o%20empresa%20y%20queremos%20una%20cotizaci%C3%B3n%20de%20Cliks." target="_blank" rel="noopener noreferrer">Pedir cotización por WhatsApp</a><button type="button" class="btn btn-2" id="pa-ver-ti">Ver precios por persona</button></div>
       </div>
     </div>
 
@@ -964,7 +964,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       </div>
     </details>
 
-    <p class="pv-enlaces"><a href="https://wa.me/525566738980?text=Hola%2C%20somos%20un%20despacho%20o%20empresa%20y%20queremos%20una%20cotizaci%C3%B3n%20de%20Cliks." target="_blank" rel="noopener">¿Despacho grande o empresa? Pide cotización</a><a href="instalar.html" id="link-descargar-cuerpo">¿Ya pagaste? Descarga la app</a></p>
+    <p class="pv-enlaces"><a href="https://wa.me/525566738980?text=Hola%2C%20somos%20un%20despacho%20o%20empresa%20y%20queremos%20una%20cotizaci%C3%B3n%20de%20Cliks." target="_blank" rel="noopener noreferrer">¿Despacho grande o empresa? Pide cotización</a><a href="instalar.html" id="link-descargar-cuerpo">¿Ya pagaste? Descarga la app</a></p>
   </div>
 </section>
 
@@ -997,8 +997,8 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
     <div class="centro"><h2 class="titulo">¿Necesitas ayuda antes de contratar?</h2></div>
     <div class="ayuda">
       <div class="tarjeta"><b>Chat con Clik</b><small>Respuestas al momento sobre precio, instalación y cómo funciona.</small><span class="abajo"><button type="button" class="btn btn-1 btn-chico" data-abrir-ayuda>Abrir el chat de ayuda</button></span></div>
-      <div class="tarjeta"><b>WhatsApp o Instagram</b><small>Te responde una persona.</small><span class="abajo">WhatsApp: <a href="https://wa.me/525566738980" target="_blank" rel="noopener">55 6673 8980</a> · Instagram: <a href="https://ig.me/m/cliks.mx" target="_blank" rel="noopener">@cliks.mx</a></span></div>
-      <div class="tarjeta"><b>Tu suscripción</b><small>Cancela cuando quieras, sin penalización.</small><span class="abajo"><a href="https://billing.stripe.com/p/login/5kQcMY9Lz4Mz1Cs0IoefC00" target="_blank" rel="noopener">Cancelar mi suscripción</a></span></div>
+      <div class="tarjeta"><b>WhatsApp o Instagram</b><small>Te responde una persona.</small><span class="abajo">WhatsApp: <a href="https://wa.me/525566738980" target="_blank" rel="noopener noreferrer">55 6673 8980</a> · Instagram: <a href="https://ig.me/m/cliks.mx" target="_blank" rel="noopener noreferrer">@cliks.mx</a></span></div>
+      <div class="tarjeta"><b>Tu suscripción</b><small>Cancela cuando quieras, sin penalización.</small><span class="abajo"><a href="https://billing.stripe.com/p/login/5kQcMY9Lz4Mz1Cs0IoefC00" target="_blank" rel="noopener noreferrer">Cancelar mi suscripción</a></span></div>
     </div>
     <p id="domicilio" class="domicilio">Cliks · <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a><button type="button" class="copiar-b" data-copiar="contacto@cliks.mx" aria-label="Copiar correo">Copiar</button></p>
   </div>
@@ -1011,7 +1011,7 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
 
 <div class="toast" id="toast" role="status"></div>
 
-<noscript><a href="https://wa.me/525566738980" target="_blank" rel="noopener"
+<noscript><a href="https://wa.me/525566738980" target="_blank" rel="noopener noreferrer"
    style="position:fixed; bottom:24px; right:24px; height:52px; padding:0 20px; border-radius:26px; background:#3b6fe0; color:#fff; display:flex; align-items:center; font-weight:700; z-index:20;">Soporte por WhatsApp</a></noscript>
 
 <script>
@@ -1154,11 +1154,11 @@ if (navigator.standalone === true || (window.matchMedia && matchMedia("(display-
       caja.textContent = "";
       caja.appendChild(document.createTextNode("Acepto los "));
       const aTerm = document.createElement("a");
-      aTerm.href = "terminos.html"; aTerm.target = "_blank"; aTerm.rel = "noopener"; aTerm.textContent = "Términos";
+      aTerm.href = "terminos.html"; aTerm.target = "_blank"; aTerm.rel = "noopener noreferrer"; aTerm.textContent = "Términos";
       caja.appendChild(aTerm);
       caja.appendChild(document.createTextNode(", el "));
       const aPriv = document.createElement("a");
-      aPriv.href = "privacidad.html"; aPriv.target = "_blank"; aPriv.rel = "noopener"; aPriv.textContent = "Aviso de privacidad";
+      aPriv.href = "privacidad.html"; aPriv.target = "_blank"; aPriv.rel = "noopener noreferrer"; aPriv.textContent = "Aviso de privacidad";
       caja.appendChild(aPriv);
       caja.appendChild(document.createTextNode(" y el cobro de "));
       const monto = document.createElement("b");

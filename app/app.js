@@ -500,7 +500,7 @@ P.ajustes = () => `${cab('Ajustes', false)}<div class="pad"><h1 data-titulo>Ajus
     <h2 class="sub">Ayuda</h2>
     <div class="grupo-ios con-ico">
       <button class="celda" data-acc="correo">${ico('gris', IC.sobre)}<span class="txt">Escríbenos</span><span class="val">${CORREO_AYUDA}</span></button>
-      <a class="celda" href="/privacidad.html" target="_blank" rel="noopener">${ico('gris', IC.papel)}<span class="txt">Aviso de privacidad</span>${IC.flecha}</a>
+      <a class="celda" href="/privacidad.html" target="_blank" rel="noopener noreferrer">${ico('gris', IC.papel)}<span class="txt">Aviso de privacidad</span>${IC.flecha}</a>
     </div>
     ${modo === 'conectado' ? `<div class="grupo-ios con-ico" style="margin-top:28px"><button class="celda peligro" data-ir="desvincular">${ico('rojo', IC.salir)}<span class="txt">Desvincular este celular</span></button></div>` : ''}
     <div class="version">Cliks no pertenece al SAT.</div></div>`;

@@ -708,8 +708,9 @@ button.pdf-f:active { transform: scale(.98); background: var(--sup-toque); trans
   transition: background 140ms ease, transform 120ms ease; font-variant-numeric: tabular-nums; }
 .c-k:active { background: rgba(255,255,255,.38); transform: scale(.94); }
 .c-k svg { width: 30px; height: 30px; }
-.c-k.c-bio, .c-k.c-borra { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.c-k.c-bio:active, .c-k.c-borra:active { background: rgba(255,255,255,.16); }
+.c-k.c-bio { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.c-k.c-bio:active { background: rgba(255,255,255,.16); }
+.c-k.c-borra svg { width: calc(var(--k) * .36); height: calc(var(--k) * .36); }
 .c-olvide { margin-top: clamp(4px, 2dvh, 18px); color: rgba(255,255,255,.88); font-size: 14.5px; font-weight: 600; min-height: 40px; }
 .c-cancelar { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 16px; z-index: 2; color: #fff; font-size: 16px; font-weight: 600; height: 40px; padding: 0 6px; }
 .c-tit, .c-sub, .c-puntos, .c-teclas, .c-olvide { transition: opacity 380ms ease, transform 480ms cubic-bezier(.2,.8,.2,1); }

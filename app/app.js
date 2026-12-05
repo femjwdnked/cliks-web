@@ -10,7 +10,9 @@
  *   - El SECRETO es con lo que este celular le pide al servidor de Cliks el resumen. El servidor sólo guarda su huella.
  *   - El servidor guarda el resumen ya cifrado por la computadora (AES-256-GCM). No puede leerlo.
  * Lo que trae el resumen: nombre y RFC de cada cliente, si su opinión salió positiva o negativa y cuándo, la fecha de
- * su constancia, cuándo vence su e.firma y si está marcado como favorito. Nunca: e.firma, contraseñas ni PDF.
+ * su constancia, cuándo vence su e.firma y si está marcado como favorito. Nunca: e.firma ni contraseñas.
+ * 1.44: también la última opinión y constancia en PDF, cifradas igual (sólo la computadora y este celular las abren);
+ * un candado con código de 4 números y Face ID; y avisos en el celular (Cliks sólo manda un «toque» vacío).
  */
 (() => {
 'use strict';
@@ -87,6 +89,9 @@ const IC = {
   imss: s('<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.5 20.5V10M14.5 20.5V10"/><path d="M3.5 9.5L12 4l8.5 5.5z"/>', 1.8),
   copiar: s('<rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>', 1.8),
   estrella: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+  cara: s('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/>', 1.8),
+  huella: s('<path d="M12 11v3.5c0 2-.6 3.8-1.6 5.3"/><path d="M8.5 8.8A4 4 0 0 1 16 11v2.5c0 1.6-.3 3.1-.8 4.5"/><path d="M5.6 7A7 7 0 0 1 19 11v1.5M5 11v2c0 1.6-.4 3-1 4.2"/><path d="M8.5 12.5v1.5c0 1.8-.6 3.4-1.6 4.7"/>', 1.7),
+  bajar: s('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>', 1.9),
   ajustes: s('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>', 1.8),
 };
 const COLORES = [['#5b8def', '#2f6fed'], ['#a07cf0', '#7b5ae6'], ['#f07ab0', '#e2558f'], ['#4fc58a', '#2fa66b'], ['#f59a5b', '#ef6f3c'], ['#38bfd0', '#1d9db0'], ['#7d8cf2', '#5463e6']];
@@ -122,6 +127,19 @@ async function guardar(clave, valor) {
     MEMORIA.delete(clave);
     return true;
   } catch (e) { MEMORIA.set(clave, valor); return false; }
+}
+async function clavesGuardadas() {
+  try {
+    const b = await bd();
+    return await new Promise((ok, no) => { const q = b.transaction('cosas').objectStore('cosas').getAllKeys(); q.onsuccess = () => ok(q.result.map(String)); q.onerror = () => no(q.error); });
+  } catch (e) { return [...MEMORIA.keys()]; }
+}
+async function borrarGuardado(clave) {
+  MEMORIA.delete(clave);
+  try {
+    const b = await bd();
+    await new Promise((ok, no) => { const t = b.transaction('cosas', 'readwrite'); t.objectStore('cosas').delete(clave); t.oncomplete = ok; t.onerror = () => no(t.error); });
+  } catch (e) { /* no estaba guardado */ }
 }
 async function borrarTodo() {
   MEMORIA.clear();
@@ -243,7 +261,8 @@ function deResumen(r) {
     const op = x.opinion || null, venceF = deFecha(x.efirma_vence);
     const res = op && op.resultado === 'Negativo' ? 'Negativo' : op && op.resultado === 'Positivo' ? 'Positivo' : null;
     return { rfc: String(x.rfc), nombre: String(x.nombre || x.rfc), fav: !!x.favorito, ok: x.verificado === true, venceF, vence: diasHasta(venceF),
-      res, resF: op ? deFecha(op.fecha) : null, consF: x.constancia ? deFecha(x.constancia.fecha) : null };
+      res, resF: op ? deFecha(op.fecha) : null, consF: x.constancia ? deFecha(x.constancia.fecha) : null,
+      pdfOp: pdfDe(op), pdfCons: pdfDe(x.constancia) };
   });
 }
 function usarResumen(r) {
@@ -542,8 +561,13 @@ P.ajustes = () => `${cab('Ajustes', false)}<div class="pad"><h1 data-titulo>Ajus
     <div class="grupo-ios temas" role="group" aria-label="Apariencia">${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['sistema', 'Automático']].map(([k, t]) => `<button class="tema-op" data-tema="${k}" aria-pressed="${k === tema}"><span class="mini ${k}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>${t}</span><span class="radio" aria-hidden="true"></span></button>`).join('')}</div>
     <h2 class="sub">Tu opinión</h2>
     <div class="grupo-ios calif"><div class="calif-in"><b>¿Qué te parece Cliks?</b><div class="estrellas" role="radiogroup" aria-label="Calificación">${[1, 2, 3, 4, 5].map((n) => `<button data-acc="estrella" data-n="${n}" role="radio" aria-checked="${n === misEstrellas}" aria-label="${n} de 5"${n <= misEstrellas ? ' class="on"' : ''}>${IC.estrella}</button>`).join('')}</div><small data-calif>${misEstrellas ? `${NOMBRES_ESTRELLAS[misEstrellas - 1]} · gracias por tu opinión` : 'Toca una estrella.'}</small></div></div>
+    ${seccionAvisos()}
     <h2 class="sub">Seguridad</h2>
-    <div class="grupo-ios con-ico"><button class="celda" data-ir="cifrado">${ico('azul', IC.candado)}<span class="txt">Cifrado de punta a punta</span>${IC.flecha}</button></div>
+    <div class="grupo-ios con-ico">
+      ${conCandado() && hayBio ? `<div class="celda sw-celda">${ico('azul', BIO_IC)}<span class="txt">Entrar con ${BIO_LARGO}</span><button class="sw" data-acc="bio-sw" role="switch" aria-checked="${conBio()}" aria-label="Entrar con ${BIO_LARGO}"></button></div>` : ''}
+      ${conCandado() ? `<button class="celda" data-acc="cambiar-codigo">${ico('gris', IC.llave)}<span class="txt">Cambiar código</span>${IC.flecha}</button>
+      <button class="celda" data-acc="bloquear-ya">${ico('gris', IC.candado)}<span class="txt">Bloquear ahora</span>${IC.flecha}</button>` : ''}
+      <button class="celda" data-ir="cifrado">${ico('azul', IC.candado)}<span class="txt">Cifrado de punta a punta</span>${IC.flecha}</button></div>
     <h2 class="sub">Ayuda</h2>
     <div class="grupo-ios con-ico">
       <button class="celda" data-acc="correo">${ico('gris', IC.sobre)}<span class="txt">Escríbenos</span><span class="val">${CORREO_AYUDA}</span></button>
@@ -553,7 +577,9 @@ P.ajustes = () => `${cab('Ajustes', false)}<div class="pad"><h1 data-titulo>Ajus
     <div class="version">Cliks no pertenece al SAT.</div></div>`;
 P.cifrado = () => `${cab('Cifrado')}<div class="pad texto"><span class="grande">${IC.candado}</span><h1 data-titulo>Cifrado de punta a punta</h1>
     <p>Lo que ves aquí lo cifra tu computadora antes de mandarlo. La llave para abrirlo viaja sólo dentro del código QR, nunca por internet, y se queda guardada en este celular.</p>
-    <p>Tu e.firma, tus contraseñas y los PDF nunca salen de tu computadora: no se copian, no se suben y no llegan a tu celular.</p>
+    <p>La última opinión y constancia de cada cliente llegan en PDF, cifradas igual: sólo tu computadora y este celular pueden abrirlas. Se guardan aquí cifradas y se abren al verlas.</p>
+    <p>Tu e.firma y tus contraseñas nunca salen de tu computadora: no se copian, no se suben y no llegan a tu celular.</p>
+    <p>Los avisos tampoco dicen nada de tus clientes al pasar por internet: Cliks sólo manda un «toque» y el texto lo arma este celular.</p>
     <p class="tenue">Ni Cliks puede leer tus datos en el camino.</p></div>`;
 P.desvincular = () => `${cab('Desvincular')}<div class="pad texto"><h1 data-titulo>Desvincular este celular</h1>
     <p>Este celular deja de ver a tus clientes y se borra lo que guardó. En tu computadora no cambia nada.</p>
@@ -668,6 +694,12 @@ function pintarBusqueda(p) {
     : `<div class="vacio">Ningún cliente coincide con “${escapar(q)}”.<br>Prueba con parte del nombre o del RFC.</div>`;
 }
 
+const tarjetaPdf = (c, tipo, cls, extra) => {
+  const f = fechaDoc(c, tipo);
+  return hayPdf(c, tipo)
+    ? `<button class="pdf-f" data-acc="pdf" data-quien="${escapar(c.rfc)}" data-tipo="${tipo}"><span class="pdf-ic ${cls}">${IC.doc}<i>PDF</i></span><span class="txt"><b>${DOC[tipo]}</b><small>${extra}${f ? fecha(f) : '—'} · ${tamano(kbPdf(c, tipo))}</small></span>${IC.flecha}</button>`
+    : `<div class="pdf-f sin"><span class="pdf-ic">${IC.doc}<i>PDF</i></span><span class="txt"><b>${DOC[tipo]}</b><small>${f ? `${fecha(f)} · el PDF está en tu computadora` : 'Todavía no se descarga'}</small></span></div>`;
+};
 P.ficha = (c) => {
   const o = opinion(c), k = consejo(c);
   const vCls = vencida(c) ? 'rojo' : porVencer(c) ? 'ambar' : '';
@@ -677,17 +709,424 @@ P.ficha = (c) => {
     <div class="pad">
       <div class="quien" data-titulo>${av(c, 'chico')}<span>${escapar(c.nombre)}${c.ok ? IC.sello : ''}${c.fav ? IC.ancla : ''}</span></div>
       <div class="num sm ${o.cls}">${o.t}</div><div class="cuando">${cuando}</div>
+      ${hayPdf(c, 'opinion') ? `<div class="acciones-f"><button class="btn presiona" data-acc="pdf" data-quien="${escapar(c.rfc)}" data-tipo="opinion">${IC.doc}Ver opinión</button><button class="btn gris presiona" data-acc="compartir" data-quien="${escapar(c.rfc)}" data-tipo="opinion">${IC.compartir}Compartir</button></div>` : ''}
       ${k ? `<div class="alerta ${k.cls}"><i class="al-ic">${IC.alerta}</i><div><b>${k.t}</b><span>${k.s}</span></div></div>` : ''}
       <h2 class="sec">Datos</h2>
       <div class="caja-datos"><div class="dato"><span>RFC</span><b class="rfc">${escapar(c.rfc)}<button class="copia-b" data-acc="copiar-rfc" data-v="${escapar(c.rfc)}" aria-label="Copiar RFC">${IC.copiar}</button></b></div>
       <div class="dato"><span>e.firma</span><b class="${vCls}">${vTxt}</b></div>
       ${c.venceF ? `<div class="dato"><span>Fecha de la e.firma</span><b>${fecha(c.venceF)}</b></div>` : ''}
       </div><h2 class="sec">Documentos</h2>
-      <div class="caja-datos"><div class="dato"><span>Opinión de cumplimiento</span><b>${c.resF ? fecha(c.resF) : '—'}</b></div>
-      <div class="dato"><span>Constancia de situación fiscal</span><b>${c.consF ? fecha(c.consF) : '—'}</b></div></div>
-      <div class="nota-doc">${IC.candado}<span>Los PDF se quedan en tu computadora. Ábrelos ahí, en Cliks.</span></div>
+      <div class="docs-pdf">${tarjetaPdf(c, 'opinion', o.cls, `<span class="${o.cls}">${o.t}</span> · `)}${tarjetaPdf(c, 'constancia', '', '')}</div>
+      <div class="nota-doc">${IC.candado}<span>${hayPdf(c, 'opinion') || hayPdf(c, 'constancia')
+        ? 'Cifrados de punta a punta y guardados en este celular: se abren aunque no tengas internet. Tu e.firma y tus contraseñas nunca salen de tu computadora.'
+        : 'Los PDF llegan cifrados cuando tu computadora los manda. Tu e.firma y tus contraseñas nunca salen de tu computadora.'}</span></div>
     </div>`;
 };
+
+// ───────────── Los PDF de la opinión y la constancia (1.44) ─────────────
+// La computadora los manda CIFRADOS con la misma llave del QR. Aquí se guardan así, cifrados, y se abren sólo al verlos.
+// El nombre con que el servidor los guarda (`id`) es una huella que no dice de qué cliente son.
+const DOC = { opinion: 'Opinión de cumplimiento', constancia: 'Constancia de situación fiscal' };
+const pdfDe = (d) => (d && d.pdf && /^[0-9a-f]{32}$/.test(String(d.pdf.id)) && Number.isFinite(+d.pdf.v)
+  ? { id: String(d.pdf.id), v: +d.pdf.v, kb: Math.max(1, Math.round(+d.pdf.kb || 0)) } : null);
+const EJEMPLO_KB = { opinion: 84, constancia: 126 };
+const infoPdf = (c, tipo) => (tipo === 'opinion' ? c.pdfOp : c.pdfCons) || null;
+const hayPdf = (c, tipo) => modo === 'ejemplo' ? !!(tipo === 'opinion' ? c.resF : c.consF) : !!infoPdf(c, tipo);
+const kbPdf = (c, tipo) => (modo === 'ejemplo' ? EJEMPLO_KB[tipo] : (infoPdf(c, tipo) || {}).kb || 0);
+const tamano = (kb) => (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`);
+const fechaDoc = (c, tipo) => (tipo === 'opinion' ? c.resF : c.consF);
+function nombreArchivo(c, tipo) {
+  const f = fechaDoc(c, tipo), dia = f ? `_${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}` : '';
+  return `${tipo === 'opinion' ? 'Opinion' : 'Constancia'}_${c.rfc.replace(/[^A-Za-z0-9]/g, '')}${dia}.pdf`;
+}
+const LISTOS = new Map();          // id → {v, archivo}: los ya abiertos, sólo mientras la app está abierta
+const ABRIENDO = new Map();
+async function paqueteDePdf(info, { soloGuardado = false } = {}) {
+  const guardadoAqui = await guardado('pdf:' + info.id);
+  if (guardadoAqui && guardadoAqui.v === info.v) return guardadoAqui;
+  if (soloGuardado) return guardadoAqui || null;
+  try {
+    const r = await pedir('/sincronizacion/pdf/bajar', { correo: cuenta.correo, token_celular: cuenta.secreto, clave: info.id });
+    const pk = { v: +r.version, nonce: String(r.nonce), datos: deB64(String(r.cifrado)) };
+    await guardar('pdf:' + info.id, pk);
+    return pk;
+  } catch (e) {
+    if (guardadoAqui) return guardadoAqui;          // sin internet: el que ya estaba guardado (puede ser el anterior)
+    throw e;
+  }
+}
+function abrirPdf(c, tipo) {
+  const info = infoPdf(c, tipo);
+  if (!info || modo !== 'conectado' || !cuenta) return Promise.reject(new Error('Este PDF todavía no llega de tu computadora.'));
+  const ya = LISTOS.get(info.id);
+  if (ya && ya.v === info.v) return Promise.resolve(ya.archivo);
+  if (ABRIENDO.has(info.id)) return ABRIENDO.get(info.id);
+  const pr = (async () => {
+    const pk = await paqueteDePdf(info);
+    const aad = new TextEncoder().encode(`cliks-pdf-v1|${cuenta.correo}|${info.id}|${pk.v}`);
+    let claro;
+    try {
+      claro = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(pk.nonce), additionalData: aad, tagLength: 128 }, await llaveDe(cuenta), pk.datos));
+    } catch (e) { throw new Error('No se pudo abrir el PDF. Abre Cliks en tu computadora para que lo mande otra vez.'); }
+    if (String.fromCharCode(...claro.subarray(0, 5)) !== '%PDF-') throw new Error('Eso no es un PDF.');
+    const archivo = new File([claro], nombreArchivo(c, tipo), { type: 'application/pdf' });
+    LISTOS.set(info.id, { v: info.v, archivo });
+    return archivo;
+  })().finally(() => ABRIENDO.delete(info.id));
+  ABRIENDO.set(info.id, pr);
+  return pr;
+}
+// Al abrir la ficha se preparan sus dos PDF: así «Compartir» abre el menú del celular al primer toque.
+function prepararPdfs(c) {
+  if (modo !== 'conectado') return;
+  ['opinion', 'constancia'].forEach((t) => { if (infoPdf(c, t)) abrirPdf(c, t).catch(() => {}); });
+}
+// Después de cada actualización se bajan (cifrados) los que falten, para que se abran aunque no haya internet, y se borran
+// los que ya no están en el resumen.
+let bajandoPdfs = false;
+async function guardarPdfsParaSinInternet() {
+  if (bajandoPdfs || modo !== 'conectado' || !cuenta) return;
+  bajandoPdfs = true;
+  try {
+    const vigentes = new Map();
+    CLIENTES.forEach((c) => [c.pdfOp, c.pdfCons].forEach((i) => { if (i) vigentes.set(i.id, i); }));
+    for (const k of await clavesGuardadas()) if (k.startsWith('pdf:') && !vigentes.has(k.slice(4))) await borrarGuardado(k);
+    for (const info of vigentes.values()) {
+      if (modo !== 'conectado' || !cuenta) return;
+      const ya = await guardado('pdf:' + info.id);
+      if (ya && ya.v === info.v) continue;
+      try { await paqueteDePdf(info); } catch (e) { return; }      // sin internet o pide esperar: otro día
+    }
+  } finally { bajandoPdfs = false; }
+}
+function descargar(archivo) {
+  const u = URL.createObjectURL(archivo), a = document.createElement('a');
+  a.href = u; a.download = archivo.name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60e3);
+  aviso('PDF guardado en Descargas');
+}
+// Compartir: el menú de siempre del celular (WhatsApp, Correo, Guardar en Archivos, Imprimir…). Si el navegador no sabe
+// compartir archivos, se descarga.
+function compartirPdf(c, tipo, soloGuardar = false) {
+  if (modo === 'ejemplo') return aviso('Conecta tu computadora para ver y compartir los PDF', 'azul');
+  const info = infoPdf(c, tipo);
+  if (!info) return aviso('Este PDF todavía no llega de tu computadora', 'ambar');
+  const ya = LISTOS.get(info.id);
+  if (!ya || ya.v !== info.v) {
+    aviso('Preparando el PDF…', 'azul');
+    abrirPdf(c, tipo).then(() => aviso('Listo. Toca otra vez para compartirlo', 'azul'), (e) => aviso(e.message, 'rojo'));
+    return;
+  }
+  const archivo = ya.archivo;
+  const puede = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [archivo] })); } catch (e) { return false; } })();
+  if (puede && (!soloGuardar || ES_IOS)) {
+    navigator.share({ files: [archivo], title: archivo.name }).catch((e) => { if (e && e.name !== 'AbortError') descargar(archivo); });
+    return;
+  }
+  descargar(archivo);
+}
+// El visor: el PDF mismo dentro de la app cuando el navegador sabe mostrarlo; si no, una tarjeta para abrirlo o compartirlo.
+const verEnLaApp = () => navigator.pdfViewerEnabled === true || (ES_IOS && navigator.pdfViewerEnabled !== false);
+P.pdf = (c, tipo) => `<header class="fcab ver-t"><button class="ic-btn" data-atras aria-label="Atrás">${IC.atras}</button><div class="t">${DOC[tipo]}</div><div class="fder"><button class="ic-btn" data-acc="compartir" data-quien="${escapar(c.rfc)}" data-tipo="${tipo}" aria-label="Compartir">${IC.compartir}</button></div></header>
+  <div class="visor-pdf" data-visor><div class="visor-carga"><span class="gira">${IC.reloj}</span>Abriendo…</div></div>
+  <div class="visor-pie"><button class="btn presiona" data-acc="compartir" data-quien="${escapar(c.rfc)}" data-tipo="${tipo}">${IC.compartir}Compartir</button><button class="btn gris presiona" data-acc="guardar-pdf" data-quien="${escapar(c.rfc)}" data-tipo="${tipo}">${IC.bajar}Guardar</button></div>`;
+async function pintarVisor(p, c, tipo) {
+  const caja = $('[data-visor]', p);
+  let archivo;
+  try { archivo = await abrirPdf(c, tipo); } catch (e) {
+    caja.innerHTML = `<div class="visor-tarjeta">${IC.alerta}<b>No se pudo abrir</b><small>${escapar(e.message || 'Intenta de nuevo en un momento.')}</small></div>`;
+    return;
+  }
+  if (!p.isConnected) return;
+  const u = URL.createObjectURL(archivo); p._url = u;
+  if (verEnLaApp()) {
+    caja.classList.add('con-marco');
+    caja.innerHTML = `<iframe class="marco-pdf" title="${escapar(DOC[tipo])} de ${escapar(c.nombre)}" src="${u}#view=FitH"></iframe>`;
+  } else {
+    caja.innerHTML = `<div class="visor-tarjeta"><span class="pdf-ic grande-ic">${IC.doc}<i>PDF</i></span><b>${escapar(archivo.name)}</b><small>${tamano(Math.max(1, Math.round(archivo.size / 1024)))}</small>
+      <a class="btn presiona" href="${u}" target="_blank" rel="noopener">Abrir</a></div>`;
+  }
+}
+
+// ───────────── Candado: código de 4 números y Face ID (1.44, como Revolut) ─────────────
+// Fondo azul, el asterisco gira y sube con «Cliks», y queda sólo el teclado. Si está encendido Face ID (o la huella en
+// Android), entra con eso y el teclado sólo aparece si no te reconoce.
+// Ojo: es una puerta para quien agarre tu celular desbloqueado. El código se guarda como huella (PBKDF2), nunca en texto.
+// Face ID lo revisa el celular (WebAuthn con una llave de este aparato); tu cara nunca le llega a Cliks.
+const BIO = ES_ANDROID ? 'huella' : ES_IOS ? 'Face ID' : 'Touch ID';
+const BIO_IC = ES_ANDROID ? IC.huella : IC.cara;
+const BIO_LARGO = ES_ANDROID ? 'tu huella' : BIO;
+const MAX_FALLOS = 10, VUELTAS = 150000, MINUTO_FUERA = 60e3;
+let CANDADO = null;                // lo guardado: {sal, hash, vueltas, fallos, bio, credId}
+let hayBio = false;
+async function revisarBio() {
+  try { hayBio = !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { hayBio = false; }
+}
+async function huellaDeCodigo(codigo, sal, vueltas) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(codigo), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: vueltas }, base, 256));
+}
+const mismos = (a, b) => { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; };
+async function ponerCodigo(codigo) {
+  const sal = crypto.getRandomValues(new Uint8Array(16));
+  const nuevo = { ...(CANDADO || { bio: false, credId: null }), sal, vueltas: VUELTAS, hash: await huellaDeCodigo(codigo, sal, VUELTAS), fallos: 0 };
+  await guardar('candado', nuevo);
+  CANDADO = nuevo;
+}
+async function crearBio() {
+  const cred = await navigator.credentials.create({ publicKey: {
+    rp: { name: 'Cliks' },
+    user: { id: crypto.getRandomValues(new Uint8Array(16)), name: cuenta ? cuenta.correo : 'Cliks', displayName: 'Cliks en este celular' },
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+    timeout: 60000, attestation: 'none' } });
+  CANDADO.bio = true; CANDADO.credId = new Uint8Array(cred.rawId);
+  await guardar('candado', CANDADO);
+}
+async function pedirBio() {
+  const r = await navigator.credentials.get({ publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    allowCredentials: [{ type: 'public-key', id: CANDADO.credId, transports: ['internal'] }],
+    userVerification: 'required', timeout: 60000 } });
+  const datos = new Uint8Array(r.response.authenticatorData);
+  if (!(datos[32] & 0x04)) throw new Error('no verificó');            // la bandera «el celular sí revisó que eres tú»
+}
+const conBio = () => !!(CANDADO && CANDADO.bio && CANDADO.credId && hayBio);
+
+const SIMBOLO_B = SIMBOLO.replace(/#2f6fed/g, '#fff');
+const TXT_CAND = { crear: ['Crea tu código', '4 números para entrar a Cliks'], confirmar: ['Confirma tu código', 'Escríbelo otra vez'], entrar: ['Escribe tu código', ''] };
+let cand = null;
+function candado(modoC, alAbrir, { cancelable = false } = {}) {
+  $('#candado')?.remove(); $('#cortina')?.remove();
+  const el = document.createElement('div'); el.id = 'candado'; el.className = 'cand splash';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Entrar a Cliks');
+  const teclas = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'borrar'];
+  el.innerHTML = `${cancelable ? '<button class="c-cancelar" data-k="cancelar">Cancelar</button>' : ''}<div class="c-marca"><span class="c-simb">${SIMBOLO_B}</span><span class="c-nom">Cliks</span></div>
+    <div class="c-panel"><p class="c-tit"></p><p class="c-sub" aria-live="polite"></p><div class="c-puntos" aria-hidden="true">${'<i></i>'.repeat(4)}</div>
+      <div class="c-teclas">${teclas.map((k) => (k === 'bio' ? `<button class="c-k c-bio" data-k="bio" aria-label="Usar ${BIO}">${BIO_IC}</button>`
+        : k === 'borrar' ? `<button class="c-k c-borra" data-k="borrar" aria-label="Borrar">${IC.atras}</button>` : `<button class="c-k" data-k="${k}">${k}</button>`)).join('')}</div>
+      <button class="c-olvide" data-k="olvide">¿Olvidaste tu código?</button></div>`;
+  $('#tel').appendChild(el);
+  cand = { el, modo: modoC, val: '', primero: '', alAbrir, ocupado: false };
+  const bio = modoC === 'entrar' && conBio();
+  if (bio) el.classList.add('solo-bio');
+  pintarCand();
+  setTimeout(() => {
+    el.classList.remove('splash');
+    if (bio) setTimeout(() => usarBio(true), 450); else $('.c-k', el)?.focus({ preventScroll: true });
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1100);
+}
+function pintarCand() {
+  if (!cand) return;
+  const { el, modo: m, val } = cand;
+  $('.c-tit', el).textContent = TXT_CAND[m][0];
+  const sub = $('.c-sub', el);
+  if (!sub.dataset.err) {
+    const quedan = CANDADO ? MAX_FALLOS - (CANDADO.fallos || 0) : MAX_FALLOS;
+    sub.textContent = m === 'entrar' && quedan <= 5 ? `Te quedan ${plural(quedan, 'intento', 'intentos')}` : TXT_CAND[m][1];
+  }
+  $$('.c-puntos i', el).forEach((x, k) => x.classList.toggle('on', k < val.length));
+  $('.c-bio', el).style.visibility = m === 'entrar' && conBio() ? 'visible' : 'hidden';
+  $('.c-olvide', el).style.visibility = m === 'entrar' ? 'visible' : 'hidden';
+}
+function errorCand(txt) {
+  const c = cand, pts = $('.c-puntos', c.el), sub = $('.c-sub', c.el);
+  pts.classList.remove('tiembla'); void pts.offsetWidth; pts.classList.add('tiembla'); vibrar(60);
+  sub.textContent = txt; sub.dataset.err = '1'; c.pausa = true;           // mientras tiembla no se escribe
+  setTimeout(() => { c.pausa = false; if (cand !== c) return; c.val = ''; pintarCand(); }, 550);
+  setTimeout(() => { if (cand === c && !c.val) { delete sub.dataset.err; pintarCand(); } }, 2200);
+}
+async function teclaCand(k) {
+  if (!cand || cand.ocupado) return;
+  if (k === 'bio') return usarBio(false);
+  if (k === 'olvide') return preguntarOlvide();
+  if (k === 'cancelar') { const el = cand.el; cand = null; el.classList.add('sale'); return setTimeout(() => el.remove(), 450); }
+  if (k === 'olvide-no') { $('.c-pregunta', cand.el)?.remove(); return; }
+  if (k === 'olvide-si') return olvideMiCodigo();
+  if (cand.pausa) return;
+  if (k === 'borrar') { cand.val = cand.val.slice(0, -1); return pintarCand(); }
+  if (!/^\d$/.test(k) || cand.val.length >= 4) return;
+  if (!cand.val) { delete $('.c-sub', cand.el).dataset.err; }
+  cand.val += k; vibrar(6); pintarCand();
+  if (cand.val.length < 4) return;
+  const c = cand; c.ocupado = true;
+  await espera(140);
+  try {
+    if (c.modo === 'crear') { c.primero = c.val; c.val = ''; c.modo = 'confirmar'; return pintarCand(); }
+    if (c.modo === 'confirmar') {
+      if (c.val !== c.primero) { c.modo = 'crear'; c.primero = ''; return errorCand('No coinciden. Créalo otra vez.'); }
+      await ponerCodigo(c.val);
+      return abrirCand();
+    }
+    if (!CANDADO) return abrirCand();
+    const ok = mismos(await huellaDeCodigo(c.val, CANDADO.sal, CANDADO.vueltas || VUELTAS), CANDADO.hash);
+    if (ok) { if (CANDADO.fallos) { CANDADO.fallos = 0; await guardar('candado', CANDADO); } return abrirCand(); }
+    CANDADO.fallos = (CANDADO.fallos || 0) + 1;
+    await guardar('candado', CANDADO);
+    if (CANDADO.fallos >= MAX_FALLOS) return olvideMiCodigo(true);
+    errorCand(CANDADO.fallos >= MAX_FALLOS - 5 ? `Código incorrecto. Te quedan ${plural(MAX_FALLOS - CANDADO.fallos, 'intento', 'intentos')}` : 'Código incorrecto');
+  } finally { c.ocupado = false; }
+}
+async function usarBio(solo) {
+  if (!cand || cand.leyendo || !conBio()) { if (cand) cand.el.classList.remove('solo-bio'); return; }
+  const c = cand; c.leyendo = true;
+  try {
+    await pedirBio();
+    if (cand === c) abrirCand();
+  } catch (e) {
+    // No te reconoció, lo cancelaste o el navegador pide un toque primero: aparece el teclado (con el botón de Face ID).
+    if (cand === c) { c.el.classList.remove('solo-bio'); pintarCand(); if (!solo) errorCand(`${BIO} no te reconoció. Escribe tu código.`); }
+  } finally { c.leyendo = false; }
+}
+function abrirCand() {
+  if (!cand) return;
+  const { el, alAbrir } = cand; cand = null;
+  if (alAbrir) alAbrir();
+  el.classList.add('sale'); setTimeout(() => el.remove(), 450);
+}
+function preguntarOlvide() {
+  const caja = document.createElement('div'); caja.className = 'c-pregunta';
+  caja.innerHTML = `<div class="c-preg-in"><b>¿Olvidaste tu código?</b><p>Para entrar otra vez, este celular se desvincula y lo vuelves a conectar con el código QR de tu computadora. En tu computadora no cambia nada.</p>
+    <button class="btn ancho presiona blanco-f" data-k="olvide-si">Desvincular este celular</button><button class="otra" data-k="olvide-no">Cancelar</button></div>`;
+  cand.el.appendChild(caja);
+}
+async function olvideMiCodigo(porIntentos = false) {
+  const el = cand && cand.el; cand = null;
+  if (el) { el.style.pointerEvents = 'none'; $('.c-sub', el).textContent = 'Desvinculando…'; }
+  try { if (cuenta) await pedir('/sincronizacion/celular/desvincularme', { correo: cuenta.correo, token_celular: cuenta.secreto }); } catch (e) { /* aunque no haya internet, aquí se borra todo */ }
+  await olvidarEsteCelular();
+  pantallaConectar(porIntentos ? 'Se escribió mal el código muchas veces y este celular se desvinculó. Conéctalo otra vez con el código de tu computadora.' : '');
+  if (el) { el.classList.add('sale'); setTimeout(() => el.remove(), 450); }
+}
+// Borra todo lo de este celular: cuenta, resumen, PDF, código, Face ID y avisos.
+async function olvidarEsteCelular() {
+  try { const reg = await navigator.serviceWorker?.getRegistration('/app/'); const s = await reg?.pushManager?.getSubscription(); await s?.unsubscribe(); } catch (e) {}
+  await borrarTodo();
+  cuenta = null; CANDADO = null; AVISOS = { tipos: [] }; LISTOS.clear();
+  if (cand) { cand.el.remove(); cand = null; }
+  $('#cortina')?.remove();
+}
+function ofrecerBio() {
+  if (!hayBio || !CANDADO || CANDADO.bio) return;
+  abrirHoja(BIO, `<div class="face-of"><span class="face-g">${BIO_IC}</span><h3>¿Entrar con ${BIO_LARGO}?</h3>
+    <p>Es más rápido que escribir tu código. ${ES_ANDROID ? 'Tu huella' : 'Tu cara'} nunca sale de tu celular: la revisa tu celular, no Cliks.</p>
+    <button class="btn ancho presiona" data-acc="bio-si">Usar ${BIO}</button>
+    <button class="otra" data-acc="bio-no">Ahora no</button></div>`);
+}
+async function encenderBio() {
+  try { await crearBio(); aviso(`${BIO} activado`); return true; } catch (e) {
+    aviso(e && e.name === 'NotAllowedError' ? `No se activó ${BIO}` : `Este celular no dejó usar ${BIO}`, 'ambar');
+    return false;
+  }
+}
+// Al salir de la app se tapa con el azul (para que no se vea en las apps abiertas) y, si pasó más de un minuto, pide entrar.
+let fueraDesde = 0;
+const conCandado = () => modo === 'conectado' && !!CANDADO;
+document.addEventListener('visibilitychange', () => {
+  if (!conCandado() || cand) return;
+  if (document.hidden) {
+    fueraDesde = Date.now();
+    if (!$('#cortina')) { const c = document.createElement('div'); c.id = 'cortina'; c.innerHTML = `<span class="c-simb">${SIMBOLO_B}</span>`; $('#tel').appendChild(c); }
+    return;
+  }
+  const cortina = $('#cortina');
+  if (!cortina) return;
+  if (Date.now() - fueraDesde > MINUTO_FUERA) { LISTOS.clear(); candado('entrar', null); }
+  else { cortina.classList.add('sale'); setTimeout(() => cortina.remove(), 300); }
+});
+
+// ───────────── Avisos en este celular (1.44) ─────────────
+// Cliks sólo manda un «toque» vacío: el texto del aviso lo arma este celular con tus datos cifrados (ver sw.js).
+// En iPhone sólo funcionan con Cliks agregada a la pantalla de inicio (así lo pide Apple).
+const TIPOS_AVISO = [['negativa', 'Opinión negativa', 'Cuando un cliente salga negativo'], ['efirma', 'e.firma por vencer', '15 días antes y el día que vence'],
+  ['descarga', 'Descarga del día lista', 'Un aviso por día con el resumen']];
+let AVISOS = { tipos: [] };
+const avisosPosibles = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function seccionAvisos() {
+  if (modo !== 'conectado') return '';
+  let cuerpo;
+  if (!avisosPosibles()) {
+    cuerpo = ES_IOS && !instalada()
+      ? `<div class="grupo-ios con-ico"><button class="celda" data-ir="instalar">${ico('azul', IC.campana)}<span class="txt">Primero agrégala a tu pantalla de inicio<small>En iPhone, los avisos sólo llegan así</small></span>${IC.flecha}</button></div>`
+      : '<p class="nota-sw">Este navegador no puede recibir avisos. Prueba con Safari o Chrome.</p>';
+  } else {
+    const bloqueados = Notification.permission === 'denied';
+    cuerpo = `<div class="grupo-ios">${TIPOS_AVISO.map(([k, a, b]) => `<div class="celda sw-celda"><span class="txt">${a}<small>${b}</small></span><button class="sw" data-acc="aviso-tipo" data-tipo="${k}" role="switch" aria-checked="${AVISOS.tipos.includes(k)}" aria-label="${a}"${bloqueados ? ' disabled' : ''}></button></div>`).join('')}
+      ${AVISOS.tipos.length && !bloqueados ? '<button class="celda" data-acc="probar-aviso"><span class="txt azul-t">Probar un aviso</span></button>' : ''}</div>
+      <p class="nota-sw">${bloqueados ? 'Los avisos están bloqueados para Cliks. Actívalos en los ajustes de tu celular, en Notificaciones.' : 'Te llegan aunque Cliks esté cerrada. Cliks sólo manda un «toque»: el texto del aviso lo arma tu celular con tus datos cifrados.'}</p>`;
+  }
+  return `<h2 class="sub">Avisos en este celular</h2>${cuerpo}`;
+}
+async function claveDeAvisos() {
+  let r;
+  try { r = await fetch(SERVIDOR + '/sincronizacion/avisos/clave', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch (e) { throw new ErrorServidor('Sin conexión. Revisa tu internet.', 0); }
+  if (!r.ok) throw new ErrorServidor(MENSAJES[r.status] || 'Algo falló. Intenta de nuevo en un momento.', r.status);
+  const d = await r.json().catch(() => ({}));
+  return typeof d.clave === 'string' && /^[A-Za-z0-9_-]{80,100}$/.test(d.clave) ? d.clave : null;
+}
+async function cambiarAviso(boton, tipo) {
+  if (boton.disabled || !cuenta) return;
+  const quiere = new Set(AVISOS.tipos);
+  if (quiere.has(tipo)) quiere.delete(tipo); else quiere.add(tipo);
+  boton.setAttribute('aria-checked', String(quiere.has(tipo))); vibrar();
+  $$('[data-acc="aviso-tipo"]').forEach((b) => { b.disabled = true; });
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('/app/');
+    if (!quiere.size) {
+      await pedir('/sincronizacion/avisos/quitar', { correo: cuenta.correo, token_celular: cuenta.secreto });
+      try { const s = await reg?.pushManager.getSubscription(); await s?.unsubscribe(); } catch (e) {}
+      AVISOS = { tipos: [] };
+    } else {
+      if (Notification.permission !== 'granted') {
+        const p = await Notification.requestPermission();
+        if (p !== 'granted') throw new ErrorServidor(p === 'denied' ? 'Bloqueaste los avisos. Actívalos en los ajustes de tu celular, en Notificaciones.' : 'Para recibir avisos, toca «Permitir».', -1);
+      }
+      if (!reg) throw new ErrorServidor('Cierra y vuelve a abrir Cliks, y prueba otra vez.', -1);
+      let sus = await reg.pushManager.getSubscription();
+      if (!sus) {
+        const clave = await claveDeAvisos();
+        if (!clave) throw new ErrorServidor('Los avisos todavía no están disponibles. Muy pronto.', 503);
+        sus = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64url(clave) });
+      }
+      const r = await pedir('/sincronizacion/avisos/suscribir', { correo: cuenta.correo, token_celular: cuenta.secreto, endpoint: sus.endpoint, tipos: [...quiere] });
+      AVISOS = { tipos: Array.isArray(r.tipos) ? r.tipos.filter((t) => TIPOS_AVISO.some(([k]) => k === t)) : [...quiere] };
+      if (!AVISOS.tipos.includes(tipo) && quiere.has(tipo)) throw new ErrorServidor('No se pudo encender ese aviso.', -1);
+    }
+    await guardar('avisos', AVISOS);
+    aviso(AVISOS.tipos.includes(tipo) ? 'Listo, te avisamos' : 'Ya no te avisaremos de eso', AVISOS.tipos.includes(tipo) ? 'verde' : 'tenue');
+  } catch (e) {
+    aviso(e.codigo === 503 ? 'Los avisos todavía no están disponibles. Muy pronto.' : e.message || 'No se pudo. Intenta de nuevo.', e.codigo === 503 ? 'azul' : 'rojo');
+  } finally {
+    if (pestana === 'ajustes' && pila.length === 1) repintarRaiz();
+  }
+}
+async function probarAviso() {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('/app/');
+    await reg.showNotification('Así te llegan los avisos', { body: 'Por ejemplo: «Ferretería San José salió negativa». Toca para abrir Cliks.', icon: '/app/iconos/icono-192.png', badge: '/app/iconos/favicon-64.png', tag: 'cliks-prueba', lang: 'es-MX' });
+    aviso('Listo, revisa tus avisos', 'azul');
+  } catch (e) { aviso('No se pudo mostrar el aviso. Revisa el permiso en los ajustes de tu celular.', 'rojo'); }
+}
+// Un aviso tocado abre la ficha de ese cliente (después de entrar con el código o Face ID).
+let abrirDespues = '';
+function clienteDeLaDireccion() {
+  const m = /^#cliente=([A-Za-z0-9&Ññ]{10,14})$/.exec(location.hash || '');
+  if (!m) return '';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return m[1].toUpperCase();
+}
+function abrirPendiente() {
+  if (!abrirDespues || cand) return;
+  const c = porRfc(abrirDespues); abrirDespues = '';
+  if (c) verFicha(c);
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (typeof d.abrir === 'string' && /^[A-Za-z0-9&Ññ]{10,14}$/.test(d.abrir)) { abrirDespues = d.abrir.toUpperCase(); if (modo === 'conectado') abrirPendiente(); }
+  });
+}
 
 // ───────────── Navegación ─────────────
 const paginas = $('#paginas'), barraEl = $('#barra');
@@ -705,7 +1144,7 @@ function atras() {
   if (pila.length < 2) return;
   const p = pila.pop(), previa = pila[pila.length - 1];
   p.classList.add('entra'); previa.classList.remove('detras');
-  setTimeout(() => p.remove(), lento());
+  setTimeout(() => { if (p._url) URL.revokeObjectURL(p._url); p.remove(); }, lento());
   if (modo !== 'sin') barraEl.hidden = false;
   if (pila.length === 1) repintarRaiz();
 }
@@ -753,6 +1192,13 @@ function rodar(el) {
 function entrar() {
   const p = irA('hoy'); rodar($('.resumen .num', p));
   p.classList.add('estreno'); setTimeout(() => p.classList.remove('estreno'), 1400);
+  abrirPendiente();
+}
+function verFicha(c) {
+  recientes = [c.rfc, ...recientes.filter((r) => r !== c.rfc)].slice(0, 4);
+  const p = nueva(P.ficha(c), true);
+  prepararPdfs(c);
+  return p;
 }
 
 let tToast;
@@ -779,8 +1225,9 @@ async function conectarCon(texto) {
     if (resumen) usarResumen(resumen); else { CLIENTES = []; generado = null; }
     mostrarPegado = false;
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-    entrar(); vibrar(12);
-    aviso('Listo, conectado con tu computadora');
+    const listo = () => { entrar(); vibrar(12); aviso('Listo, conectado con tu computadora'); };
+    if (CANDADO) listo(); else candado('crear', () => { listo(); setTimeout(ofrecerBio, 1400); });   // 1.44: primero crea su código
+    guardarPdfsParaSinInternet();
     rotacionEnPausa = false;
     asegurarSecretoPropio();          // WEB-2: el secreto del QR deja de servir en cuanto este celular tiene el suyo
   } catch (e) {
@@ -864,10 +1311,11 @@ async function actualizar({ silencioso = false } = {}) {
       await guardar('cuenta', cuenta);
       usarResumen(resumen);
       repintarRaiz();
+      guardarPdfsParaSinInternet();
       if (adelantada) { aviso('Tu computadora tenía la fecha adelantada. Ya ves lo más nuevo; revisa su fecha y hora.', 'ambar'); return false; }
       return true;
     } catch (e) {
-      if (e.codigo === 401) { await borrarTodo(); cuenta = null; pantallaConectar('Este celular se desvinculó. Para volver a ver a tus clientes, conéctalo otra vez.'); return false; }
+      if (e.codigo === 401) { await olvidarEsteCelular(); pantallaConectar('Este celular se desvinculó. Para volver a ver a tus clientes, conéctalo otra vez.'); return false; }
       if (!silencioso || e.codigo === 403) aviso(e.codigo === 0 ? 'Sin internet. Ves lo último que guardaste.' : e.message, e.codigo === 0 ? 'ambar' : 'rojo');
       return false;
     } finally { actualizando = null; }
@@ -881,7 +1329,7 @@ async function desvincular(boton) {
   } catch (e) {
     if (e.codigo !== 401) { boton.disabled = false; boton.textContent = 'Desvincular'; return aviso(e.message, 'rojo'); }
   }
-  await borrarTodo(); cuenta = null;
+  await olvidarEsteCelular();
   pantallaConectar();
   aviso('Listo, este celular quedó desvinculado');
 }
@@ -957,6 +1405,7 @@ $('#tel').addEventListener('click', (ev) => {
   if (ignorarClick) return;
   const t = ev.target.closest('button'); if (!t || (t.type === 'submit' && t.form)) return;
   const d = t.dataset;
+  if (d.k && t.closest('#candado')) return teclaCand(d.k);
   if ('cierraHoja' in d) { cerrarHoja(); if (!d.rfc) return; }
   if (d.tab) return irA(d.tab);
   if ('atras' in d) return atras();
@@ -1020,6 +1469,26 @@ $('#tel').addEventListener('click', (ev) => {
   if (d.acc === 'no-cambiar-conexion') { codigoPendiente = ''; aviso('No se cambió nada'); return abrirConLaCuenta(); }
   if (d.acc === 'ejemplo') { modo = 'ejemplo'; datosDeEjemplo(); return entrar(); }
   if (d.acc === 'desvincular') return desvincular(t);
+  if (d.acc === 'pdf') {
+    const c = porRfc(d.quien); if (!c) return;
+    if (modo === 'ejemplo') return aviso('Conecta tu computadora para ver los PDF de tus clientes', 'azul');
+    if (!infoPdf(c, d.tipo)) return aviso('Este PDF todavía no llega de tu computadora', 'ambar');
+    const p = nueva(P.pdf(c, d.tipo), true, 'con-visor'); barraEl.hidden = true; pintarVisor(p, c, d.tipo); return;
+  }
+  if (d.acc === 'compartir' || d.acc === 'guardar-pdf') { const c = porRfc(d.quien); if (c) compartirPdf(c, d.tipo, d.acc === 'guardar-pdf'); return; }
+  if (d.acc === 'aviso-tipo') return cambiarAviso(t, d.tipo);
+  if (d.acc === 'probar-aviso') return probarAviso();
+  if (d.acc === 'bloquear-ya') { LISTOS.clear(); return candado('entrar', null); }
+  if (d.acc === 'cambiar-codigo') return candado('crear', () => aviso('Listo, tu código cambió'), { cancelable: true });
+  if (d.acc === 'bio-si') { cerrarHoja(); encenderBio(); return; }       // dentro del toque: el celular lo pide así
+  if (d.acc === 'bio-no') return cerrarHoja();
+  if (d.acc === 'bio-sw') {
+    if (t.disabled) return;
+    if (conBio()) { CANDADO.bio = false; CANDADO.credId = null; guardar('candado', CANDADO); t.setAttribute('aria-checked', 'false'); vibrar(); return aviso(`${BIO} apagado`, 'tenue'); }
+    t.disabled = true;
+    encenderBio().then(() => { t.setAttribute('aria-checked', String(conBio())); t.disabled = false; });
+    return;
+  }
   if (d.acc === 'instalar' && promptInstalar) { const pi = promptInstalar; promptInstalar = null; pi.prompt(); return; }
   if (d.acc === 'sin-banner') { sinBanner = true; try { localStorage.setItem('cliks-sin-banner', '1'); } catch (e) {} t.closest('.banner')?.remove(); return; }
   if (d.acc === 'correo') {
@@ -1049,7 +1518,7 @@ $('#tel').addEventListener('click', (ev) => {
   if (d.tema) { tema = d.tema; $$('[data-tema]').forEach((x) => x.setAttribute('aria-pressed', x === t)); return aplicarTema(); }
   if (d.grupo) return nueva(P.grupo(d.grupo), true);
   if (d.ir === 'docs') { const p = nueva(P.docs(), true); return pintarDocs(p); }
-  if (d.rfc) { const c = porRfc(d.rfc); if (!c) return; recientes = [d.rfc, ...recientes.filter((r) => r !== d.rfc)].slice(0, 4); return nueva(P.ficha(c), true); }
+  if (d.rfc) { const c = porRfc(d.rfc); if (!c) return; return verFicha(c); }
 });
 $('#tel').addEventListener('input', (ev) => {
   if (ev.target.matches('[data-buscar]')) pintarLista(ev.target.closest('.pagina'));
@@ -1067,7 +1536,9 @@ $('#tel').addEventListener('submit', (ev) => {
   }
   conectarOPreguntar(campo.value);
 });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if ($('#tel > .subehoja')) cerrarHoja(); else if (!$('#escaner').hidden) cerrarEscaner(); else atras(); } });
+document.addEventListener('keydown', (ev) => {
+  if (cand) { if (/^\d$/.test(ev.key)) teclaCand(ev.key); else if (ev.key === 'Backspace') teclaCand('borrar'); return; }
+  if (ev.key === 'Escape') { if ($('#tel > .subehoja')) cerrarHoja(); else if (!$('#escaner').hidden) cerrarEscaner(); else atras(); } });
 
 // ───────────── Gestos: siguen al dedo y respetan su velocidad ─────────────
 let largo = null;
@@ -1213,8 +1684,16 @@ async function arrancar() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL)) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
   if (!window.crypto || !crypto.subtle) { pantallaSola(P.conectar('Este navegador es muy antiguo para abrir los datos cifrados. Actualiza tu celular o usa Safari o Chrome.')); modo = 'sin'; return; }
   const codigo = codigoDeLaDireccion();
+  if (!codigo) abrirDespues = clienteDeLaDireccion();
   pantallaSola(P.conectando());
   try { cuenta = (await guardado('cuenta')) || null; } catch (e) { cuenta = null; }
+  try {
+    const cd = await guardado('candado');
+    CANDADO = cd && cd.sal instanceof Uint8Array && cd.hash instanceof Uint8Array ? cd : null;
+    const av = await guardado('avisos');
+    AVISOS = av && Array.isArray(av.tipos) ? av : { tipos: [] };
+  } catch (e) { CANDADO = null; }
+  await revisarBio();
   if (codigo) return conectarOPreguntar(codigo);
   return abrirConLaCuenta();
 }
@@ -1225,8 +1704,10 @@ async function abrirConLaCuenta() {
   if (cuenta.ultimo) {
     try { usarResumen(await abrirResumen(cuenta, cuenta.ultimo)); } catch (e) { cuenta.ultimo = null; CLIENTES = []; }
   }
-  entrar();
-  actualizar({ silencioso: !!cuenta.ultimo });
+  // 1.44: siempre se entra por el candado (la primera vez, se crea el código).
+  if (CANDADO) candado('entrar', () => entrar());
+  else candado('crear', () => { entrar(); setTimeout(ofrecerBio, 1400); });
+  actualizar({ silencioso: !!cuenta.ultimo }).then(() => guardarPdfsParaSinInternet());
 }
 arrancar();
 })();

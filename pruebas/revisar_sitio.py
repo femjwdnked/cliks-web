@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlparse
 
 RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = sorted(RAIZ.glob("*.html"))
-PRIVADAS = {"c.html", "gracias.html", "panel.html"}          # no se indexan: llevan noindex y están en robots.txt
+PRIVADAS = {"c.html", "gracias.html", "panel.html", "sin-internet.html"}          # no se indexan: llevan noindex y están en robots.txt
 # Páginas que todavía no llevan su Content-Security-Policy (dic-2026: estaban en revisión legal y no se tocaron). Quitar de aquí al ponérsela.
 CSP_PENDIENTE: set[str] = set()
 fallas: list[str] = []

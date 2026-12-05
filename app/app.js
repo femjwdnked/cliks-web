@@ -65,6 +65,7 @@ const PIN = '<path d="M15 3l6 6-2.5 1-3.6 3.6.6 4.4-1.5 1.5-4-4L5 20.5 3.5 19l4.
 const IC = {
   buscar: s('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', 2.2),
   atras: s('<path d="M15 5l-7 7 7 7"/>', 2.4),
+  borrarTecla: s('<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>', 1.9),
   // 1.41: e.firma verificada (el SAT la aceptó y está vigente; lo calcula la computadora).
   sello: `<svg class="sello" viewBox="0 0 24 24" role="img" aria-label="e.firma verificada"><g fill="#2f6fed"><circle cx="12" cy="12" r="8.6"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${(12 + 7.6 * Math.cos(i * Math.PI / 4)).toFixed(2)}" cy="${(12 + 7.6 * Math.sin(i * Math.PI / 4)).toFixed(2)}" r="3.7"/>`).join('')}</g><path d="m7.9 12.4 2.8 2.8 5.4-6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   ancla: `<svg class="ancla" viewBox="0 0 24 24" fill="currentColor" aria-label="Favorito">${PIN}</svg>`,
@@ -905,7 +906,7 @@ function candado(modoC, alAbrir, { cancelable = false } = {}) {
   el.innerHTML = `${cancelable ? '<button class="c-cancelar" data-k="cancelar">Cancelar</button>' : ''}<div class="c-marca"><span class="c-simb">${SIMBOLO_B}</span><span class="c-nom">Cliks</span></div>
     <div class="c-panel"><p class="c-tit"></p><p class="c-sub" aria-live="polite"></p><div class="c-puntos" aria-hidden="true">${'<i></i>'.repeat(4)}</div>
       <div class="c-teclas">${teclas.map((k) => (k === 'bio' ? `<button class="c-k c-bio" data-k="bio" aria-label="Usar ${BIO}">${BIO_IC}</button>`
-        : k === 'borrar' ? `<button class="c-k c-borra" data-k="borrar" aria-label="Borrar">${IC.atras}</button>` : `<button class="c-k" data-k="${k}">${k}</button>`)).join('')}</div>
+        : k === 'borrar' ? `<button class="c-k c-borra" data-k="borrar" aria-label="Borrar">${IC.borrarTecla}</button>` : `<button class="c-k" data-k="${k}">${k}</button>`)).join('')}</div>
       <button class="c-olvide" data-k="olvide">¿Olvidaste tu código?</button></div>`;
   $('#tel').appendChild(el);
   cand = { el, modo: modoC, val: '', primero: '', alAbrir, ocupado: false };

@@ -9,19 +9,28 @@ const otro = document.getElementById("otro");
 const aviso = document.getElementById("aviso-descarga");
 const cajaCodigo = document.getElementById("caja-codigo");
 
+// El botón grande es el del sistema elegido (al principio, el detectado). La liga del otro sistema sólo se
+// enseña si de verdad trae su enlace: nunca una liga que no lleva a ningún lado.
+let elegidoMac = ES_MAC;
+
 function textoBotones(macUrl, winUrl) {
-  if (ES_MAC) {
-    boton.textContent = "Descargar para Mac";
-    boton.href = macUrl || "#";
-    boton.toggleAttribute("aria-disabled", !macUrl);
-    otro.textContent = "¿Usas Windows? Descárgala aquí";
-    otro.href = winUrl || "#";
+  const [mio, suyo] = elegidoMac ? [macUrl, winUrl] : [winUrl, macUrl];
+  boton.textContent = "Descargar para " + (elegidoMac ? "Mac" : "Windows");
+  if (mio) {
+    boton.href = mio;
+    boton.removeAttribute("aria-disabled");
   } else {
-    boton.textContent = "Descargar para Windows";
-    boton.href = winUrl || "#";
-    boton.toggleAttribute("aria-disabled", !winUrl);
-    otro.textContent = "¿Usas Mac? Descárgala aquí";
-    otro.href = macUrl || "#";
+    boton.removeAttribute("href");
+    boton.setAttribute("aria-disabled", "true");
+  }
+  if (suyo) {
+    otro.textContent = "¿Usas " + (elegidoMac ? "Windows" : "Mac") + "? Descárgala aquí";
+    otro.href = suyo;
+    otro.hidden = false;
+  } else {
+    otro.textContent = "";
+    otro.removeAttribute("href");
+    otro.hidden = true;
   }
 }
 
@@ -38,6 +47,7 @@ function bloquearBotones() {
   boton.textContent = "Preparando tu descarga…";
   otro.removeAttribute("href");
   otro.textContent = "";
+  otro.hidden = true;
 }
 
 async function pedirTrasPago(sessionId) {
@@ -103,7 +113,7 @@ async function confirmarYBajar() {
   const btn = document.getElementById("btn-confirmar-codigo");
   btn.disabled = true;
   try {
-    const sistema = ES_MAC ? "mac" : "windows";
+    const sistema = elegidoMac ? "mac" : "windows";     // el de la pestaña elegida: el código se gasta en ése
     const r = await fetch(SERVIDOR + "/descargas/con-codigo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -113,7 +123,7 @@ async function confirmarYBajar() {
     if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Código incorrecto o vencido.");
     const url = d.url || d.mac || d.windows;
     if (!url) throw new Error("No se pudo armar el enlace.");
-    if (ES_MAC) textoBotones(url, "");
+    if (elegidoMac) textoBotones(url, "");
     else textoBotones("", url);
     mostrarAviso("Listo. El enlace es de un solo uso.");
     location.href = url;
@@ -127,6 +137,11 @@ async function confirmarYBajar() {
 
 // Pestañas Mac / Windows de la guía.
 function mostrar(mac) {
+  // Sólo mientras no hay enlace listo: entonces la pestaña también elige qué instalador pedir con el código.
+  if (!boton.getAttribute("href")) {
+    elegidoMac = mac;
+    if (!cajaCodigo || !cajaCodigo.hidden) boton.textContent = "Confirma tu correo para descargar (" + (mac ? "Mac" : "Windows") + ")";
+  }
   document.getElementById("panel-mac").hidden = !mac;
   document.getElementById("panel-win").hidden = mac;
   document.getElementById("tab-mac").setAttribute("aria-selected", String(mac));
@@ -147,6 +162,7 @@ if (sessionId.indexOf("cs_") === 0) {
   boton.setAttribute("aria-disabled", "true");
   otro.textContent = "";
   otro.removeAttribute("href");
+  otro.hidden = true;
   if (cajaCodigo) cajaCodigo.hidden = false;
   mostrarAviso("Para bajar la app confirma el correo con el que empezaste tu prueba.", true);
 }

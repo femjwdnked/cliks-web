@@ -13,12 +13,16 @@ function etq(mac) {
   return mac ? ["Mac", "Windows"] : ["Windows", "Mac"];
 }
 
-bajar.textContent = "Descargar para " + etq(MAC)[0];
-bajar.removeAttribute("href");
-bajar.setAttribute("aria-disabled", "true");
-otro.textContent = "¿Usas " + etq(MAC)[1] + "? Cambia abajo y confirma tu correo";
-otro.removeAttribute("href");
-document.getElementById("detalle-archivo").textContent = "Sólo con cuenta activa o en prueba · " + (MAC ? "Archivo .zip · macOS" : "Archivo .exe · Windows 10 u 11");
+// El botón grande, su detalle y la liga «¿Usas…?» siempre dicen el MISMO sistema que la pestaña elegida abajo:
+// el código de 6 dígitos se gasta en ese instalador, así que nunca pueden decir otro.
+function rotular(mac) {
+  bajar.textContent = "Descargar para " + etq(mac)[0];
+  bajar.removeAttribute("href");
+  bajar.setAttribute("aria-disabled", "true");
+  otro.textContent = "¿Usas " + etq(mac)[1] + "? Cámbialo aquí";
+  otro.setAttribute("href", "#");
+  document.getElementById("detalle-archivo").textContent = "Sólo con cuenta activa o en prueba · " + (mac ? "Archivo .zip · macOS" : "Archivo .exe · Windows 10 u 11");
+}
 if (!deLaLiga) document.getElementById("detectado").textContent = "Detectamos que usas " + etq(MAC)[0] + ".";
 
 const PESTANAS = { mac: ["tab-mac", "panel-mac"], win: ["tab-win", "panel-win"] };
@@ -28,6 +32,7 @@ function mostrar(cual) {
     document.getElementById(tab).setAttribute("aria-selected", k === cual ? "true" : "false");
     document.getElementById(panel).hidden = k !== cual;
   }
+  rotular(cual === "mac");
 }
 for (const k in PESTANAS) document.getElementById(PESTANAS[k][0]).addEventListener("click", () => mostrar(k));
 mostrar(MAC ? "mac" : "win");
@@ -94,7 +99,6 @@ async function confirmarYBajar(sistema) {
     if (!url) throw new Error("No se pudo armar el enlace.");
     bajar.href = url;
     bajar.removeAttribute("aria-disabled");
-    bajar.textContent = "Descargar para " + (sistemaActual() === "mac" ? "Mac" : "Windows");
     if (aviso) {
       aviso.hidden = false;
       aviso.textContent = "Enlace de un solo uso. Si lo compartes o caduca, pide otro código.";
@@ -115,4 +119,10 @@ bajar.addEventListener("click", (ev) => {
     ev.preventDefault();
     document.getElementById("correo-instalar").focus();
   }
+});
+otro.addEventListener("click", (ev) => {
+  ev.preventDefault();
+  const k = sistemaActual() === "mac" ? "win" : "mac";
+  mostrar(k);
+  document.getElementById(PESTANAS[k][0]).scrollIntoView({ behavior: "smooth", block: "center" });
 });

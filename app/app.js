@@ -2021,5 +2021,17 @@ async function abrirConLaCuenta() {
   else candado('crear', () => { entrar(); setTimeout(ofrecerBio, 1400); });
   actualizar({ silencioso: !!cuenta.ultimo }).then(() => guardarPdfsParaSinInternet());
 }
+// 6-dic: mientras está el candado (o la cortina azul), la barra de arriba del iPhone va azul como él, no gris oscuro ni blanca.
+(function () {
+  const tel = document.getElementById('tel');
+  const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  const antes = metas.map((m) => m.content);
+  if (!tel) return;
+  new MutationObserver(() => {
+    const azul = !!tel.querySelector(':scope > #candado, :scope > #cortina');
+    metas.forEach((m, i) => { m.content = azul ? '#2f6fed' : antes[i]; });
+    document.documentElement.classList.toggle('con-candado', azul);
+  }).observe(tel, { childList: true });
+})();
 arrancar();
 })();

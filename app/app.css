@@ -409,6 +409,17 @@ a.celda { color: inherit; text-decoration: none; }
 .entrar .btn { margin-top: 14px; }
 .entrar .otra { margin-top: 6px; }
 .campo.cifras { text-align: center; font-size: calc(26 * var(--u)); letter-spacing: .32em; font-variant-numeric: tabular-nums; min-height: 58px; height: auto; padding-left: calc(14px + .32em); }
+.proveedores { display: grid; gap: 10px; margin-top: 26px; }
+.prov { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; border-radius: 99px; font-size: calc(16 * var(--u)); font-weight: 600; letter-spacing: -.01em; transition: transform 180ms var(--ease); }
+.prov:active { transform: scale(.97); transition-duration: 60ms; }
+.prov svg { width: 18px; height: 18px; flex: none; }
+.prov-apple { background: #fff; color: #000; border: 1px solid #000; }
+.prov-apple svg { width: 16px; height: 19px; margin-top: -2px; }
+.prov-google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+.otra.chica { font-size: calc(14 * var(--u)); font-weight: 500; margin-top: 4px; }
+.mas-formas { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 22px; color: var(--muy-tenue); font-size: calc(14 * var(--u)); }
+.mas-formas button { min-height: 44px; padding: 0 8px; color: var(--tenue); font-size: inherit; font-weight: 500; }
+.proveedores .otra.chica { margin-top: 2px; }
 .o-sep { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; color: var(--muy-tenue); font-size: calc(13 * var(--u)); }
 .o-sep::before, .o-sep::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
 .texto .centro, p.centro { text-align: center; }

@@ -669,28 +669,38 @@ async function antesDeEscanear() {
 }
 
 let mostrarPegado = false;
-P.conectar = (error = '') => `${cab('', modo === 'ejemplo')}
+// 1.45: arriba sólo Apple y Google (los que ya estén encendidos en el servidor); el correo queda en una línea chica.
+// Si todavía no hay ninguno encendido, se enseña directo el correo.
+const LOGO_APPLE = '<svg viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9 1.6 0 2 .9 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-3-4.3zM11.5 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>';
+const LOGO_GOOGLE = '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.83.86-3.04.86-2.34 0-4.33-1.58-5.04-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.96 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.28-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3 2.33C4.67 5.16 6.66 3.58 9 3.58z"/></svg>';
+let PROVEEDORES = { apple: false, google: false };
+try { const g = JSON.parse(localStorage.getItem('cliks-proveedores') || '{}'); PROVEEDORES = { apple: g.apple === true, google: g.google === true }; } catch (e) {}
+let verCorreo = false;
+const hayProveedores = () => PROVEEDORES.apple || PROVEEDORES.google;
+P.conectar = (error = '') => {
+  const conBotones = hayProveedores(), correoVisible = !conBotones || verCorreo;
+  return `${cab('', modo === 'ejemplo')}
   <div class="pad"><div class="portada"><div class="simbolo">${SIMBOLO}</div><h2>Cliks</h2>
       <p>Tus clientes, sus opiniones y sus e.firmas, en tu celular.</p>
       ${!(ES_IOS || ES_ANDROID) ? '<p class="en-compu">Abre esta página en tu celular: <b>cliks.mx/app</b></p>' : ''}</div>
     ${error ? `<div class="alerta rojo"><i class="al-ic">${IC.alerta}</i><div><b>No se pudo conectar</b><span>${escapar(error)}</span></div></div>` : ''}
-    <form class="entrar" data-entrar novalidate>
+    ${conBotones ? `<div class="proveedores">
+      ${PROVEEDORES.apple ? `<button class="prov prov-apple" data-acc="entrar-con" data-prov="apple">${LOGO_APPLE}<span>Continuar con Apple</span></button>` : ''}
+      ${PROVEEDORES.google ? `<button class="prov prov-google" data-acc="entrar-con" data-prov="google">${LOGO_GOOGLE}<span>Continuar con Google</span></button>` : ''}
+      <button class="otra chica" data-acc="otro-correo" ${correoVisible ? 'hidden' : ''}>Usar otro correo</button></div>` : ''}
+    <form class="entrar" data-entrar novalidate ${correoVisible ? '' : 'hidden'}>
       <input class="campo" type="email" data-correo placeholder="Correo" aria-label="Correo" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" value="${escapar(ultimoCorreo)}">
       <input class="campo" type="password" data-contrasena placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
       <div class="error-txt" data-err role="alert" hidden></div>
       <button class="btn ancho presiona" type="submit">Entrar</button>
       <button type="button" class="otra" data-acc="entrar-sin-contrasena">No tengo contraseña: mándame un código</button>
     </form>
-    <div class="o-sep" aria-hidden="true"><span>o</span></div>
-    <button class="btn gris ancho" data-acc="escanear">Escanear el código de la compu</button>
-    <p class="nota-cam centro">Está en Cliks de tu computadora: Configuración → Celular. La cámara sólo lee el código; no se guarda ninguna foto.</p>
-    <button class="otra" data-acc="pegar" ${mostrarPegado ? 'hidden' : ''}>Pegar el código</button>
+    <div class="mas-formas"><button data-acc="escanear">Código QR</button>${modo === 'ejemplo' ? '' : '<span aria-hidden="true">·</span><button data-acc="ejemplo">Ver un ejemplo</button>'}</div>
     <form data-form class="pegar" ${mostrarPegado ? '' : 'hidden'} novalidate><div class="campo-pegar"><input class="campo" data-codigo placeholder="CLIKS1:…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código de conexión"><button type="button" class="cp-x" data-acc="borrar-codigo" aria-label="Borrar" hidden>${IC.cerrar}</button><button type="button" class="cp-pegar" data-acc="pegar-codigo">Pegar</button></div>
       <div class="error-txt" data-err hidden></div>
       <button class="btn ancho presiona" type="submit">Conectar</button></form>
-    ${modo === 'ejemplo' ? '' : '<button class="otra" data-acc="ejemplo">Ver con clientes de ejemplo</button>'}
-    ${instalada() || !(ES_IOS || ES_ANDROID) ? '' : '<button class="otra" data-ir="instalar">Agregar a pantalla de inicio</button>'}
-    <div class="pie-legal">Cliks no pertenece al SAT.</div></div>`;
+    <div class="pie-legal">¿No tienes cuenta? Créala en Cliks de tu computadora.<br>Cliks no pertenece al SAT.</div></div>`;
+};
 P.conectando = () => `<div class="pad cargando-pantalla"><div class="portada"><div class="simbolo">${SIMBOLO}</div><h2>Conectando…</h2>
     <p>Abriendo los datos que mandó tu computadora. La primera vez puede tardar unos segundos.</p></div></div>`;
 
@@ -753,6 +763,62 @@ function errorEnForma(f, msg, campo) {
 function cancelarEntrada(msg = '') {
   ent = null; entTurno++;
   pantallaConectar(msg);
+}
+
+// Qué botones enseñar: sólo los que ya tienen su llave puesta en el servidor. Se recuerda para no parpadear la próxima vez.
+async function revisarProveedores() {
+  try {
+    const corta = new AbortController(); setTimeout(() => corta.abort(), 60000);
+    const r = await fetch(SERVIDOR + '/auth/proveedores', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: corta.signal });
+    if (!r.ok) return;
+    const d = await r.json(), nuevo = { apple: d.apple === true, google: d.google === true };
+    const cambio = nuevo.apple !== PROVEEDORES.apple || nuevo.google !== PROVEEDORES.google;
+    PROVEEDORES = nuevo;
+    try { localStorage.setItem('cliks-proveedores', JSON.stringify(nuevo)); } catch (e) {}
+    const f = $('[data-entrar]');
+    const tocando = f && ([...f.querySelectorAll('input')].some((i) => i.value && i !== $('[data-correo]', f)) || f.contains(document.activeElement));
+    if (cambio && modo === 'sin' && !ent && $('.portada') && f && !tocando) pantallaConectar();
+  } catch (e) { /* sin internet: se queda como estaba */ }
+}
+
+// Entrar con Google (o Apple): PKCE como en la compu. El secreto (verificador) se queda en ESTE celular; al servidor sólo va su huella.
+const VERIF_OK = /^[A-Za-z0-9_-]{43,128}$/;
+async function entrarCon(prov) {
+  const verificador = aB64url(crypto.getRandomValues(new Uint8Array(48)));
+  const estado = aB64url(crypto.getRandomValues(new Uint8Array(18)));
+  const reto = aB64url(await crypto.subtle.digest('SHA-256', aBytes(verificador)));
+  try { localStorage.setItem('cliks-entrada-externa', JSON.stringify({ prov, verificador, estado, t: Date.now() })); }
+  catch (e) { return aviso('Este navegador no deja guardar el paso. Usa tu correo.', 'rojo'); }
+  location.href = `${SERVIDOR}/auth/${encodeURIComponent(prov)}/ir?` + new URLSearchParams({ puerto: 'celular', reto, estado });
+}
+// Al regresar de Google: cliks.mx/app/#externo=google&estado=…&codigo=… (lo de después del «#» nunca sale del celular).
+function externoDeLaDireccion() {
+  const h = location.hash || '';
+  if (!/^#externo=/.test(h)) return null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const q = new URLSearchParams(h.slice(1));
+  let guardado = null;
+  try { guardado = JSON.parse(localStorage.getItem('cliks-entrada-externa') || 'null'); localStorage.removeItem('cliks-entrada-externa'); } catch (e) {}
+  return { q, guardado };
+}
+async function terminarExterno({ q, guardado }) {
+  const nombre = q.get('externo') === 'apple' ? 'Apple' : 'Google';
+  if (!guardado || guardado.estado !== q.get('estado') || !VERIF_OK.test(guardado.verificador || '') || Date.now() - guardado.t > 15 * 60e3) {
+    return pantallaConectar(`No se pudo terminar de entrar con ${nombre}. Vuelve a tocar el botón.`);
+  }
+  if (q.get('error')) return pantallaConectar(q.get('error') === 'cancelado' ? '' : q.get('error'));
+  pantallaSola(P.conectando());
+  try {
+    const par = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+    const pub = new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey));
+    const compromiso = aHex(await crypto.subtle.digest('SHA-256', pub));
+    const r = await pedir('/sincronizacion/entrar/externo', { codigo: q.get('codigo') || '', verificador: guardado.verificador, compromiso, etiqueta: etiquetaDelCelular() }, true);
+    if (!r || !correoConForma(r.correo || '') || typeof r.boleto !== 'string') throw new Error('Algo falló. Intenta de nuevo.');
+    ultimoCorreo = r.correo;
+    ent = { turno: ++entTurno, correo: r.correo, contrasena: null, conContrasena: false, boleto: r.boleto, privada: par.privateKey, pub };
+    pantallaSola(P.entrarEsperando());
+    esperarCompu(ent.turno);
+  } catch (e) { pantallaConectar(e.message || 'Algo falló. Intenta de nuevo.'); }
 }
 
 // Paso 1: correo (+ contraseña). El servidor manda el código al correo.
@@ -1639,6 +1705,12 @@ $('#tel').addEventListener('click', (ev) => {
   if (d.acc === 'pegar-en-vez') { atras(); return verPegar(); }
   if (d.acc === 'cerrar-escaner') return cerrarEscaner();
   if (d.acc === 'pegar') return verPegar();
+  if (d.acc === 'entrar-con') return entrarCon(d.prov);
+  if (d.acc === 'otro-correo') {
+    verCorreo = true; t.hidden = true;
+    const f = $('[data-entrar]'); if (f) { f.hidden = false; setTimeout(() => $('[data-correo]', f).focus(), 50); }
+    return;
+  }
   if (d.acc === 'entrar-sin-contrasena') return empezarEntrada(t.form || t.closest('form'), false);
   if (d.acc === 'entrar-otro-codigo') return otroCodigoDeEntrada(t);
   if (d.acc === 'entrar-cancelar') return cancelarEntrada();
@@ -1920,7 +1992,8 @@ async function arrancar() {
   aplicarTema();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL)) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
   if (!window.crypto || !crypto.subtle) { pantallaSola(P.conectar('Este navegador es muy antiguo para abrir los datos cifrados. Actualiza tu celular o usa Safari o Chrome.')); modo = 'sin'; return; }
-  const codigo = codigoDeLaDireccion();
+  const externo = externoDeLaDireccion();
+  const codigo = externo ? '' : codigoDeLaDireccion();
   if (!codigo) abrirDespues = clienteDeLaDireccion();
   pantallaSola(P.conectando());
   try { cuenta = (await guardado('cuenta')) || null; } catch (e) { cuenta = null; }
@@ -1931,6 +2004,8 @@ async function arrancar() {
     AVISOS = av && Array.isArray(av.tipos) ? av : { tipos: [] };
   } catch (e) { CANDADO = null; }
   await revisarBio();
+  revisarProveedores();
+  if (externo) return terminarExterno(externo);
   if (codigo) return conectarOPreguntar(codigo);
   return abrirConLaCuenta();
 }

@@ -28,6 +28,13 @@
   .bajar-acciones { display: flex; flex-direction: column; align-items: center; gap: 6px; } .bajar-acciones a.otro { font-size: 13.5px; }
   .detectado { text-align: center; font-size: 13px; color: var(--muy-tenue); margin: 12px 0 0; }
   .cuenta { text-align: center; margin: 22px 0 0; color: var(--tenue); font-size: 14.5px; }
+  .candado-descarga { max-width: 420px; margin: 18px auto 0; text-align: left; }
+  .candado-descarga label { display: block; font-size: 13.5px; font-weight: 600; margin: 10px 0 6px; }
+  .candado-descarga input { width: 100%; height: 44px; border-radius: 999px; border: 1px solid var(--linea-fuerte); padding: 0 16px; font-size: 16px; background: var(--relleno, #f5f5f7); }
+  .candado-descarga .fila { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .candado-descarga .err { color: var(--rojo, #c0392b); font-size: 13.5px; margin-top: 8px; }
+  #aviso-instalar { text-align: center; font-size: 14px; color: var(--tenue); margin-top: 12px; }
+  a.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
   #primera { background: var(--gris); --ventana: #ffffff; --superficie: #ffffff; }
   #panel-mac { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #panel-win { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -52,18 +59,30 @@
   <div class="cont">
     <div class="centro entra">
       <h1>Instala Consultas SAT</h1>
-      <p class="bajada">Descárgala, ábrela y listo. La primera vez tu computadora mostrará un aviso: es normal, y aquí ves cómo pasarlo en un minuto.</p>
+      <p class="bajada">Confirma el correo de tu cuenta, baja la app y ábrela. La primera vez tu computadora mostrará un aviso: es normal, y aquí ves cómo pasarlo en un minuto.</p>
     </div>
     <div class="tarjeta app-clara bajar-caja entra" style="animation-delay:.1s">
       <span class="simbolo" style="--t:64px" aria-hidden="true"></span>
-      <div class="bajar-info"><b>Consultas SAT</b><span id="detalle-archivo">Siempre la versión más reciente</span></div>
+      <div class="bajar-info"><b>Consultas SAT</b><span id="detalle-archivo">Sólo con cuenta activa o en prueba</span></div>
       <div class="bajar-acciones">
-        <a class="btn btn-1 btn-grande" id="bajar" href="https://github.com/femjwdnked/ConsultasSAT-descargas/releases/latest/download/ConsultasSAT-Mac.zip">Descargar para Mac</a>
-        <a class="otro" id="otro" href="https://github.com/femjwdnked/ConsultasSAT-descargas/releases/latest/download/ConsultasSAT.exe">¿Usas Windows? Descárgala aquí</a>
+        <a class="btn btn-1 btn-grande" id="bajar" href="#" aria-disabled="true">Descargar para Mac</a>
+        <a class="otro" id="otro" href="#">¿Usas Windows? Cambia abajo y confirma tu correo</a>
       </div>
     </div>
+    <div class="candado-descarga entra" style="animation-delay:.15s">
+      <label for="correo-instalar">Correo de tu cuenta</label>
+      <input id="correo-instalar" type="email" autocomplete="email" placeholder="tu@correo.com">
+      <div class="fila"><button type="button" class="btn btn-2" id="btn-pedir-instalar">Mandar código</button></div>
+      <div id="paso-codigo-instalar" hidden>
+        <label for="codigo-instalar">Código de 6 dígitos</label>
+        <input id="codigo-instalar" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+        <div class="fila"><button type="button" class="btn btn-1" id="btn-bajar-instalar">Confirmar y descargar</button></div>
+      </div>
+      <p class="err" id="error-instalar" hidden></p>
+    </div>
+    <p id="aviso-instalar" hidden></p>
     <p class="detectado" id="detectado"></p>
-    <p class="cuenta">Para usarla necesitas una cuenta: <a href="index.html#seccion-precio">empieza tu prueba gratis de 7 días</a>.</p>
+    <p class="cuenta">¿Aún no tienes cuenta? <a href="index.html#seccion-precio">Empieza tu prueba gratis de 7 días</a>.</p>
   </div>
 </section>
 
@@ -121,7 +140,7 @@
 
 <footer><div class="cont"><nav><a href="terminos.html">Términos y condiciones</a><a href="privacidad.html">Aviso de privacidad</a><a href="index.html">Inicio</a></nav><span>© 2026 Cliks. Todos los derechos reservados.</span></div></footer>
 
-<script src="instalar.js?v=1"></script>
+<script src="instalar.js?v=2"></script>
 
 <script src="visita.js" defer></script>
 <script src="mascota.js?v=7" defer></script>

@@ -309,7 +309,8 @@
           // El precio que la persona está viendo y aceptando. Si el servidor tiene otro (p. ej. justo se acabó el lanzamiento),
           // responde 409 en vez de cobrar algo distinto a lo que se aceptó.
           precio_mostrado_centavos: PLANES[PLAN_ELEGIDO].precio * 100,
-          url_exito: window.location.origin + "/gracias.html",
+          // Stripe sustituye {CHECKOUT_SESSION_ID}; el servidor lo usa para dar un boleto de descarga de un solo uso.
+          url_exito: window.location.origin + "/gracias.html?session_id={CHECKOUT_SESSION_ID}",
           url_cancelado: window.location.href,
           // Queda registrado con fecha: la ley exige poder demostrar
           // que la persona aceptó los términos y el cargo recurrente.

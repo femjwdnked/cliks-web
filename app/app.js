@@ -192,7 +192,7 @@ const MENSAJES = {
   404: 'La versión para celular todavía no está encendida. Intenta más tarde.',
   429: 'Demasiados intentos. Espera unos minutos.',
 };
-async function pedir(ruta, cuerpo) {
+async function pedir(ruta, cuerpo, conMensajeDelServidor = false) {
   const corta = new AbortController(), reloj = setTimeout(() => corta.abort(), 70000);  // el servidor puede tardar en despertar
   let r;
   try {
@@ -201,7 +201,10 @@ async function pedir(ruta, cuerpo) {
   } catch (e) { throw new ErrorServidor('Sin conexión. Revisa tu internet.', 0); } finally { clearTimeout(reloj); }
   let datos = {};
   try { datos = await r.json(); } catch (e) { datos = {}; }
-  if (!r.ok) throw new ErrorServidor(MENSAJES[r.status] || 'Algo falló. Intenta de nuevo en un momento.', r.status);
+  if (!r.ok) {
+    const delServidor = conMensajeDelServidor && r.status !== 404 && typeof datos.detail === 'string' ? datos.detail : '';
+    throw new ErrorServidor(delServidor || MENSAJES[r.status] || 'Algo falló. Intenta de nuevo en un momento.', r.status);
+  }
   return datos;
 }
 const bajarResumen = (c) => pedir('/sincronizacion/resumen/bajar', { correo: c.correo, token_celular: c.secreto });
@@ -671,19 +674,240 @@ P.conectar = (error = '') => `${cab('', modo === 'ejemplo')}
       <p>Tus clientes, sus opiniones y sus e.firmas, en tu celular.</p>
       ${!(ES_IOS || ES_ANDROID) ? '<p class="en-compu">Abre esta página en tu celular: <b>cliks.mx/app</b></p>' : ''}</div>
     ${error ? `<div class="alerta rojo"><i class="al-ic">${IC.alerta}</i><div><b>No se pudo conectar</b><span>${escapar(error)}</span></div></div>` : ''}
-    <ol class="pasos"><li>En tu computadora abre Cliks y ve a Configuración → Celular.</li><li>Toca «Conectar un celular» y escanea el código que aparece.</li></ol>
-    <button class="btn ancho presiona" data-acc="escanear" style="margin-top:22px">Escanear código</button>
-    <p class="nota-cam centro">La cámara sólo lee el código. No se toma ni se guarda ninguna foto.</p>
+    <form class="entrar" data-entrar novalidate>
+      <input class="campo" type="email" data-correo placeholder="Correo" aria-label="Correo" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" value="${escapar(ultimoCorreo)}">
+      <input class="campo" type="password" data-contrasena placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
+      <div class="error-txt" data-err role="alert" hidden></div>
+      <button class="btn ancho presiona" type="submit">Entrar</button>
+      <button type="button" class="otra" data-acc="entrar-sin-contrasena">No tengo contraseña: mándame un código</button>
+    </form>
+    <div class="o-sep" aria-hidden="true"><span>o</span></div>
+    <button class="btn gris ancho" data-acc="escanear">Escanear el código de la compu</button>
+    <p class="nota-cam centro">Está en Cliks de tu computadora: Configuración → Celular. La cámara sólo lee el código; no se guarda ninguna foto.</p>
     <button class="otra" data-acc="pegar" ${mostrarPegado ? 'hidden' : ''}>Pegar el código</button>
     <form data-form class="pegar" ${mostrarPegado ? '' : 'hidden'} novalidate><div class="campo-pegar"><input class="campo" data-codigo placeholder="CLIKS1:…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código de conexión"><button type="button" class="cp-x" data-acc="borrar-codigo" aria-label="Borrar" hidden>${IC.cerrar}</button><button type="button" class="cp-pegar" data-acc="pegar-codigo">Pegar</button></div>
       <div class="error-txt" data-err hidden></div>
       <button class="btn ancho presiona" type="submit">Conectar</button></form>
-    ${modo === 'ejemplo' ? '' : '<button class="btn suave ancho" data-acc="ejemplo">Ver con clientes de ejemplo</button>'}
+    ${modo === 'ejemplo' ? '' : '<button class="otra" data-acc="ejemplo">Ver con clientes de ejemplo</button>'}
     ${instalada() || !(ES_IOS || ES_ANDROID) ? '' : '<button class="otra" data-ir="instalar">Agregar a pantalla de inicio</button>'}
     <div class="pie-legal">Cliks no pertenece al SAT.</div></div>`;
 P.conectando = () => `<div class="pad cargando-pantalla"><div class="portada"><div class="simbolo">${SIMBOLO}</div><h2>Conectando…</h2>
     <p>Abriendo los datos que mandó tu computadora. La primera vez puede tardar unos segundos.</p></div></div>`;
 
+
+// ───────────── 1.45: entrar con correo, contraseña y código (sin QR) ─────────────
+// Los clientes van cifrados con una llave que vive en la computadora; el servidor nunca la tiene. Entrar con correo y contraseña
+// demuestra quién eres, pero no trae esa llave. Hay dos formas de traerla (ver servidor_licencias/entrada_celular.py):
+//   A) LA COMPU APRUEBA (siempre). Este celular y la computadora se ponen de acuerdo en una llave de un solo uso (ECDH P-256), los
+//      dos muestran el mismo número de 6 cifras y, si la persona dice «Sí, conectar» en la compu, llega el código de siempre
+//      (CLIKS1:…) en un sobre que sólo este celular abre (HKDF-SHA256 + AES-GCM). El celular se compromete con su llave (manda su
+//      huella) ANTES de ver la de la compu, para que nadie en medio pueda fabricar una llave que dé el mismo número.
+//   B) SÓLO CONTRASEÑA (si se prendió en la compu). La llave viene del servidor CERRADA con la contraseña (PBKDF2-SHA256,
+//      600 000 vueltas) y se abre aquí. La contraseña nunca sale del celular más que para entrar, igual que en la compu.
+// La e.firma y las contraseñas del SAT no viajan en ninguna de las dos.
+let ultimoCorreo = '';
+let ent = null;              // el trámite en curso: { turno, correo, contrasena, boleto, privada, pub, pubCompu, revelada, numero }
+let entTurno = 0;
+const ETIQUETA_SOBRE = 'cliks-enlace-v1|';
+const aBytes = (t) => new TextEncoder().encode(t);
+const aB64url = (bytes) => { let s = ''; new Uint8Array(bytes).forEach((x) => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const aHex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+const juntar = (...partes) => { const r = new Uint8Array(partes.reduce((n, p) => n + p.length, 0)); let i = 0; partes.forEach((p) => { r.set(p, i); i += p.length; }); return r; };
+const etiquetaDelCelular = () => (ES_IOS ? 'iPhone' : ES_ANDROID ? 'Android' : 'Celular');
+const correoConForma = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+
+P.entrarCodigo = (correo, error = '') => `<div class="pad texto"><div class="portada"><div class="simbolo">${SIMBOLO}</div></div>
+    <h1 data-titulo>Revisa tu correo</h1>
+    <p>Te mandamos un código de 6 números a <b>${escapar(correo)}</b>.</p>
+    <form class="entrar" data-entrar-codigo novalidate>
+      <input class="campo cifras" data-cifras inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000000" aria-label="Código de 6 números">
+      <div class="error-txt" data-err role="alert" ${error ? '' : 'hidden'}>${escapar(error)}</div>
+      <button class="btn ancho presiona" type="submit">Continuar</button>
+    </form>
+    <p class="tenue centro chico">Si no llega en un minuto, revisa la carpeta de correo no deseado.</p>
+    <button class="otra" data-acc="entrar-otro-codigo">Mandar otro código</button>
+    <button class="otra" data-acc="entrar-cancelar">Cancelar</button></div>`;
+P.entrarEsperando = () => {
+  const n = ent && ent.numero;
+  return `<div class="pad texto"><div class="portada"><div class="simbolo">${SIMBOLO}</div></div>
+    <h1 data-titulo>Abre Cliks en tu computadora</h1>
+    ${n ? `<p>Tu computadora te va a preguntar si quieres conectar este celular. Revisa que salga este mismo número:</p>
+      <div class="numero-enlace" aria-label="Número ${n.split('').join(' ')}">${n.slice(0, 3)} ${n.slice(3)}</div>
+      <p class="tenue centro chico">Si es el mismo, toca «Sí, conectar» en la computadora. Si no, toca «No fui yo».</p>`
+    : `<p>Con Cliks abierta, tu computadora te va a preguntar si quieres conectar este celular.</p>
+      <div class="esperando-compu" role="status"><span class="puntos-espera" aria-hidden="true"><i></i><i></i><i></i></span>Esperando a tu computadora…</div>`}
+    ${ent && ent.contrasena === null && ent.conContrasena ? '<p class="tenue chico">¿Quieres entrar sin la computadora la próxima vez? Actívalo en Cliks de tu computadora: Configuración → Celular.</p>' : ''}
+    <button class="btn gris ancho" data-acc="entrar-cancelar" style="margin-top:26px">Cancelar</button></div>`;
+};
+
+function ocupado(boton, si) {
+  if (!boton) return;
+  if (si) { boton.dataset.txt = boton.textContent; boton.disabled = true; boton.classList.add('gira'); boton.textContent = 'Un momento…'; }
+  else { boton.disabled = false; boton.classList.remove('gira'); if (boton.dataset.txt) boton.textContent = boton.dataset.txt; }
+}
+function errorEnForma(f, msg, campo) {
+  const err = $('[data-err]', f);
+  if (err) { err.hidden = !msg; err.textContent = msg || ''; }
+  if (campo) { campo.classList.remove('tiembla'); void campo.offsetWidth; campo.classList.add('tiembla', 'error'); campo.focus(); }
+}
+function cancelarEntrada(msg = '') {
+  ent = null; entTurno++;
+  pantallaConectar(msg);
+}
+
+// Paso 1: correo (+ contraseña). El servidor manda el código al correo.
+async function empezarEntrada(f, conContrasena) {
+  const campoCorreo = $('[data-correo]', f), campoClave = $('[data-contrasena]', f), boton = $('button[type="submit"]', f);
+  const correo = String(campoCorreo.value || '').trim().toLowerCase();
+  const contrasena = conContrasena ? String(campoClave.value || '') : '';
+  ultimoCorreo = correo;
+  if (!correoConForma(correo)) return errorEnForma(f, correo ? 'Ese correo no se ve bien.' : 'Escribe tu correo.', campoCorreo);
+  if (conContrasena && !contrasena) return errorEnForma(f, 'Escribe tu contraseña, o toca «No tengo contraseña».', campoClave);
+  errorEnForma(f, '');
+  if (modo === 'ejemplo') { modo = 'sin'; CLIENTES = []; generado = null; }
+  ocupado(boton, true);
+  try {
+    const r = await pedir('/sincronizacion/entrar/iniciar', { correo, contrasena: contrasena || null, etiqueta: etiquetaDelCelular() }, true);
+    if (!r || typeof r.boleto !== 'string') throw new ErrorServidor('Algo falló. Intenta de nuevo en un momento.', 0);
+    ent = { turno: ++entTurno, correo, contrasena: contrasena || null, conContrasena: !!contrasena, boleto: r.boleto };
+    pantallaSola(P.entrarCodigo(correo));
+    setTimeout(() => { const c = $('[data-cifras]'); if (c) c.focus(); }, 60);
+  } catch (e) {
+    ocupado(boton, false);
+    errorEnForma(f, e.message || 'Algo falló. Intenta de nuevo.', e.codigo === 401 ? campoClave : null);
+  }
+}
+
+async function otroCodigoDeEntrada(boton) {
+  if (!ent) return cancelarEntrada();
+  boton.disabled = true;
+  try {
+    const r = await pedir('/sincronizacion/entrar/iniciar', { correo: ent.correo, contrasena: ent.contrasena, etiqueta: etiquetaDelCelular() }, true);
+    ent.boleto = r.boleto;
+    aviso('Te mandamos otro código');
+  } catch (e) { aviso(e.message || 'No se pudo mandar. Intenta de nuevo.', 'rojo'); }
+  finally { setTimeout(() => { boton.disabled = false; }, 30000); }        // el servidor pide 30 s entre códigos
+}
+
+// Paso 2: el código del correo. Aquí el celular ya se compromete con su llave (forma A).
+async function mandarCodigoDeEntrada(f) {
+  if (!ent) return cancelarEntrada();
+  const campo = $('[data-cifras]', f), boton = $('button[type="submit"]', f);
+  const codigo = String(campo.value || '').replace(/\D/g, '');
+  if (codigo.length !== 6) return errorEnForma(f, 'El código tiene 6 números.', campo);
+  if (boton.disabled) return;
+  errorEnForma(f, '');
+  ocupado(boton, true);
+  const turno = ent.turno;
+  try {
+    if (!ent.privada) {
+      const par = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+      ent.privada = par.privateKey;
+      ent.pub = new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey));
+    }
+    const compromiso = aHex(await crypto.subtle.digest('SHA-256', ent.pub));
+    const r = await pedir('/sincronizacion/entrar/codigo', { correo: ent.correo, boleto: ent.boleto, codigo, compromiso }, true);
+    if (!ent || ent.turno !== turno) return;
+    if (r.modo === 'contrasena') {
+      const texto = await abrirConContrasena(r);
+      ent = null; entTurno++;
+      return conectarOPreguntar(texto);
+    }
+    ent.contrasena = null;                 // ya no hace falta: se borra de la memoria
+    pantallaSola(P.entrarEsperando());
+    esperarCompu(turno);
+  } catch (e) {
+    if (!ent || ent.turno !== turno) return;
+    ocupado(boton, false);
+    if (e.message === MENSAJE_VENCIDO) return cancelarEntrada(e.message);
+    errorEnForma(f, e.message || 'Algo falló. Intenta de nuevo.', campo);
+  }
+}
+const MENSAJE_VENCIDO = 'Este intento ya venció. Vuelve a empezar.';
+
+// Forma B: la llave del resumen viene cerrada con la contraseña; se abre aquí y se arma el mismo código del QR.
+async function abrirConContrasena(r) {
+  const e = r.envuelta || {}, vueltas = Number(e.vueltas);
+  if (!Number.isInteger(vueltas) || vueltas < 600000 || vueltas > 5000000 || !/^[A-Za-z0-9_-]{22,64}$/.test(r.token_celular || '')) {
+    throw new Error('Lo que mandó el servidor no se ve bien. Conecta este celular con el código QR.');
+  }
+  try {
+    const base = await crypto.subtle.importKey('raw', aBytes(ent.contrasena.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+    const llave = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(e.sal), iterations: vueltas }, base,
+      { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const crudo = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(e.nonce), additionalData: aBytes('cliks-llave-v1|' + ent.correo), tagLength: 128 },
+      llave, deB64(e.cifrado));
+    return `${PREFIJO}${aB64url(crudo)}.${r.token_celular}.${ent.correo}`;
+  } catch (x) {
+    throw new Error('No se pudo abrir con tu contraseña. Conecta este celular con el código QR y vuelve a activar «Entrar sin esta computadora».');
+  } finally { ent.contrasena = null; }
+}
+
+// Forma A: preguntar al servidor si la computadora ya contestó. Cada 2.5 s el primer minuto y medio, luego cada 5 s.
+async function esperarCompu(turno) {
+  const inicio = Date.now();
+  let pausa = 0;
+  const sigue = () => ent && ent.turno === turno;
+  while (sigue()) {
+    await espera(pausa || 2500);
+    if (!sigue()) return;
+    let r;
+    try {
+      r = await pedir('/sincronizacion/entrar/estado', { correo: ent.correo, boleto: ent.boleto }, true);
+      pausa = Date.now() - inicio < 90000 ? 2500 : 5000;
+    } catch (e) {
+      if (!sigue()) return;
+      if (e.codigo === 0 || e.codigo === 429 || e.codigo >= 500) { pausa = Math.min((pausa || 2500) * 2, 15000); continue; }
+      return cancelarEntrada(e.message);
+    }
+    if (!sigue()) return;
+    try {
+      if (r.pub_compu) {
+        const pc = deB64url(r.pub_compu);
+        if (pc.length !== 65 || pc[0] !== 4) throw new Error('mala');
+        if (ent.pubCompu && aB64url(ent.pubCompu) !== aB64url(pc)) return cancelarEntrada('Algo cambió a la mitad. Vuelve a empezar.');
+        ent.pubCompu = pc;
+        if (!ent.revelada) {
+          const rv = await pedir('/sincronizacion/entrar/revelar', { correo: ent.correo, boleto: ent.boleto, pub_celular: aB64url(ent.pub) }, true);
+          if (!sigue()) return;
+          if (!rv.listo) return cancelarEntrada('Algo cambió a la mitad. Vuelve a empezar.');
+          ent.revelada = true;
+          ent.numero = await numeroDeEnlace(ent.pub, ent.pubCompu);
+          pantallaSola(P.entrarEsperando()); vibrar(8);
+        }
+      }
+      if (r.estado === 'rechazada') return cancelarEntrada('Tu computadora no aprobó la conexión. Si no fuiste tú, cambia tu contraseña.');
+      if (r.estado === 'aprobada') {
+        if (!ent.revelada || !r.sobre) return cancelarEntrada('Algo cambió a la mitad. Vuelve a empezar.');
+        const texto = await abrirSobre(r.sobre);
+        let cod;
+        try { cod = leerCodigo(texto); } catch (x) { cod = null; }
+        if (!cod || cod.correo !== ent.correo) return cancelarEntrada('Lo que mandó tu computadora no se pudo abrir. Vuelve a empezar.');
+        ent = null; entTurno++;
+        return conectarOPreguntar(texto);
+      }
+    } catch (e) {
+      if (!sigue()) return;
+      if (e instanceof ErrorServidor && (e.codigo === 0 || e.codigo === 429 || e.codigo >= 500)) { pausa = 5000; continue; }
+      return cancelarEntrada(e instanceof ErrorServidor ? e.message : 'Lo que mandó tu computadora no se pudo abrir. Vuelve a empezar.');
+    }
+  }
+}
+// Las 6 cifras: las mismas que calcula la computadora (automatizacion/entrada_celular.py → numero).
+async function numeroDeEnlace(pubCel, pubCompu) {
+  const h = new DataView(await crypto.subtle.digest('SHA-256', juntar(aBytes(ETIQUETA_SOBRE), pubCel, pubCompu)));
+  return String(h.getUint32(0) % 1000000).padStart(6, '0');
+}
+async function abrirSobre(sobre) {
+  const suya = await crypto.subtle.importKey('raw', ent.pubCompu, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const compartido = await crypto.subtle.deriveBits({ name: 'ECDH', public: suya }, ent.privada, 256);
+  const base = await crypto.subtle.importKey('raw', compartido, 'HKDF', false, ['deriveKey']);
+  const info = aBytes(ETIQUETA_SOBRE + ent.correo);
+  const llave = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: await crypto.subtle.digest('SHA-256', juntar(ent.pub, ent.pubCompu)), info },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(sobre.nonce), additionalData: info, tagLength: 128 }, llave, deB64(sobre.cifrado));
+  return new TextDecoder().decode(claro);
+}
 P.buscar = () => `<div class="busca-cab"><label class="campo-busca">${IC.buscar}<input type="search" data-q placeholder="Cliente o RFC" autocomplete="off" aria-label="Buscar cliente o RFC"></label><button class="cancelar" data-atras>Cancelar</button></div>
   <div class="pad" data-res></div>`;
 let recientes = [];
@@ -1415,6 +1639,9 @@ $('#tel').addEventListener('click', (ev) => {
   if (d.acc === 'pegar-en-vez') { atras(); return verPegar(); }
   if (d.acc === 'cerrar-escaner') return cerrarEscaner();
   if (d.acc === 'pegar') return verPegar();
+  if (d.acc === 'entrar-sin-contrasena') return empezarEntrada(t.form || t.closest('form'), false);
+  if (d.acc === 'entrar-otro-codigo') return otroCodigoDeEntrada(t);
+  if (d.acc === 'entrar-cancelar') return cancelarEntrada();
   if (d.acc === 'campana') return abrirCampana(t);
   if (d.acc === 'copiar-rfc') {
     const ok = () => { t.innerHTML = IC.ok; t.classList.add('hecho'); aviso('RFC copiado'); setTimeout(() => { t.innerHTML = IC.copiar; t.classList.remove('hecho'); }, 2000); };
@@ -1525,10 +1752,19 @@ $('#tel').addEventListener('input', (ev) => {
   if (ev.target.matches('[data-buscar]')) pintarLista(ev.target.closest('.pagina'));
   if (ev.target.matches('[data-q]')) pintarBusqueda(ev.target.closest('.pagina'));
   if (ev.target.matches('[data-qdocs]')) pintarDocs(ev.target.closest('.pagina'));
+  if (ev.target.matches('[data-correo], [data-contrasena]')) { ev.target.classList.remove('error'); const er = $('[data-err]', ev.target.form); if (er) er.hidden = true; }
+  if (ev.target.matches('[data-cifras]')) {
+    const c = ev.target, solo = c.value.replace(/\D/g, '').slice(0, 6);
+    if (c.value !== solo) c.value = solo;
+    c.classList.remove('error'); const er = $('[data-err]', c.form); if (er) er.hidden = true;
+    if (solo.length === 6) c.form.requestSubmit ? c.form.requestSubmit() : mandarCodigoDeEntrada(c.form);
+  }
   if (ev.target.matches('[data-codigo]')) { ev.target.classList.remove('error'); $('[data-err]', ev.target.form).hidden = true; $('.cp-x', ev.target.form).hidden = !ev.target.value; }
 });
 $('#tel').addEventListener('submit', (ev) => {
   ev.preventDefault();
+  if (ev.target.matches('[data-entrar]')) return empezarEntrada(ev.target, true);
+  if (ev.target.matches('[data-entrar-codigo]')) return mandarCodigoDeEntrada(ev.target);
   const f = ev.target, campo = $('[data-codigo]', f), err = $('[data-err]', f);
   try { leerCodigo(campo.value); } catch (e) {
     campo.classList.remove('tiembla'); void campo.offsetWidth; campo.classList.add('tiembla', 'error');

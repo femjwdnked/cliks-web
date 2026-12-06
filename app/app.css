@@ -402,6 +402,23 @@ a.celda { color: inherit; text-decoration: none; }
 .btn.rojo-f { background: var(--rojo-raya); }
 .otra { display: block; width: 100%; margin-top: 18px; color: var(--azul); font-size: calc(15 * var(--u)); font-weight: 600; height: 44px; }
 .pegar[hidden] { display: none !important; }
+/* 1.45: entrar con correo, contraseña y código */
+.entrar { margin-top: 6px; }
+.entrar .campo { margin-top: 10px; }
+.entrar .campo:first-child { margin-top: 20px; }
+.entrar .btn { margin-top: 14px; }
+.entrar .otra { margin-top: 6px; }
+.campo.cifras { text-align: center; font-size: calc(26 * var(--u)); letter-spacing: .32em; font-variant-numeric: tabular-nums; min-height: 58px; height: auto; padding-left: calc(14px + .32em); }
+.o-sep { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; color: var(--muy-tenue); font-size: calc(13 * var(--u)); }
+.o-sep::before, .o-sep::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+.texto .centro, p.centro { text-align: center; }
+.texto .chico, p.chico { font-size: calc(13.5 * var(--u)); line-height: 1.45; }
+.numero-enlace { margin: 22px 0 4px; text-align: center; font-family: var(--titulo); font-size: calc(46 * var(--u)); font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--azul); animation: aparece 420ms var(--ease) both; }
+.esperando-compu { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 26px; padding: 16px; border-radius: var(--r-m, 16px); background: var(--relleno); color: var(--tenue); font-size: calc(15 * var(--u)); }
+.puntos-espera { display: inline-flex; gap: 4px; }
+.puntos-espera i { width: 7px; height: 7px; border-radius: 50%; background: var(--azul); animation: late 1.1s ease-in-out infinite; }
+.puntos-espera i:nth-child(2) { animation-delay: .18s; } .puntos-espera i:nth-child(3) { animation-delay: .36s; }
+@media (prefers-reduced-motion: reduce) { .puntos-espera i, .numero-enlace { animation: none; } }
 .pegar .campo { margin-top: 8px; }
 .cuenta.fija { cursor: default; } .cuenta.fija:active { background: var(--tarjeta); }
 .cuenta b.correo { font-size: calc(16 * var(--u)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

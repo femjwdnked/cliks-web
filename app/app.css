@@ -758,3 +758,9 @@ button.pdf-f:active { transform: scale(.98); background: var(--sup-toque); trans
   width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 .copia-b, .filtros button { position: relative; }
 .buscar { min-height: 44px; }
+
+/* 6-dic: la app no se hace chiquita ni se mueve con dos dedos (como una app de verdad). El tamaño de la letra sí sigue el
+   ajuste del iPhone. En el candado no se mueve nada: sólo se tocan las teclas. */
+body { touch-action: pan-x pan-y; }
+#candado, #cortina { touch-action: none; }
+html.con-candado, html.con-candado body { background: #2f6fed; }

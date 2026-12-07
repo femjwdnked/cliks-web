@@ -36,6 +36,14 @@
   .lista b { color: var(--tinta); }
   .espera { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 12px 14px; border-radius: var(--r-3); background: var(--ambar-suave); color: var(--tinta); font-size: 14px; }
   .pie-r { margin: 18px 0 0; font-size: 14px; color: var(--tenue); text-align: center; }
+  #aviso-descarga { margin-top: 14px; font-size: 14px; color: var(--tenue); }
+  #aviso-descarga.malo { color: var(--rojo, #c0392b); }
+  #caja-codigo { margin-top: 22px; text-align: left; max-width: 420px; margin-inline: auto; }
+  #caja-codigo label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  #caja-codigo input { width: 100%; height: 44px; border-radius: 999px; border: 1px solid var(--linea-fuerte); padding: 0 16px; font-size: 16px; background: var(--relleno, #f5f5f7); }
+  #caja-codigo .fila { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #caja-codigo .err { color: var(--rojo, #c0392b); font-size: 13.5px; margin-top: 8px; }
+  a.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
   @media (max-width: 560px) { .cont { padding-inline: 16px; } .caja, .rapido { padding: 26px 18px; } .avance > div { font-size: 12px; } }
 </style>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -58,8 +66,24 @@
         <div role="listitem"><i>3</i>Entra con tu correo</div>
       </div>
       <div class="bajar entra" style="animation-delay:.38s">
-        <a href="https://github.com/femjwdnked/ConsultasSAT-descargas/releases/latest/download/ConsultasSAT-Mac.zip" id="link-descargar" class="btn btn-1 btn-grande">Descargar Consultas SAT</a>
-        <div id="texto-descarga-otro"><a class="otro" id="otro" href="https://github.com/femjwdnked/ConsultasSAT-descargas/releases/latest/download/ConsultasSAT.exe">¿Usas Windows? Descárgala aquí</a></div>
+        <a href="#" id="link-descargar" class="btn btn-1 btn-grande" aria-disabled="true">Preparando tu descarga…</a>
+        <div id="texto-descarga-otro"><a class="otro" id="otro" href="#"></a></div>
+        <p id="aviso-descarga" hidden></p>
+        <div id="caja-codigo" hidden>
+          <label for="correo-descarga">Correo con el que pagaste</label>
+          <input id="correo-descarga" type="email" autocomplete="email" placeholder="tu@correo.com">
+          <div class="fila">
+            <button type="button" class="btn btn-2" id="btn-pedir-codigo">Mandar código</button>
+          </div>
+          <div id="paso-codigo" hidden style="margin-top:14px">
+            <label for="codigo-descarga">Código de 6 dígitos</label>
+            <input id="codigo-descarga" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+            <div class="fila">
+              <button type="button" class="btn btn-1" id="btn-confirmar-codigo">Descargar</button>
+            </div>
+          </div>
+          <p class="err" id="error-codigo" hidden></p>
+        </div>
       </div>
     </div>
 
@@ -83,7 +107,7 @@
   </div>
 </main>
 
-<script src="gracias.js?v=1"></script>
+<script src="gracias.js?v=2"></script>
 <script src="visita.js" defer></script>
 <script src="mascota.js?v=7" defer></script>
 </body>

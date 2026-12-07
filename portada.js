@@ -19,7 +19,7 @@
 
   // Qué versión de los términos aceptó. Si algún día cambian, poder
   // demostrar cuál era la vigente el día que la persona contrató.
-  const VERSION_TERMINOS = "2026-12-03";
+  const VERSION_TERMINOS = "2026-12-06";
 
   // El domicilio (art. 76 Bis III de la Ley Federal de Protección al Consumidor) está escrito directo en el
   // <p id="domicilio"> de la sección «¿Necesitas ayuda antes de contratar?»: así se ve aunque no corra JavaScript.
@@ -309,7 +309,8 @@
           // El precio que la persona está viendo y aceptando. Si el servidor tiene otro (p. ej. justo se acabó el lanzamiento),
           // responde 409 en vez de cobrar algo distinto a lo que se aceptó.
           precio_mostrado_centavos: PLANES[PLAN_ELEGIDO].precio * 100,
-          url_exito: window.location.origin + "/gracias.html",
+          // Stripe sustituye {CHECKOUT_SESSION_ID}; el servidor lo usa para dar un boleto de descarga de un solo uso.
+          url_exito: window.location.origin + "/gracias.html?session_id={CHECKOUT_SESSION_ID}",
           url_cancelado: window.location.href,
           // Queda registrado con fecha: la ley exige poder demostrar
           // que la persona aceptó los términos y el cargo recurrente.

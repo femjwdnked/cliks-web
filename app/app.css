@@ -96,6 +96,15 @@ h1 { font-family: var(--titulo); font-size: calc(34 * var(--u)); line-height: 1.
 /* Filas de clientes */
 .av { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: calc(17 * var(--u)); }
 .av.chico { width: 30px; height: 30px; font-size: calc(13 * var(--u)); }
+/* 1.45: anillo de la e.firma + días en la bolita (como la app de la compu) */
+.anillo { position: relative; width: 48px; height: 48px; flex: none; display: grid; place-items: center; }
+.anillo svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 3.5; }
+.anillo .fondo { stroke: var(--relleno-2); }
+.anillo .arco { stroke-linecap: round; animation: llena-anillo .9s var(--ease) both; }
+@keyframes llena-anillo { from { stroke-dashoffset: var(--L); } }
+.anillo .av { width: 36px; height: 36px; font-size: calc(17 * var(--u)); }
+.anillo .insignia { position: absolute; right: -6px; bottom: -4px; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; display: grid; place-items: center; border: 2px solid var(--sup, var(--fondo)); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .anillo .arco { animation: none; } }
 .lista { border-top: 1px solid var(--linea); }
 .fila { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 0; text-align: left; border-bottom: 1px solid var(--linea); }
 .fila:active { opacity: .6; }

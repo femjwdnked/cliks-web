@@ -310,6 +310,17 @@ function consejo(c) {
   return null;
 }
 const av = (c, cls = '') => `<span class="av ${cls}" style="background:${color(c.rfc)}" aria-hidden="true">${escapar(c.nombre.trim()[0] || '?')}</span>`;
+// 1.45 (igual que la app de la compu): la letra dentro de un anillo que dice cuánto le queda a la e.firma y los días en
+// una bolita chica. Verde más de 60 días, ámbar de 60 a 31, rojo 30 o menos, morado vencida. La bolita usa el tono
+// oscuro de cada color para que el número blanco se lea.
+const ANILLO = { bien: ['#1E9E5A', '#157A45'], aviso: ['#C47A00', '#99600A'], mal: ['#D63B3B', '#C42F2F'], vencida: ['#8B4FD6', '#6B21A8'] };
+const nivelDe = (d) => (d === null || d === undefined ? null : d < 0 ? 'vencida' : d <= 30 ? 'mal' : d <= 60 ? 'aviso' : 'bien');
+function anillo(c) {
+  const n = nivelDe(c.vence), r = 22.25, L = +(2 * Math.PI * r).toFixed(2);
+  const fin = n ? +(L * (1 - Math.max(0.04, Math.min(1, c.vence / 365)))).toFixed(2) : L;
+  const [arco, bolita] = n ? ANILLO[n] : [];
+  return `<span class="anillo" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="fondo" cx="24" cy="24" r="${r}"/>${n ? `<circle class="arco" cx="24" cy="24" r="${r}" stroke="${arco}" stroke-dasharray="${L}" style="stroke-dashoffset:${fin};--L:${L}px"/>` : ''}</svg>${av(c)}${n ? `<span class="insignia" style="background:${bolita}">${c.vence < 0 ? '!' : c.vence}</span>` : ''}</span>`;
+}
 function estado(c) {
   if (neg(c)) return ['Opinión negativa', 'rojo'];
   if (vencida(c)) return ['e.firma vencida', 'rojo'];
@@ -321,7 +332,7 @@ function estado(c) {
 const conMarcas = (nombre, marcas) => (/\S{12,}$/.test(nombre) ? nombre + marcas : nombre.replace(/(\S*)$/, `<span style="white-space:nowrap">$1${marcas}</span>`));
 function fila(c) {
   const [t, cls] = estado(c), nombre = escapar(c.nombre);
-  return `<button class="fila" data-rfc="${escapar(c.rfc)}">${av(c)}<span class="datos"><span class="nom">${c.fav || c.ok ? conMarcas(nombre, (c.ok ? IC.sello : '') + (c.fav ? IC.ancla : '')) : nombre}</span></span>
+  return `<button class="fila" data-rfc="${escapar(c.rfc)}">${anillo(c)}<span class="datos"><span class="nom">${c.fav || c.ok ? conMarcas(nombre, (c.ok ? IC.sello : '') + (c.fav ? IC.ancla : '')) : nombre}</span></span>
     <span class="der chapa ${cls}">${t}</span></button>`;
 }
 const urgencia = (c) => (neg(c) ? 0 : vencida(c) ? 1 : porVencer(c) ? 2 : 3);

@@ -1,7 +1,7 @@
 /* Cliks en el celular: guarda la app misma (sus pantallas, no tus datos) para que abra sin internet.
  * Tus clientes NO pasan por aquí: llegan cifrados del servidor de Cliks y se guardan cifrados aparte.
  * Siempre intenta traer la versión más nueva; si no hay internet, usa la que ya tenía. */
-const CAJA = 'cliks-app-v9';
+const CAJA = 'cliks-app-v10';
 const PIEZAS = ['/app/', '/app/app.css', '/app/app.js', '/app/manifest.webmanifest',
   '/app/iconos/icono-192.png', '/app/iconos/apple-touch-icon.png', '/app/iconos/favicon-64.png'];
 

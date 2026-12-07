@@ -12,6 +12,7 @@ const cajaCodigo = document.getElementById("caja-codigo");
 // El botón grande es el del sistema elegido (al principio, el detectado). La liga del otro sistema sólo se
 // enseña si de verdad trae su enlace: nunca una liga que no lleva a ningún lado.
 let elegidoMac = ES_MAC;
+let pidiendo = false;     // mientras se canjea el código, las pestañas ya no cambian el sistema pedido
 
 function textoBotones(macUrl, winUrl) {
   const [mio, suyo] = elegidoMac ? [macUrl, winUrl] : [winUrl, macUrl];
@@ -112,8 +113,10 @@ async function confirmarYBajar() {
   }
   const btn = document.getElementById("btn-confirmar-codigo");
   btn.disabled = true;
+  pidiendo = true;
+  const pedidoMac = elegidoMac;
   try {
-    const sistema = elegidoMac ? "mac" : "windows";     // el de la pestaña elegida: el código se gasta en ése
+    const sistema = pedidoMac ? "mac" : "windows";     // el de la pestaña elegida: el código se gasta en ése
     const r = await fetch(SERVIDOR + "/descargas/con-codigo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -123,7 +126,8 @@ async function confirmarYBajar() {
     if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Código incorrecto o vencido.");
     const url = d.url || d.mac || d.windows;
     if (!url) throw new Error("No se pudo armar el enlace.");
-    if (elegidoMac) textoBotones(url, "");
+    elegidoMac = pedidoMac;
+    if (pedidoMac) textoBotones(url, "");
     else textoBotones("", url);
     mostrarAviso("Listo. El enlace es de un solo uso.");
     location.href = url;
@@ -131,6 +135,7 @@ async function confirmarYBajar() {
     err.textContent = (e && e.message) || "No se pudo.";
     err.hidden = false;
   } finally {
+    pidiendo = false;
     btn.disabled = false;
   }
 }
@@ -138,7 +143,7 @@ async function confirmarYBajar() {
 // Pestañas Mac / Windows de la guía.
 function mostrar(mac) {
   // Sólo mientras no hay enlace listo: entonces la pestaña también elige qué instalador pedir con el código.
-  if (!boton.getAttribute("href")) {
+  if (!boton.getAttribute("href") && !pidiendo) {
     elegidoMac = mac;
     if (!cajaCodigo || !cajaCodigo.hidden) boton.textContent = "Confirma tu correo para descargar (" + (mac ? "Mac" : "Windows") + ")";
   }

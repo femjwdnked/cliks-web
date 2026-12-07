@@ -15,10 +15,18 @@ function etq(mac) {
 
 // El botón grande, su detalle y la liga «¿Usas…?» siempre dicen el MISMO sistema que la pestaña elegida abajo:
 // el código de 6 dígitos se gasta en ese instalador, así que nunca pueden decir otro.
+// Enlaces ya pedidos con el código, por sistema: cambiar de pestaña no los borra (el código ya se gastó).
+const listos = { mac: "", windows: "" };
 function rotular(mac) {
   bajar.textContent = "Descargar para " + etq(mac)[0];
-  bajar.removeAttribute("href");
-  bajar.setAttribute("aria-disabled", "true");
+  const listo = listos[mac ? "mac" : "windows"];
+  if (listo) {
+    bajar.href = listo;
+    bajar.removeAttribute("aria-disabled");
+  } else {
+    bajar.removeAttribute("href");
+    bajar.setAttribute("aria-disabled", "true");
+  }
   otro.textContent = "¿Usas " + etq(mac)[1] + "? Cámbialo aquí";
   otro.setAttribute("href", "#");
   document.getElementById("detalle-archivo").textContent = "Sólo con cuenta activa o en prueba · " + (mac ? "Archivo .zip · macOS" : "Archivo .exe · Windows 10 u 11");
@@ -87,18 +95,19 @@ async function confirmarYBajar(sistema) {
   }
   const btn = document.getElementById("btn-bajar-instalar");
   btn.disabled = true;
+  const pedido = sistema || sistemaActual();       // se fija al pedir: si cambian de pestaña a medio camino, no se confunde
   try {
     const r = await fetch(SERVIDOR + "/descargas/con-codigo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ correo, codigo, sistema: sistema || sistemaActual() }),
+      body: JSON.stringify({ correo, codigo, sistema: pedido }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Código incorrecto o vencido.");
     const url = d.url || d.mac || d.windows;
     if (!url) throw new Error("No se pudo armar el enlace.");
-    bajar.href = url;
-    bajar.removeAttribute("aria-disabled");
+    listos[pedido] = url;
+    rotular(sistemaActual() === "mac");
     if (aviso) {
       aviso.hidden = false;
       aviso.textContent = "Enlace de un solo uso. Si lo compartes o caduca, pide otro código.";

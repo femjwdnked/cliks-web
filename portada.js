@@ -19,7 +19,7 @@
 
   // Qué versión de los términos aceptó. Si algún día cambian, poder
   // demostrar cuál era la vigente el día que la persona contrató.
-  const VERSION_TERMINOS = "2026-12-06";
+  const VERSION_TERMINOS = "2026-12-07";
 
   // El domicilio (art. 76 Bis III de la Ley Federal de Protección al Consumidor) está escrito directo en el
   // <p id="domicilio"> de la sección «¿Necesitas ayuda antes de contratar?»: así se ve aunque no corra JavaScript.

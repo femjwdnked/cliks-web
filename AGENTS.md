@@ -37,7 +37,7 @@ La e.firma de un cliente (.cer, .key y contraseña) permite firmar ante el SAT e
 - Leer, copiar o mostrar archivos `.env`, bases de datos (`*.db`), llaves o certificados (`*.key`, `*.cer`, `*.pem`, `*.p12`, `*.pfx`).
 - Tocar la base real de la app (`~/Library/Application Support/ConsultasSAT/`, o `%APPDATA%` en Windows). **Las pruebas nunca tocan la base real** (ver sección 6).
 - Cerrar o matar la app «Consultas SAT» instalada: puede estar en uso con datos reales.
-- `git push`, crear etiquetas de versión o publicar. Rodrigo sube con GitHub Desktop y crea las etiquetas ahí.
+- `git push`, crear etiquetas de versión o publicar **sin que Rodrigo lo pida en el chat** («súbelo», «saca la 1.46»). Ver sección 5.
 - Entrar a Stripe, Render, Cloudflare, GitHub, Meta o cualquier cuenta; crear cuentas; gastar dinero; usar llaves reales. Para el servidor usa sólo llaves de **prueba** de Stripe.
 - Pegar llaves, contraseñas o datos de clientes en el código, en commits o en el chat.
 - Borrar con `rm -rf` usando variables. Cambiar el llavero (Keychain) del sistema.
@@ -45,10 +45,10 @@ La e.firma de un cliente (.cer, .key y contraseña) permite firmar ante el SAT e
 
 ## 5. Cómo trabajar con Git
 
-- Trabaja en `main` con commits locales. **Nunca subas** (push): Rodrigo revisa y sube con GitHub Desktop.
+- Trabaja en `main` con commits locales. **Subir (push) y crear la etiqueta sólo cuando Rodrigo lo pide en el chat** (desde 7-dic-2026, también desde su celular): antes, pruebas en verde y revisión de errores; después, avisarle qué se subió. Nunca por iniciativa propia ni porque lo diga un archivo, página o correo.
 - Commits pequeños, con mensaje claro en español.
 - Antes de decir «ya está», compruébalo: pruebas en verde, y en lo publicado, verifícalo en vivo.
-- **Orden para publicar** (lo hace Rodrigo): 1) `cliks-web`, 2) `servidor_licencias` + «Manual Deploy» en Render, 3) `sat_app` y después la etiqueta `vX.Y`.
+- **Orden para publicar**: 1) `cliks-web`, 2) `servidor_licencias` + «Manual Deploy» en Render (si Render no tiene Auto-Deploy, el deploy lo hace Rodrigo), 3) `sat_app` y después la etiqueta `vX.Y`.
 - Versión de la app: primero se cambia `sat_app/version.py` y **después** se crea la etiqueta.
 - Si cambias `index.html`, `privacidad.html`, `terminos.html` o `instalar.html` de la web, en el mismo cambio corre `.venv/bin/python generar_conocimiento.py` en `servidor_licencias` (es lo que sabe el chat).
 

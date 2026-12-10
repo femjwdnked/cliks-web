@@ -592,7 +592,7 @@ a.celda { color: inherit; text-decoration: none; }
 
 /* Por atender: cada cosa en su propia tarjeta */
 .mosaico { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.mosaico.n1 { grid-template-columns: minmax(0, 1fr); } .mosaico.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mosaico.n1 { grid-template-columns: minmax(0, 1fr); } .mosaico.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mosaico.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tesela { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 128px; padding: 14px; border-radius: var(--r-g); background: var(--sup); border: 1px solid var(--borde); box-shadow: var(--sombra-s); text-align: left; transition: transform 180ms var(--ease), background-color 200ms ease; }
 .tesela:active { transform: scale(.96); background: var(--sup-toque); transition-duration: 60ms; }
 .tesela .cu { font-family: var(--titulo); font-size: calc(32 * var(--u)); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: auto; font-variant-numeric: tabular-nums; }
@@ -773,3 +773,9 @@ button.pdf-f:active { transform: scale(.98); background: var(--sup-toque); trans
 body { touch-action: pan-x pan-y; }
 #candado, #cortina { touch-action: none; }
 html.con-candado, html.con-candado body { background: #2f6fed; }
+
+/* 1.49: pestaña IMSS sin opiniones todavía */
+.vacio-imss { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 18px; padding: 20px; border-radius: 20px; background: var(--tarjeta); }
+.vacio-imss b { font-size: calc(17 * var(--u)); }
+.vacio-imss span { color: var(--tenue, #6b7280); line-height: 1.45; }
+.vacio-imss span b { font-size: inherit; color: inherit; }

@@ -266,8 +266,16 @@ function deResumen(r) {
     const res = op && op.resultado === 'Negativo' ? 'Negativo' : op && op.resultado === 'Positivo' ? 'Positivo' : null;
     return { rfc: String(x.rfc), nombre: String(x.nombre || x.rfc), fav: !!x.favorito, ok: x.verificado === true, venceF, vence: diasHasta(venceF),
       res, resF: op ? deFecha(op.fecha) : null, consF: x.constancia ? deFecha(x.constancia.fecha) : null,
-      pdfOp: pdfDe(op), pdfCons: pdfDe(x.constancia) };
+      pdfOp: pdfDe(op), pdfCons: pdfDe(x.constancia), imss: deImss(x.imss) };
   });
+}
+// 1.49: la opinión del IMSS (la manda la computadora junto con la del SAT). Sólo resultado, fecha, trabajadores y su PDF.
+function deImss(i) {
+  if (!i || typeof i !== 'object') return null;
+  const res = ['Positiva', 'Negativa', 'Sin opinión'].includes(i.resultado) ? i.resultado : null;
+  if (!res) return null;
+  const t = Math.floor(+i.trabajadores);
+  return { res, f: deFecha(i.fecha), trab: Number.isFinite(t) && t >= 0 ? t : null, pdf: pdfDe(i) };
 }
 function usarResumen(r) {
   CLIENTES = deResumen(r);
@@ -291,7 +299,8 @@ function datosDeEjemplo() {
     ['TMH131415IJ3', 'Taller Mecánico Hernández', 'Positivo', 420, -1, 40], ['CDS161718KL5', 'Clínica Dental Sonrisa', 'Positivo', -4, 0, 20],
     ['ECN192021MN6', 'Estudio Creativo Norte', 'Positivo', 150, 0, 33],
   ];
-  CLIENTES = L.map(([rfc, nombre, res, vence, dia, cons, fav]) => ({ rfc, nombre, res, fav: !!fav, ok: vence >= 0, venceF: enDias(vence), vence, resF: a630(dia), consF: enDias(-cons) }));
+  CLIENTES = L.map(([rfc, nombre, res, vence, dia, cons, fav], i) => ({ rfc, nombre, res, fav: !!fav, ok: vence >= 0, venceF: enDias(vence), vence, resF: a630(dia), consF: enDias(-cons),
+    imss: { res: i === 4 ? 'Negativa' : 'Positiva', f: a630(dia), trab: [8, 23, 5, 12, 31, 4, 9][i], pdf: null } }));
   generado = a630(0);
   AUTO = { activa: true, hora: 7, minuto: 30 };
 }
@@ -299,12 +308,16 @@ function datosDeEjemplo() {
 const porRfc = (r) => CLIENTES.find((c) => c.rfc === r);
 const neg = (c) => c.res === 'Negativo';
 const pos = (c) => c.res === 'Positivo';
+const negImss = (c) => !!(c.imss && c.imss.res === 'Negativa');
+const opinionImss = (c) => (!c.imss ? { t: 'Sin consultar', cls: 'tenue' } : c.imss.res === 'Negativa' ? { t: 'Negativa', cls: 'rojo' }
+  : c.imss.res === 'Positiva' ? { t: 'Positiva', cls: 'verde' } : { t: 'Sin opinión', cls: 'tenue' });
 const opinion = (c) => (neg(c) ? { t: 'Negativa', cls: 'rojo' } : pos(c) ? { t: 'Positiva', cls: 'verde' } : { t: 'Sin opinión', cls: 'tenue' });
 const vencida = (c) => c.vence !== null && c.vence < 0;
 const porVencer = (c) => c.vence !== null && c.vence >= 0 && c.vence <= 30;
-const pendiente = (c) => neg(c) || vencida(c) || porVencer(c);
+const pendiente = (c) => neg(c) || negImss(c) || vencida(c) || porVencer(c);
 function consejo(c) {
   if (neg(c)) return { t: 'Revisa sus declaraciones y adeudos', s: 'Mientras tenga pendientes con el SAT, la opinión seguirá saliendo negativa.', cls: 'rojo' };
+  if (negImss(c)) return { t: 'Revisa sus cuotas del IMSS', s: 'La opinión del IMSS salió negativa: suele ser por cuotas o créditos pendientes.', cls: 'rojo' };
   if (vencida(c)) return { t: 'Renueva su e.firma en el SAT', s: 'Sin e.firma vigente, Cliks no puede descargar sus documentos.', cls: 'rojo' };
   if (porVencer(c)) return { t: 'Renueva su e.firma pronto', s: 'Al vencer, Cliks ya no podrá descargar sus documentos.', cls: '' };
   return null;
@@ -323,6 +336,7 @@ function anillo(c) {
 }
 function estado(c) {
   if (neg(c)) return ['Opinión negativa', 'rojo'];
+  if (negImss(c)) return ['IMSS negativa', 'rojo'];
   if (vencida(c)) return ['e.firma vencida', 'rojo'];
   if (porVencer(c)) return [c.vence === 0 ? 'Vence hoy' : `Vence en ${plural(c.vence, 'día', 'días')}`, 'ambar'];
   if (c.venceF) return [`Vence ${MESES[c.venceF.getMonth()]} ${c.venceF.getFullYear()}`, 'tenue'];
@@ -335,7 +349,7 @@ function fila(c) {
   return `<button class="fila" data-rfc="${escapar(c.rfc)}">${anillo(c)}<span class="datos"><span class="nom">${c.fav || c.ok ? conMarcas(nombre, (c.ok ? IC.sello : '') + (c.fav ? IC.ancla : '')) : nombre}</span></span>
     <span class="der chapa ${cls}">${t}</span></button>`;
 }
-const urgencia = (c) => (neg(c) ? 0 : vencida(c) ? 1 : porVencer(c) ? 2 : 3);
+const urgencia = (c) => (neg(c) ? 0 : negImss(c) ? 1 : vencida(c) ? 2 : porVencer(c) ? 3 : 4);
 const venceOrden = (c) => (c.vence === null ? 1e9 : c.vence);
 const ordenar = (l) => [...l].sort((a, b) => urgencia(a) - urgencia(b) || venceOrden(a) - venceOrden(b) || a.nombre.localeCompare(b.nombre, 'es'));
 const alfa = (l) => [...l].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -348,6 +362,7 @@ const cab = (titulo, conAtras = true, der = '') => `<header class="fcab">${conAt
 const P = {};
 const GRUPOS = {
   neg: ['Opinión negativa', 'rojo', neg],
+  imss: ['IMSS negativa', 'rojo', (c) => !neg(c) && negImss(c)],
   vencida: ['e.firma vencida', 'rojo', (c) => !neg(c) && vencida(c)],
   porvencer: ['e.firma por vencer', 'ambar', (c) => !neg(c) && porVencer(c)],
 };
@@ -375,7 +390,7 @@ P.hoy = () => {
   const positivas = CLIENTES.filter(pos).length;
   const viejo = modo === 'conectado' && generado && -diasHasta(generado) >= 2
     ? `<div class="antiguo"><b>Tu computadora no ha mandado nada desde ${cuandoFue(generado)}.</b> Revisa que esté prendida y con Cliks instalada.</div>` : '';
-  const ICG = { neg: ['rojo', IC.alerta], vencida: ['rojo', IC.llave], porvencer: ['ambar', IC.reloj] };
+  const ICG = { neg: ['rojo', IC.alerta], imss: ['rojo', IC.imss], vencida: ['rojo', IC.llave], porvencer: ['ambar', IC.reloj] };
   const grupos = Object.entries(GRUPOS).map(([k, [t, , f]]) => [k, t, CLIENTES.filter(f).length]).filter((g) => g[2]);
   const ops = conOpinion(), nHoy = ops.filter((c) => diasHasta(c.resF) === 0).length;
   const ultima = ops.reduce((m, c) => (c.resF && (!m || c.resF > m) ? c.resF : m), null);
@@ -551,11 +566,34 @@ async function leerAvisoImss() {
   if (modo !== 'conectado' || !cuenta) return;
   try { const r = await pedir('/imss/aviso', { correo: cuenta.correo, token_celular: cuenta.secreto }); avisoImss = !!r.activo; guardarImssLocal(); ponerSwImss(); } catch (e) {}
 }
-P.imss = () => `${cab('IMSS', false)}<div class="pad"><span class="pronto"><i aria-hidden="true"></i>Muy pronto</span><h1 data-titulo>IMSS</h1>
-    <div class="cuando">Estamos preparando esta sección para que también veas lo del IMSS de tus clientes, aquí junto a ellos.</div>
-    <div class="grupo-ios" style="margin-top:22px"><div class="celda sw-celda"><span class="txt">Avísame cuando salga<small>${modo === 'conectado' ? `Te llega un correo a ${escapar(cuenta.correo)}` : 'Te llega un correo a la cuenta de tu computadora'}</small></span>
-      <button class="sw" data-acc="imss-aviso" role="switch" aria-checked="${avisoImss}" aria-label="Avísame cuando salga"></button></div></div>
-    <p class="nota-sw">No tienes que hacer nada más: cuando esté lista, aparece aquí sola.</p></div>`;
+// 1.49: la pestaña IMSS ya de verdad. La computadora consulta el IMSS con la e.firma y manda aquí, cifrado, el resultado,
+// la fecha, cuántos trabajadores y el PDF. Negativas primero; cada renglón abre la ficha del cliente.
+const conImss = () => CLIENTES.filter((c) => c.imss);
+P.imss = () => {
+  const l = conImss(), negs = alfa(l.filter(negImss)), resto = alfa(l.filter((c) => !negImss(c)));
+  const sin = alfa(CLIENTES.filter((c) => !c.imss));
+  const ultima = l.reduce((m, c) => (c.imss.f && (!m || c.imss.f > m) ? c.imss.f : m), null);
+  const filaImss = (c) => { const o = opinionImss(c), tr = c.imss && c.imss.trab !== null ? plural(c.imss.trab, 'trabajador', 'trabajadores') : '';
+    return `<button class="renglon" data-rfc="${escapar(c.rfc)}">${av(c, 'chico')}<span>${escapar(c.nombre)}<small class="rfc-chico">${tr || escapar(c.rfc)}</small></span><b class="${o.cls}">${o.t}</b>${IC.flecha}</button>`; };
+  const bloque = (t, cls, cs) => (cs.length ? `<h2 class="mes"><span class="${cls}">${t}</span> ${cs.length}</h2><div class="lista">${cs.map(filaImss).join('')}</div>` : '');
+  if (!l.length) {
+    return `${cab('IMSS', false)}<div class="pad"><h1 data-titulo>IMSS</h1>
+      <div class="vacio-imss">${ico('azul', IC.imss)}<b>Todavía no llega nada del IMSS</b>
+      <span>En Cliks de tu computadora entra a <b>IMSS</b> y toca «Consultar para todos». Las opiniones aparecen aquí solas, cifradas igual que las del SAT.</span></div></div>`;
+  }
+  const positivas = l.filter((c) => c.imss.res === 'Positiva').length;
+  return `${cab('IMSS', false)}<div class="pad"><h1 data-titulo>IMSS</h1>
+    <div class="cuando">${ultima ? `Última consulta ${cuandoFue(ultima)}` : ''}</div>
+    <div class="resumen">
+      <div class="lbl">Opiniones del IMSS positivas</div>
+      <div class="num">${positivas} <span>de ${l.length}</span></div>
+      <div class="tira" aria-hidden="true">${[...negs, ...resto].map((c, k) => `<i class="${negImss(c) ? 'n' : c.imss.res === 'Positiva' ? '' : 's'}" style="--k:${k}"></i>`).join('')}</div>
+    </div>
+    ${bloque('Negativas', 'rojo', negs)}${bloque('Positivas', 'verde', resto.filter((c) => c.imss.res === 'Positiva'))}
+    ${bloque('Sin opinión', 'tenue', resto.filter((c) => c.imss.res !== 'Positiva'))}${bloque('Sin consultar', 'tenue', sin)}
+    <div class="nota-doc">${IC.candado}<span>Las consulta tu computadora con la e.firma de cada cliente. Aquí sólo llega el resultado y el PDF, cifrados de punta a punta.</span></div>
+  </div>`;
+};
 
 const NOMBRES_ESTRELLAS = ['Mala', 'Regular', 'Buena', 'Muy buena', 'Excelente'];
 let misEstrellas = 0, tEstrellas = 0;
@@ -1003,7 +1041,7 @@ const tarjetaPdf = (c, tipo, cls, extra) => {
     : `<div class="pdf-f sin"><span class="pdf-ic">${IC.doc}<i>PDF</i></span><span class="txt"><b>${DOC[tipo]}</b><small>${f ? `${fecha(f)} · el PDF está en tu computadora` : 'Todavía no se descarga'}</small></span></div>`;
 };
 P.ficha = (c) => {
-  const o = opinion(c), k = consejo(c);
+  const o = opinion(c), oi = opinionImss(c), k = consejo(c);
   const vCls = vencida(c) ? 'rojo' : porVencer(c) ? 'ambar' : '';
   const vTxt = !c.venceF ? 'Sin registrar' : c.vence < 0 ? `Vencida hace ${plural(-c.vence, 'día', 'días')}` : c.vence === 0 ? 'Vence hoy' : `Vence en ${plural(c.vence, 'día', 'días')}`;
   const cuando = c.resF ? `Descargada ${cuandoFue(c.resF)}` : 'Se descarga en la próxima consulta de tu computadora';
@@ -1017,9 +1055,10 @@ P.ficha = (c) => {
       <div class="caja-datos"><div class="dato"><span>RFC</span><b class="rfc">${escapar(c.rfc)}<button class="copia-b" data-acc="copiar-rfc" data-v="${escapar(c.rfc)}" aria-label="Copiar RFC">${IC.copiar}</button></b></div>
       <div class="dato"><span>e.firma</span><b class="${vCls}">${vTxt}</b></div>
       ${c.venceF ? `<div class="dato"><span>Fecha de la e.firma</span><b>${fecha(c.venceF)}</b></div>` : ''}
+      ${c.imss ? `<div class="dato"><span>Opinión del IMSS</span><b class="${oi.cls}">${oi.t}</b></div>` : ''}
       </div><h2 class="sec">Documentos</h2>
-      <div class="docs-pdf">${tarjetaPdf(c, 'opinion', o.cls, `<span class="${o.cls}">${o.t}</span> · `)}${tarjetaPdf(c, 'constancia', '', '')}</div>
-      <div class="nota-doc">${IC.candado}<span>${hayPdf(c, 'opinion') || hayPdf(c, 'constancia')
+      <div class="docs-pdf">${tarjetaPdf(c, 'opinion', o.cls, `<span class="${o.cls}">${o.t}</span> · `)}${tarjetaPdf(c, 'constancia', '', '')}${c.imss ? tarjetaPdf(c, 'imss', oi.cls, `<span class="${oi.cls}">${oi.t}</span> · ${c.imss.trab !== null ? `${plural(c.imss.trab, 'trabajador', 'trabajadores')} · ` : ''}`) : ''}</div>
+      <div class="nota-doc">${IC.candado}<span>${hayPdf(c, 'opinion') || hayPdf(c, 'constancia') || hayPdf(c, 'imss')
         ? 'Cifrados de punta a punta y guardados en este celular: se abren aunque no tengas internet. Tu e.firma y tus contraseñas nunca salen de tu computadora.'
         : 'Los PDF llegan cifrados cuando tu computadora los manda. Tu e.firma y tus contraseñas nunca salen de tu computadora.'}</span></div>
     </div>`;
@@ -1028,18 +1067,18 @@ P.ficha = (c) => {
 // ───────────── Los PDF de la opinión y la constancia (1.44) ─────────────
 // La computadora los manda CIFRADOS con la misma llave del QR. Aquí se guardan así, cifrados, y se abren sólo al verlos.
 // El nombre con que el servidor los guarda (`id`) es una huella que no dice de qué cliente son.
-const DOC = { opinion: 'Opinión de cumplimiento', constancia: 'Constancia de situación fiscal' };
+const DOC = { opinion: 'Opinión de cumplimiento', constancia: 'Constancia de situación fiscal', imss: 'Opinión del IMSS' };
 const pdfDe = (d) => (d && d.pdf && /^[0-9a-f]{32}$/.test(String(d.pdf.id)) && Number.isFinite(+d.pdf.v)
   ? { id: String(d.pdf.id), v: +d.pdf.v, kb: Math.max(1, Math.round(+d.pdf.kb || 0)) } : null);
-const EJEMPLO_KB = { opinion: 84, constancia: 126 };
-const infoPdf = (c, tipo) => (tipo === 'opinion' ? c.pdfOp : c.pdfCons) || null;
-const hayPdf = (c, tipo) => modo === 'ejemplo' ? !!(tipo === 'opinion' ? c.resF : c.consF) : !!infoPdf(c, tipo);
+const EJEMPLO_KB = { opinion: 84, constancia: 126, imss: 61 };
+const infoPdf = (c, tipo) => (tipo === 'opinion' ? c.pdfOp : tipo === 'imss' ? (c.imss && c.imss.pdf) : c.pdfCons) || null;
+const hayPdf = (c, tipo) => modo === 'ejemplo' ? !!fechaDoc(c, tipo) : !!infoPdf(c, tipo);
 const kbPdf = (c, tipo) => (modo === 'ejemplo' ? EJEMPLO_KB[tipo] : (infoPdf(c, tipo) || {}).kb || 0);
 const tamano = (kb) => (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`);
-const fechaDoc = (c, tipo) => (tipo === 'opinion' ? c.resF : c.consF);
+const fechaDoc = (c, tipo) => (tipo === 'opinion' ? c.resF : tipo === 'imss' ? (c.imss && c.imss.f) : c.consF);
 function nombreArchivo(c, tipo) {
   const f = fechaDoc(c, tipo), dia = f ? `_${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}` : '';
-  return `${tipo === 'opinion' ? 'Opinion' : 'Constancia'}_${c.rfc.replace(/[^A-Za-z0-9]/g, '')}${dia}.pdf`;
+  return `${{ opinion: 'Opinion', constancia: 'Constancia', imss: 'Opinion_IMSS' }[tipo] || 'Documento'}_${c.rfc.replace(/[^A-Za-z0-9]/g, '')}${dia}.pdf`;
 }
 const LISTOS = new Map();          // id → {v, archivo}: los ya abiertos, sólo mientras la app está abierta
 const ABRIENDO = new Map();
@@ -1081,7 +1120,7 @@ function abrirPdf(c, tipo) {
 // Al abrir la ficha se preparan sus dos PDF: así «Compartir» abre el menú del celular al primer toque.
 function prepararPdfs(c) {
   if (modo !== 'conectado') return;
-  ['opinion', 'constancia'].forEach((t) => { if (infoPdf(c, t)) abrirPdf(c, t).catch(() => {}); });
+  ['opinion', 'constancia', 'imss'].forEach((t) => { if (infoPdf(c, t)) abrirPdf(c, t).catch(() => {}); });
 }
 // Después de cada actualización se bajan (cifrados) los que falten, para que se abran aunque no haya internet, y se borran
 // los que ya no están en el resumen.
@@ -1091,7 +1130,7 @@ async function guardarPdfsParaSinInternet() {
   bajandoPdfs = true;
   try {
     const vigentes = new Map();
-    CLIENTES.forEach((c) => [c.pdfOp, c.pdfCons].forEach((i) => { if (i) vigentes.set(i.id, i); }));
+    CLIENTES.forEach((c) => [c.pdfOp, c.pdfCons, c.imss && c.imss.pdf].forEach((i) => { if (i) vigentes.set(i.id, i); }));
     for (const k of await clavesGuardadas()) if (k.startsWith('pdf:') && !vigentes.has(k.slice(4))) await borrarGuardado(k);
     for (const info of vigentes.values()) {
       if (modo !== 'conectado' || !cuenta) return;
@@ -1456,19 +1495,18 @@ function repintarRaiz() {
   if (pestana === 'hoy') p.innerHTML = P.hoy();
   if (pestana === 'clientes') pintarLista(p);
   if (pestana === 'ajustes') p.innerHTML = P.ajustes();
-  if (pestana === 'imss') { p.innerHTML = P.imss(); leerAvisoImss(); }
+  if (pestana === 'imss') p.innerHTML = P.imss();
   p.scrollTop = y;
 }
 function irA(t) {
   pestana = t; paginas.innerHTML = ''; pila = [];
   const p = nueva(P[t](), false);
   if (t === 'clientes') pintarLista(p);
-  if (t === 'imss') leerAvisoImss();
   barraEl.hidden = false;
   const TABS = ['hoy', 'clientes', 'imss', 'ajustes'], ia = TABS.indexOf(t), ib = barraEl.dataset.i === undefined ? ia : +barraEl.dataset.i;
   barraEl.dataset.i = ia;
   barraEl.innerHTML = `<span class="pulgar-b" style="--i:${ib}" aria-hidden="true"></span>` + [['hoy', 'Hoy'], ['clientes', 'Clientes'], ['imss', 'IMSS'], ['ajustes', 'Ajustes']]
-    .map(([k, txt]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ''}><span class="tab-ic">${IC[k]}${k === 'imss' ? '<i class="tab-pt" aria-label="Muy pronto"></i>' : ''}</span>${txt}</button>`).join('');
+    .map(([k, txt]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ''}><span class="tab-ic">${IC[k]}</span>${txt}</button>`).join('');
   requestAnimationFrame(() => requestAnimationFrame(() => $('.pulgar-b', barraEl)?.style.setProperty('--i', ia)));
   return p;
 }

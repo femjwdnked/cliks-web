@@ -605,9 +605,9 @@ a.celda { color: inherit; text-decoration: none; }
 /* listas de clientes dentro de una tarjeta */
 .lista { border-radius: var(--r-g); overflow: hidden; border-top: 1px solid var(--borde); }
 .pad .lista .fila, .pad .lista .renglon { width: 100%; margin-inline: 0; padding-inline: 14px; position: relative; }
-/* 1.41: sin líneas entre clientes; los separa el espacio */
-.pad .lista .fila { background-image: none; }
-.pad .lista .renglon + .renglon::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; height: 1px; background: var(--borde); }
+/* 1.41: sin líneas entre clientes; los separa el espacio.
+   1.50: también en las listas de IMSS y de Opiniones (antes llevaban raya, y a veces doble) */
+.pad .lista .fila, .pad .lista .renglon { background-image: none; }
 .pad .lista .fila:active, .pad .lista .renglon:active { background: var(--sup-toque); }
 .mes { margin-left: 4px; }
 

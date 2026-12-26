@@ -25,7 +25,7 @@
 <meta property="og:site_name" content="Cliks">
 <meta property="og:locale" content="es_MX">
 <meta property="og:url" content="https://cliks.mx/">
-<meta property="og:title" content="Consultas SAT: la opinión de cumplimiento de todos tus clientes, sin entrar al SAT">
+<meta property="og:title" content="Consultas SAT: la opinión de cumplimiento de todos tus clientes, sin entrar uno por uno">
 <meta property="og:description" content="Descarga sola la opinión de cumplimiento y la constancia de tus clientes, con su e.firma, y te avisa si a alguien le sale negativa. 7 días gratis.">
 <meta property="og:image" content="https://cliks.mx/imagenes/og-cliks.jpg?v=4">
 <meta property="og:image:width" content="1200">
@@ -298,6 +298,7 @@
   .domicilio { font-size: 13px; color: var(--tenue); margin: 22px 0 0; text-align: center; }
   footer { border-top: .5px solid var(--linea-fuerte); padding-block: 28px 110px; font-size: 13px; color: var(--tenue); }
   footer .cont { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; } footer nav { display: flex; gap: 18px; flex-wrap: wrap; } footer a { color: var(--tenue); }
+  footer .aviso-pie { flex-basis: 100%; max-width: 78ch; margin: 0 0 18px; line-height: 1.5; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--tinta); color: var(--fondo); padding: 10px 16px; border-radius: 999px; font-size: 14px; transition: all 240ms var(--ease-out); z-index: 70; pointer-events: none; text-align: center; max-width: calc(100vw - 32px); }
   .toast.ver { opacity: 1; transform: translateX(-50%); }
   .revela { transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
@@ -619,7 +620,7 @@
     <div class="c-d">
       <span class="c-etiqueta">Para contadores, en Mac y Windows</span>
       <h1>Sabe hoy quién salió negativa.</h1>
-      <p class="c-sub">Cliks revisa a todos tus clientes cada día y te avisa si alguno sale mal.</p>
+      <p class="c-sub">Cliks descarga cada día la opinión de tus clientes y te avisa si alguno sale mal.</p>
       <a class="c-btn" href="#seccion-precio" data-ir-precio>Probar 7 días gratis</a>
       <p class="c-chico">No se cobra nada hasta el día 8.</p>
       <div class="c-escenario" role="img" aria-label="Ejemplo con clientes ficticios: tres clientes, uno con opinión negativa">
@@ -644,7 +645,7 @@
 
   <section class="c-bloque">
     <div class="c-d">
-      <h2>Si sale negativa, te enteras hoy.</h2>
+      <h2>Si sale negativa, te avisa.</h2>
       <p class="c-txt">Antes de que tu cliente te lo pregunte.</p>
       <div class="c-tarjeta c-fondo-rojo" role="img" aria-label="Ejemplo: Muestra SA, opinión negativa, PDF ya guardado">
         <div class="c-neg-grande">
@@ -702,7 +703,7 @@
     <div>
       <span class="pildora entra"><b>Mac y Windows</b>Descarga diaria, a la hora que tú elijas</span>
       <h1 class="entra" style="animation-delay:.06s">Tus opiniones del SAT en un clic</h1>
-      <p class="lead entra" style="animation-delay:.12s">Consultas SAT descarga sola la <strong>opinión de cumplimiento</strong> y la constancia de todos tus clientes, con su e.firma desde tu computadora, sin entrar al SAT, y <strong>te avisa si a alguien le sale negativa</strong>.</p>
+      <p class="lead entra" style="animation-delay:.12s">Consultas SAT descarga sola la <strong>opinión de cumplimiento</strong> y la constancia de todos tus clientes, con su e.firma desde tu computadora, sin que entres al SAT uno por uno, y <strong>te avisa si a alguien le sale negativa</strong>.</p>
       <a href="#ia" class="ia-chip entra" style="animation-delay:.18s"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/></svg>Impulsado con IA</a>
       <div class="acciones entra" style="animation-delay:.24s"><a class="btn btn-1" href="#seccion-precio" data-ir-precio>Empezar gratis</a><a class="btn btn-2" href="#video">Ver cómo funciona</a></div>
       <p id="promo-hero" class="h4-promo" hidden></p>
@@ -781,10 +782,10 @@
       </article>
       <article class="funcion">
         <h3>Tu PDF, listo</h3>
-        <p>Guardado y ordenado por cliente, en tu propia computadora. Si a alguien le sale negativa, te avisa ese mismo día.</p>
+        <p>Guardado y ordenado por cliente, en tu propia computadora. Si a alguien le sale negativa, te avisa al terminar la descarga.</p>
         <div class="foto-card">
           <div class="foto-app"><img src="fotos/ficha_negativa.jpg" alt="La ficha de un cliente con opinión negativa y la vigencia de su e.firma" width="800" height="721" loading="lazy"><span class="anillo" style="left:18.3%;top:14.3%;width:35.8%;height:8%"></span></div>
-          <div class="llamada-app" aria-hidden="true"><span class="ico" style="background:var(--rojo)">!</span><span><b>Salió negativa</b><small>Te avisamos el mismo día</small></span></div>
+          <div class="llamada-app" aria-hidden="true"><span class="ico" style="background:var(--rojo)">!</span><span><b>Salió negativa</b><small>Te avisa al terminar la descarga</small></span></div>
         </div>
         <div hidden class="escena papel app-clara" aria-hidden="true">
           <div class="pdf-hoja">
@@ -902,7 +903,7 @@
           <div class="pa-p" id="pa-p1">$99</div><div class="pa-pm" id="pa-pm1">al mes, IVA incluido</div>
           <button type="button" class="btn btn-2 pa-elegir" data-meses="1">Elegir mensual</button>
           <div class="pa-titu">Todo lo de la prueba, más:</div>
-          <ul class="pa-ok"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Clientes ilimitados</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Opinión de cumplimiento cada día</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Aviso el mismo día si sale negativa</span></li></ul>
+          <ul class="pa-ok"><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Clientes ilimitados</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Opinión de cumplimiento cada día</span></li><li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Aviso si alguna sale negativa</span></li></ul>
         </div>
         <div class="tarjeta pa-card pa-top">
           <span class="pa-chip">Mejor precio</span>
@@ -953,7 +954,7 @@
           <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Opinión de cumplimiento, cada día</li>
           <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Constancia de situación fiscal</li>
           <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Clientes ilimitados</li>
-          <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Aviso el mismo día si sale negativa</li>
+          <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Aviso si alguna sale negativa</li>
           <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Tu e.firma, cifrada en tu equipo</li>
           <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Para Mac y Windows</li>
         </ul>
@@ -982,7 +983,7 @@
   </section>
   <section class="c-final">
     <div class="c-d">
-      <h2>Empieza hoy. Mañana a las 8:00 ya está hecho.</h2>
+      <h2>Empieza hoy. Mañana se descarga solo.</h2>
       <p>7 días gratis. No se cobra nada hasta el día 8.</p>
       <a class="c-btn c-btn-blanco" href="#seccion-precio" data-ir-precio>Probar 7 días gratis</a>
     </div>
@@ -1006,6 +1007,7 @@
 </main>
 
 <footer>
+  <div class="cont"><p class="aviso-pie">Cliks es un programa independiente: no es del SAT ni del IMSS, ni está afiliado, autorizado o avalado por ellos. La descarga depende de que tu computadora esté prendida, de tu internet y de que esos portales respondan. Los avisos son una ayuda y pueden fallar: verifica cada documento antes de usarlo.</p></div>
   <div class="cont"><nav><a href="terminos.html">Términos y condiciones</a><a href="privacidad.html">Aviso de privacidad</a><a href="instalar.html">Cómo instalar</a></nav><span>© 2026 Cliks. Todos los derechos reservados.</span></div>
 </footer>
 

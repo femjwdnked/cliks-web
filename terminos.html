@@ -26,6 +26,8 @@
     line-height: 1.62;
   }
   .contenedor { max-width: 720px; margin: 0 auto; padding: 0 24px 80px; }
+  .indice { columns: 2; column-gap: 28px; } .indice li { break-inside: avoid; }
+  @media (max-width: 560px) { .indice { columns: 1; } }
   header { border-bottom: 1px solid #eceff3; margin-bottom: 40px; }
   header .contenedor { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; max-width: 720px; }
   a { color: #2f6fed; }
@@ -40,6 +42,9 @@
     padding: 16px 18px; margin: 20px 0;
   }
   .destacado p { margin: 0; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid #eceff3; font-size: 14px; color: #344054; }
+  th { color: #101828; }
   strong { color: #101828; }
 </style>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -65,6 +70,31 @@
     <p><strong>Lo más importante, en corto.</strong> (1) <strong>Cobro automático recurrente:</strong> la prueba dura 7 días naturales y no se cobra nada en ella (es <strong>una por tarjeta</strong>: si tu tarjeta ya tuvo una prueba en Cliks, el primer cargo se hace el mismo día en que contratas); al terminar se cobra el plan que elegiste (1, 3, 6 o 12 meses, el monto que viste al contratar, IVA incluido) y se renueva solo por el mismo periodo hasta que canceles. Te avisamos por correo, con fecha y monto, antes de cada cargo. (2) <strong>Cancelas cuando quieras</strong>, en línea, al instante y sin penalización (<a href="#cobro">cláusula 7</a>). (3) Cliks <strong>no es del SAT ni del IMSS</strong> ni da asesoría fiscal (<a href="#servicio">cláusula 1</a>). (4) Tú respondes por tener autorización de cada cliente cuya e.firma uses (<a href="#efirma">cláusula 4</a>) y por los datos de tus clientes (cláusula 5). (5) Lee también las cláusulas 2, 6, 9, 10, 11, 12 y 17: tipo de licencia, usos prohibidos, ausencia de garantías, límite de responsabilidad, tu obligación de sacarnos en paz, suspensión y las reglas de la inteligencia artificial.</p>
   </div>
 
+  <p><strong>Índice</strong></p>
+  <ol class="indice">
+    <li><a href="#servicio">Qué es y qué no es el Servicio</a></li>
+    <li><a href="#c2">Quién puede usarlo: licencia de uso profesional</a></li>
+    <li><a href="#c3">Cuenta, computadoras y acceso</a></li>
+    <li><a href="#efirma">e.firma: tus declaraciones y tu responsabilidad</a></li>
+    <li><a href="#c5">Datos personales de tus clientes: tú eres el responsable</a></li>
+    <li><a href="#uso">Uso permitido y usos prohibidos</a></li>
+    <li><a href="#cobro">Precio, prueba gratis, renovación, cancelación y reembolsos</a></li>
+    <li><a href="#c8">Dependencia del SAT y de otros terceros; disponibilidad</a></li>
+    <li><a href="#c9">Sin garantías sobre los documentos y tu deber de verificarlos</a></li>
+    <li><a href="#c10">Límite de responsabilidad</a></li>
+    <li><a href="#c11">Tu obligación de sacar en paz a Cliks</a></li>
+    <li><a href="#suspension">Suspensión y terminación</a></li>
+    <li><a href="#c13">Propiedad intelectual y licencia</a></li>
+    <li><a href="#actualizaciones">Actualizaciones y cambios en el Servicio</a></li>
+    <li><a href="#c15">Cambios a estos términos</a></li>
+    <li><a href="#c16">Caso fortuito y fuerza mayor</a></li>
+    <li><a href="#ia">Asistente con inteligencia artificial (opcional)</a></li>
+    <li><a href="#c18">Comunicaciones electrónicas y constancias</a></li>
+    <li><a href="#c19">Ley aplicable, jurisdicción y PROFECO</a></li>
+    <li><a href="#c20">Disposiciones generales</a></li>
+    <li><a href="#contacto">Contacto y datos del Licenciante</a></li>
+  </ol>
+
   <h2 id="servicio">1. Qué es y qué no es el Servicio</h2>
   <p>Consultas SAT es un <strong>programa de cómputo que se instala y ejecuta en tu computadora</strong> y que automatiza pasos que tú mismo podrías hacer a mano en el portal del Servicio de Administración Tributaria (SAT), con las credenciales que tú le das: descarga la opinión de cumplimiento y la constancia de situación fiscal, te avisa si un cliente sale con opinión negativa y te muestra cuándo vence cada e.firma. Según las funciones que uses, también consulta la opinión de cumplimiento en el portal del Instituto Mexicano del Seguro Social (<strong>IMSS</strong>), busca a tus clientes en la lista del artículo 69-B del Código Fiscal de la Federación que publica el SAT, te señala cambios en la constancia y arma un resumen en PDF para tu cliente. Lo que estos términos dicen del SAT, de su portal, de sus documentos y de las consultas que haces en él <strong>aplica igual al IMSS</strong>.</p>
   <ul>
@@ -75,8 +105,9 @@
     <li><strong>El Servicio no presta asesoría fiscal, contable, legal ni financiera</strong>, no emite opiniones profesionales y no sustituye tu juicio profesional ni el de tu contador. No genera, altera, valida ni certifica documentos: sólo descarga los que emiten el SAT y el IMSS. El resumen en PDF para tu cliente es una hoja informativa que armas tú con la aplicación: <strong>no es un documento oficial</strong> ni sustituye a los que emite la autoridad.</li>
     <li>El Servicio <strong>no es un auxiliar, tercero autorizado, proveedor autorizado de certificación (PAC) ni intermediario</strong> ante autoridad alguna. No presenta declaraciones, no timbra facturas de tus clientes y no hace trámites por ti.</li>
   </ul>
+  <p><strong>Nuestra relación es sólo contigo.</strong> Cliks no contrata con tus clientes, no los asesora y no los representa. Eres tú quien define con ellos qué servicio les das, cada cuándo revisas sus documentos y qué haces con el resultado. No les ofrezcas en nombre de Cliks garantías, plazos o resultados que estos términos no dan. Esto no limita los derechos que la ley dé directamente a esas personas.</p>
 
-  <h2>2. Quién puede usarlo: licencia de uso profesional</h2>
+  <h2 id="c2">2. Quién puede usarlo: licencia de uso profesional</h2>
   <p>El Servicio se ofrece y se licencia <strong>a profesionistas, despachos contables, personas físicas con actividad empresarial o profesional y personas morales</strong>, para usarlo en los servicios profesionales que dan a terceros o en la administración de las obligaciones fiscales de su propia actividad económica. No está pensado para uso personal, familiar o doméstico.</p>
   <p>Por eso, al contratar declaras que lo adquieres <strong>como herramienta de tu actividad profesional o empresarial</strong>. Conforme al artículo 2, fracción I, de la Ley Federal de Protección al Consumidor (LFPC), quien usa un servicio para prestar servicios a terceros es consumidor sólo para presentar quejas ante la Procuraduría Federal del Consumidor (PROFECO) y para su arbitraje (artículos 99 y 117 de esa ley), derechos que estos términos no limitan. <strong>Si en tu caso la ley te considera consumidor final, conservas todos los derechos que la LFPC te da, y ninguna cláusula de estos términos los reduce.</strong></p>
   <ul>
@@ -85,7 +116,7 @@
     <li>El Servicio se ofrece para usarse en México y con el portal del SAT. Si lo usas desde otro país, tú respondes de cumplir las leyes de ese lugar.</li>
   </ul>
 
-  <h2>3. Cuenta, computadoras y acceso</h2>
+  <h2 id="c3">3. Cuenta, computadoras y acceso</h2>
   <ul>
     <li>Tu cuenta se identifica con el correo electrónico que verificas. Declaras que ese correo es tuyo y que lo mantendrás vigente, porque ahí te mandamos los avisos de cobro y los cambios importantes.</li>
     <li>La licencia es <strong>personal</strong>: se otorga a una sola persona, la titular del correo con el que se contrata. Cada persona adicional que use el Servicio debe contratar su propia licencia, con su propio correo. Compartir el acceso con otras personas es un incumplimiento y nos permite suspender el Servicio (<a href="#suspension">cláusula 12</a>).</li>
@@ -102,17 +133,21 @@
     <li>Sabes y aceptas que <strong>el uso de la e.firma y las consecuencias jurídicas de lo que se haga con ella son responsabilidad de su titular y de quien la usa con su autorización</strong>, y que el resguardo de los archivos de la e.firma y de su contraseña te corresponde a ti y a ese titular.</li>
     <li>Usarás el Servicio sólo respecto de contribuyentes con los que tengas una relación profesional vigente y una autorización suficiente.</li>
     <li>Cuando termine esa relación o el titular retire su autorización, <strong>borrarás de la aplicación su e.firma y sus contraseñas</strong>.</li>
+    <li>No usarás en el Servicio la e.firma o la contraseña de una persona que haya fallecido, ni una que esté revocada o que hayas obtenido sin permiso, aunque la aplicación técnicamente lo permita.</li>
     <li>Si sospechas que la e.firma o la contraseña de un cliente quedaron expuestas (por ejemplo, por robo, malware o acceso indebido a tu computadora), <strong>avisarás de inmediato a su titular</strong> para que pueda revocar su certificado ante el SAT.</li>
     <li>Si un titular o una autoridad nos reclama el uso de una e.firma desde tu cuenta, nos darás, cuando te lo pidamos, la evidencia de la autorización correspondiente. Si no la das, podemos suspender tu cuenta (<a href="#suspension">cláusula 12</a>).</li>
   </ol>
+  <p><strong>Qué debe decir la autorización.</strong> Te recomendamos que la autorización por escrito diga, por lo menos: quién la da y a quién, que permite guardar y usar la e.firma o la contraseña con un programa de cómputo, para consultar y descargar qué documentos del SAT y del IMSS, si incluye consultas automáticas, a qué correos o personas se pueden mandar los documentos, desde cuándo vale y cómo se cancela. Consérvala mientras uses esa e.firma y mientras alguien pueda reclamarte por ese uso. Cliks no revisa ni valida tus autorizaciones, y registrar a un cliente en la aplicación no significa que Cliks las haya aprobado.</p>
   <p><strong>Cómo está hecho el Servicio.</strong> Los archivos de la e.firma (certificado y llave privada) se guardan cifrados en tu computadora (los que registraste con versiones anteriores de la aplicación se cifran al volver a guardar al cliente), y sus contraseñas, así como las contraseñas del SAT (CIEC), en el almacén seguro de contraseñas de tu sistema operativo; los documentos descargados y la lista de clientes se guardan en carpetas de tu propia computadora. Todo eso se queda únicamente en tu computadora: <strong>no se transmite, aloja, replica ni procesa en la infraestructura de Cliks</strong>, salvo las excepciones que tú actives y que se describen en la cláusula 5. Como no tenemos acceso a esa información ni la recibimos, no podemos custodiarla, recuperarla ni responder por su pérdida, filtración, uso indebido o divulgación cuando ocurra en tu computadora, tu red o con tu personal, cuya seguridad depende de ti.</p>
   <p><strong>Respaldos.</strong> Como la información se guarda en tu computadora, <strong>respaldarla te corresponde a ti</strong>. Cliks no guarda ninguna copia y, por eso, <strong>no puede devolverte información perdida</strong> por falla, robo, extravío o formateo del equipo, borrado accidental, malware o cualquier otra causa. Como ayuda, la aplicación guarda una vez al día una copia de tu lista de clientes y consultas (conserva las últimas siete) <strong>en tu misma computadora</strong>; esa copia no sale de tu equipo, no la recibimos y no sustituye tu propio respaldo.</p>
 
-  <h2>5. Datos personales de tus clientes: tú eres el responsable</h2>
+  <h2 id="c5">5. Datos personales de tus clientes: tú eres el responsable</h2>
   <p>Cuando usas el Servicio respecto de contribuyentes distintos de ti, sus datos <strong>se tratan localmente en tu computadora y Cliks no los recaba ni los trata</strong>.</p>
-  <p>Por eso, para efectos de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (publicada en el Diario Oficial de la Federación el 20 de marzo de 2025), <strong>tú eres el único responsable</strong> del tratamiento de los datos de tus clientes: obtener su consentimiento cuando se requiera, darles tu aviso de privacidad (que debe informar, entre otras cosas, que usas herramientas de cómputo y, si prendes la IA, que envías un resumen a un proveedor de inteligencia artificial en el extranjero), atender sus derechos de acceso, rectificación, cancelación y oposición, y aplicar medidas de seguridad. <strong>Cliks no actúa como responsable ni como encargado</strong> de esos datos, porque no los recibe.</p>
+  <p>Por eso, para efectos de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (publicada en el Diario Oficial de la Federación el 20 de marzo de 2025), <strong>tú eres el único responsable</strong> del tratamiento de los datos de tus clientes: obtener su consentimiento cuando se requiera, darles tu aviso de privacidad (que debe informar, entre otras cosas, que usas herramientas de cómputo y, si prendes la IA, que envías un resumen a un proveedor de inteligencia artificial en el extranjero), atender sus derechos de acceso, rectificación, cancelación y oposición, y aplicar medidas de seguridad. <strong>Cliks no es responsable de esos datos</strong> y, fuera de las excepciones que siguen, tampoco es encargado, porque no los recibe.</p>
   <p><strong>Excepciones, sólo si tú las activas:</strong> (a) con el asistente de inteligencia artificial prendido (<a href="#ia">cláusula 17</a>), Cliks recibe lo que escribes, el resumen de clientes que ahí se describe y, si lo autorizas, el texto de un PDF, únicamente para hacerlos llegar al proveedor de inteligencia artificial, sin guardarlos ni usarlos para otro fin; y (b) si vinculas un celular (Cliks para celular, en cliks.mx/app), Cliks guarda un resumen cifrado que no puede leer y, salvo que lo apagues, la última opinión del SAT, la última opinión del IMSS y la última constancia en PDF de cada cliente, también cifradas, para mostrarlos en ese celular; se borran al desvincular el último celular (desde el propio celular o desde la aplicación de tu computadora) o 30 días después de cancelar tu suscripción. Si prendes los avisos en el celular, Cliks guarda la dirección de esa suscripción y manda a tu celular avisos vacíos por medio del servicio de avisos de su fabricante. En esos casos Cliks actúa <strong>como persona encargada</strong>, por tu cuenta y conforme a tus instrucciones: guarda confidencialidad, aplica medidas de seguridad razonables, no transfiere esos datos más que a los proveedores listados en el aviso de privacidad para ese mismo fin y los suprime en los plazos indicados.</p>
   <p>Los avisos que eliges recibir por Telegram o por correo con tu propia cuenta los manda tu computadora directamente a ese servicio, sin pasar por Cliks; tú respondes por ellos. <strong>Los avisos por correo pueden llevar adjuntos los PDF de tus clientes</strong>, con todos sus datos (por ejemplo, RFC, CURP y domicilio fiscal). Antes de prenderlos debes confirmar que la dirección es correcta y que quien los recibe está autorizado para ver esos datos; tú decides a quién le llegan, cuidas esa cuenta de correo y los apagas cuando ya no los necesites.</p>
+  <p><strong>Cómo tratamos los datos en esas excepciones.</strong> Cuando activas la IA o el celular, Cliks trata los datos de tus clientes <strong>sólo como encargado, por tu cuenta y siguiendo tus instrucciones</strong>. Las instrucciones son estos términos y lo que prendes o apagas en la aplicación. En ese papel: (a) los usamos sólo para darte esa función; (b) los tratamos con confidencialidad y con medidas de seguridad; (c) nos apoyamos en los proveedores que nombra el <a href="privacidad.html">Aviso de Privacidad</a>, y tú nos autorizas a hacerlo; (d) los borramos en los plazos de esta cláusula; y (e) si confirmamos una vulneración de seguridad que afecte esos datos, te avisamos sin demora, con lo que sepamos, para que puedas avisar a tus clientes.</p>
+  <p><strong>Si el problema ocurre de tu lado</strong> (por ejemplo, te roban la computadora o el celular, alguien entra a tu correo o mandas un PDF a la persona equivocada), te toca contenerlo y avisar a los afectados cuando la ley lo pida. Si una persona nos pide acceder, corregir o borrar datos que tú tratas, la orientaremos para que lo pida contigo.</p>
   <p>Fuera de esas excepciones, los datos personales que Cliks trata son los tuyos (entre otros, tu correo, el estado de tu suscripción, el código de tus computadoras y, si los das, tus datos de facturación, tu número de WhatsApp y tu opinión), en los términos y con las finalidades del <a href="privacidad.html">Aviso de Privacidad</a>.</p>
 
   <h2 id="uso">6. Uso permitido y usos prohibidos</h2>
@@ -127,6 +162,8 @@
     <li>Extraer datos de cliks.mx, de nuestros servidores o de la aplicación con robots, scripts o herramientas automáticas (scraping), salvo los buscadores públicos que respetan nuestras reglas para robots.</li>
     <li>Intentar entrar sin permiso a nuestros servidores, cuentas de otras personas o sistemas; saltarse medidas de seguridad, de licencia o de cobro; probar vulnerabilidades sin nuestro permiso; o introducir virus o código malicioso. Si encuentras una falla de seguridad, te pedimos que nos la reportes en privado a <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a> y que no la uses ni la publiques.</li>
     <li>Abusar del asistente con inteligencia artificial: intentar engañarlo para que se salte sus reglas o revele sus instrucciones, automatizar preguntas, usarlo para generar contenido fraudulento o ilícito, o cualquier uso que prohíba la <a href="https://www.anthropic.com/legal/aup" target="_blank" rel="noopener">Política de uso de Anthropic</a>, que también aplica a quien usa productos que integran su inteligencia artificial (<a href="#ia">cláusula 17</a>).</li>
+    <li>Usar el Servicio en contra de las reglas de uso de los portales del SAT o del IMSS, o seguir usándolo respecto de un contribuyente cuando él o la autoridad te haya pedido dejar de hacerlo.</li>
+    <li>Usar la información de una persona para perjudicarla, discriminarla, extorsionarla, exhibirla o venderla.</li>
     <li>Hacerte pasar por otra persona, dar datos falsos al contratar o presentar el Servicio ante terceros como producto propio, oficial o avalado por alguna autoridad.</li>
   </ul>
   <p>El incumplimiento de esta cláusula nos permite suspender o terminar el Servicio conforme a la <a href="#suspension">cláusula 12</a>, sin perjuicio de las acciones legales que correspondan.</p>
@@ -146,12 +183,13 @@
     <li><strong>Cambios de precio:</strong> podemos cambiar el precio para periodos futuros, avisándote al correo con al menos treinta días naturales de anticipación. Si no aceptas el nuevo precio, puedes cancelar antes de la renovación sin penalización; <strong>ningún cambio de precio aplica a un periodo ya pagado</strong>, ni al precio de lanzamiento que conservas mientras no canceles.</li>
   </ul>
 
-  <h2>8. Dependencia del SAT y de otros terceros; disponibilidad</h2>
+  <h2 id="c8">8. Dependencia del SAT y de otros terceros; disponibilidad</h2>
   <p>El Servicio depende de sistemas que operan terceros fuera de nuestro control, sobre todo <strong>los portales del SAT y del IMSS</strong>, cuya disponibilidad, diseño, reglas de acceso, mecanismos de autenticación y políticas pueden cambiar o suspenderse en cualquier momento y sin aviso. También depende de tu computadora, tu sistema operativo y tu conexión a internet.</p>
   <p>Reconoces que <strong>un cambio, bloqueo, intermitencia o cambio de política del SAT, del IMSS o de otro tercero puede impedir total o parcialmente el funcionamiento del Servicio</strong>, y que eso no es un incumplimiento de Cliks. <strong>No garantizamos que el portal del SAT o el del IMSS estén disponibles</strong> ni que entreguen un documento en un momento determinado. Procuraremos adaptar el Servicio con diligencia razonable, sin garantizar plazo ni resultado.</p>
+  <p>Si una autoridad, una ley o el SAT o el IMSS exigen dejar de automatizar una consulta, o si seguir haciéndola pone en riesgo a los usuarios, <strong>podemos limitar o apagar esa función de inmediato</strong>. Te avisaremos y, si se trata de una función esencial de tu plan, aplica el reembolso proporcional de la <a href="#actualizaciones">cláusula 14</a>.</p>
   <p>Si por esa causa el Servicio quedara inoperante de forma definitiva, terminaremos tu suscripción y te reembolsaremos la parte proporcional del periodo pagado que no se haya usado. Si eres consumidor, esto no limita la bonificación o compensación que la LFPC te dé cuando un servicio no se preste por causas imputables a Cliks.</p>
 
-  <h2>9. Sin garantías sobre los documentos y tu deber de verificarlos</h2>
+  <h2 id="c9">9. Sin garantías sobre los documentos y tu deber de verificarlos</h2>
   <p>El Servicio se ofrece <strong>"tal cual" y "según disponibilidad"</strong>. En la máxima medida que permita la ley, Cliks no da garantías, expresas o implícitas, de comerciabilidad, idoneidad para un fin particular, continuidad, ausencia de errores ni de resultados, salvo las que la ley imponga y no se puedan excluir.</p>
   <p>En particular, Cliks <strong>no garantiza</strong>:</p>
   <ul>
@@ -162,44 +200,65 @@
   <p><strong>Te obligas a verificar cada documento antes de usarlo, hacerlo valer o entregarlo a un tercero</strong>, y reconoces que esa verificación es un deber profesional tuyo que no puedes delegar en el Servicio. Asumes el riesgo de no hacerla. Los avisos de la aplicación son una ayuda, no sustituyen tu propio seguimiento de las obligaciones de tus clientes.</p>
   <p><strong>Los avisos pueden equivocarse.</strong> Los avisos, resúmenes y correos de la aplicación se generan de forma automática y pueden tener errores, omisiones o retrasos, incluso al leer un documento del SAT o del IMSS. Que no llegue un aviso no significa que todo esté bien. Un mensaje como «Nada fuera de lugar» sólo describe lo que la aplicación pudo descargar y leer ese día: no certifica la situación fiscal de nadie ni garantiza que no haya un problema. Antes de tomar una decisión o de informar a tu cliente, confirma el documento en el portal de la autoridad que lo emitió. La cláusula 10 se aplica a estos avisos.</p>
   <p><strong>Lista 69-B.</strong> La aplicación compara el RFC de tus clientes con la lista que publica el SAT, que se actualiza cada cierto tiempo y puede cambiar por aclaraciones, resoluciones o sentencias. El resultado puede estar desactualizado. Que un RFC aparezca o no aparezca <strong>no es una acusación, una certificación ni un dictamen de Cliks</strong>. Confírmalo en la publicación oficial antes de tomar una decisión, de comunicarlo a otra persona o de dejar de trabajar con alguien.</p>
+  <p><strong>Plazos y vencimientos.</strong> El Servicio no lleva por ti el calendario de obligaciones de tus clientes. Revisa siempre por tu cuenta las fechas que tengan consecuencias, como el vencimiento de una e.firma, la vigencia de una opinión, una licitación, un requerimiento o una aclaración ante la autoridad. No dejes una entrega para el último momento confiando en una descarga automática.</p>
+  <p><strong>Ejemplos y material del sitio.</strong> Las pantallas, videos, clientes y horarios que mostramos en cliks.mx y en redes sociales son ejemplos con datos inventados. Muestran cómo funciona la aplicación y no prometen un resultado ni una hora determinada en tu caso. Esto no nos libera de cumplir los precios y las características que sí ofrecemos.</p>
+  <p><strong>Si algo falla.</strong> Deja de usar el dato o documento dudoso, consíguelo directamente en el portal de la autoridad y avísanos a <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a> en cuanto lo notes, con la fecha y una descripción. No mandes la e.firma ni contraseñas. Revisaremos la falla y procuraremos corregirla con diligencia razonable.</p>
 
-  <h2>10. Límite de responsabilidad</h2>
+  <h2 id="c10">10. Límite de responsabilidad</h2>
   <ol>
     <li><strong>Lo que nunca se limita.</strong> Nada de esta cláusula limita la responsabilidad de Cliks por dolo o mala fe, ni los derechos que la LFPC u otra ley te den y que no se puedan renunciar, ni aplica en los casos en que la ley no permita limitar la responsabilidad.</li>
     <li><strong>Sólo daños directos.</strong> Cliks sólo responde de los daños y perjuicios que sean consecuencia inmediata y directa de un incumplimiento suyo. <strong>No responde por daños indirectos, incidentales, especiales, punitivos ni consecuenciales</strong>, ni por lucro cesante, pérdida de ingresos, de clientela, de oportunidad o de datos.</li>
     <li><strong>Multas y obligaciones fiscales.</strong> Cumplir las obligaciones fiscales te corresponde a ti y a tus clientes. Cliks no responde por multas, recargos, actualizaciones, créditos fiscales, sanciones o determinaciones que una autoridad te imponga a ti o a tus clientes, salvo que sean consecuencia inmediata y directa de un incumplimiento de Cliks.</li>
     <li><strong>Tope.</strong> Si usas el Servicio en tu actividad profesional o empresarial (cláusula 2), y en la medida en que la ley lo permita, <strong>la responsabilidad total y acumulada de Cliks</strong>, por cualquier causa, <strong>no excederá del monto que efectivamente pagaste en los doce meses anteriores</strong> al hecho que la origine. Si la ley te considera consumidor, este tope no se aplica en lo que reduzca tus derechos conforme a la LFPC.</li>
   </ol>
+  <p><strong>Quién responde de qué.</strong> Esta tabla resume el reparto; el detalle está en cada cláusula.</p>
+  <table>
+    <tr><th>Situación</th><th>A quién le toca</th></tr>
+    <tr><td>Tener permiso para usar la e.firma o la contraseña de un cliente</td><td>A ti (cláusula 4)</td></tr>
+    <tr><td>Cuidar tu computadora, tu celular, tu correo y tus respaldos</td><td>A ti (cláusulas 3 y 4)</td></tr>
+    <tr><td>Elegir a quién se mandan los documentos</td><td>A ti (cláusula 5)</td></tr>
+    <tr><td>Verificar el documento antes de usarlo y cumplir los plazos</td><td>A ti (cláusula 9)</td></tr>
+    <tr><td>El contenido del documento y que el portal funcione</td><td>Al SAT o al IMSS (cláusulas 8 y 9)</td></tr>
+    <tr><td>Cumplir estos términos, cobrar bien y cuidar los datos que sí recibimos</td><td>A Cliks, con los límites de esta cláusula</td></tr>
+  </table>
+  <p><strong>Cuando concurren varias causas.</strong> Si un daño se debe en parte a ti, a tu cliente, a una autoridad o a otro tercero, Cliks responde sólo por la parte que le corresponda según la ley. Las dos partes deben tomar medidas razonables para evitar que un daño crezca, y no se responde por la parte que se pudo evitar con ellas.</p>
+  <p><strong>Sin doble cobro.</strong> Un mismo daño no se paga dos veces, y lo que ya te hayamos reembolsado por él se descuenta. Este límite también protege a los representantes y colaboradores de Cliks por lo que hagan en su trabajo, salvo dolo o mala fe suyos.</p>
   <p>Reconoces que <strong>el precio del Servicio se fijó considerando este reparto de riesgos</strong> y que sin él no podría ofrecerse a ese precio.</p>
 
-  <h2>11. Tu obligación de sacar en paz a Cliks</h2>
+  <h2 id="c11">11. Tu obligación de sacar en paz a Cliks</h2>
   <p>Respondes de los daños que causes por tus propios actos. Te obligas a <strong>indemnizar y sacar en paz y a salvo a Cliks</strong>, a sus representantes y colaboradores, de cualquier reclamación, demanda, procedimiento, sanción, gasto o condena (incluidos honorarios razonables de abogados) que presente un tercero y que derive de:</p>
   <ul>
     <li>El uso de una e.firma o contraseña del SAT sin la autorización de la cláusula 4.</li>
     <li>El tratamiento que tú hagas de los datos personales de tus clientes, incluido enviarlos o reenviarlos por correo, por Telegram o desde tu celular a quien no debía recibirlos.</li>
     <li>El uso del Servicio en contra de estos términos o de la ley, incluidos los usos prohibidos de la cláusula 6.</li>
     <li>La entrega, uso o invocación de documentos descargados, avisos, resúmenes o resultados de la lista 69-B sin la verificación de la cláusula 9, o de respuestas del asistente con IA sin tu revisión profesional (cláusula 17).</li>
+    <li>Reclamos de tus propios clientes por el servicio profesional que tú les das, por un plazo que venció o por algo que tú les prometiste.</li>
+    <li>El robo, la pérdida o el acceso indebido a tu computadora, celular, correo o contraseñas.</li>
   </ul>
   <p>Te avisaremos pronto de la reclamación, podrás participar en la defensa y no aceptaremos en tu nombre un arreglo que te imponga una obligación sin tu consentimiento. Esta cláusula no te hace responder por la culpa o el dolo propios de Cliks.</p>
+  <p>Si nos llega una reclamación, queja o requerimiento relacionado con tu cuenta, nos darás pronto la información y las autorizaciones que tengas y colaborarás de buena fe para aclararlo. Sólo respondes por la parte del daño que se deba a ti o a quien uses para trabajar.</p>
 
   <h2 id="suspension">12. Suspensión y terminación</h2>
   <p><strong>Tú</strong> puedes terminar cuando quieras cancelando tu suscripción (<a href="#cobro">cláusula 7</a>). También puedes borrar tu cuenta desde la aplicación (Configuración → Cuenta → «Borrar mi cuenta»): eso cancela la suscripción en ese momento, sin más cargos y sin reembolso del periodo en curso.</p>
   <p><strong>Cliks</strong> puede suspender tu acceso, y en su caso terminar el contrato, cuando: (a) incumplas las cláusulas 3, 4, 5 o 6; (b) recibamos un reporte creíble de que se usa una e.firma sin autorización desde tu cuenta, o no des la evidencia que pide la cláusula 4; (c) haya fraude, un pago no reconocido o un contracargo como los de la cláusula 7; (d) el pago no se regularice en el plazo de la cláusula 7; (e) tu uso ponga en riesgo la seguridad del Servicio, de otros usuarios o del SAT; o (f) lo ordene una autoridad competente. Te avisaremos por correo con el motivo y, salvo que se trate de algo urgente, de seguridad o de una orden de autoridad, te daremos oportunidad de aclararlo antes de terminar el contrato. Si la terminación se debe a tu incumplimiento, no procede reembolso del periodo en curso.</p>
   <p>Cliks también puede terminar el contrato por descontinuar el Servicio, avisándote con al menos treinta días naturales y reembolsando la parte proporcional no usada del periodo pagado.</p>
-  <p><strong>Al terminar</strong>, la aplicación deja de descargar documentos y de usar las funciones con suscripción. Tus documentos descargados y tu lista de clientes siguen en tu computadora, porque nunca estuvieron con nosotros. Los datos que Cliks guarda sobre ti se conservan y se suprimen conforme al <a href="privacidad.html">Aviso de Privacidad</a>. Las cláusulas 4, 5, 9, 10, 11, 13, 19 y 20 siguen vigentes después de la terminación, en lo que corresponda.</p>
+  <p><strong>Al terminar</strong>, la aplicación deja de descargar documentos y de usar las funciones con suscripción. Tus documentos descargados y tu lista de clientes siguen en tu computadora, porque nunca estuvieron con nosotros. Los datos que Cliks guarda sobre ti se conservan y se suprimen conforme al <a href="privacidad.html">Aviso de Privacidad</a>. Las cláusulas 4, 5, 9, 10, 11, 13, 18, 19 y 20 siguen vigentes después de la terminación, en lo que corresponda.</p>
 
-  <h2>13. Propiedad intelectual y licencia</h2>
+  <h2 id="c13">13. Propiedad intelectual y licencia</h2>
   <p>El Servicio, su código, marca, nombre comercial, diseño y documentación son propiedad de Cliks y están protegidos por la Ley Federal del Derecho de Autor y la demás legislación aplicable. Mientras tu suscripción esté vigente, te otorgamos una <strong>licencia de uso limitada, personal, no exclusiva, intransferible, no sublicenciable y revocable</strong> para instalar y usar la aplicación en hasta dos computadoras (cláusula 3), sólo para los fines de estos términos. Estos términos no te transmiten ninguna titularidad.</p>
   <p>Los documentos que descargas son tuyos y de tus clientes. La aplicación incluye programas de terceros de código abierto, cada uno con su propia licencia; la lista va dentro de la aplicación (archivo «LICENCIAS_DE_TERCEROS.txt»). Si nos mandas ideas o sugerencias para mejorar el Servicio, podemos usarlas libremente, sin obligación de pago. Si autorizas publicar tu opinión sobre el Servicio, nos permites mostrar gratuitamente en el sitio tus estrellas, tu comentario y el nombre que elegiste, hasta que pidas retirarla.</p>
+  <p>Los nombres y logotipos del SAT, del IMSS, de Apple, Microsoft, Google y otras empresas son de sus dueños. Los mencionamos sólo para explicar de dónde vienen los documentos o con qué funciona la aplicación.</p>
+  <p>Si crees que algo en cliks.mx o en la aplicación usa sin permiso una obra, marca o imagen tuya, escríbenos a <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a> con el enlace y lo que muestre que es tuya. Lo revisaremos y, si procede, lo quitaremos.</p>
 
   <h2 id="actualizaciones">14. Actualizaciones y cambios en el Servicio</h2>
   <p>Para corregir fallas, mantener la seguridad y adaptarnos a los cambios del SAT, la aplicación se actualiza sola, y podemos mejorar, cambiar o quitar funciones. Algunas versiones viejas de la aplicación o de tu sistema operativo pueden dejar de funcionar; te avisaremos cuando una actualización requiera algo de tu parte.</p>
   <p>Mientras tengas un periodo pagado, mantendremos las funciones esenciales de tu plan: descargar la opinión de cumplimiento y la constancia de situación fiscal de tus clientes. Si quitamos una función esencial, puedes cancelar y te reembolsamos la parte proporcional no usada del periodo pagado. Las funciones opcionales o adicionales (por ejemplo, el asistente con IA o Cliks para celular) pueden cambiar, limitarse o retirarse.</p>
+  <p>Mantén la aplicación actualizada. Cliks no responde por una falla que ya estaba corregida en una versión que te ofrecimos y que decidiste no instalar, ni por cambios que tú o un tercero hagan a la aplicación. Las funciones marcadas como «prueba» o «beta» pueden fallar más: no dependas sólo de ellas.</p>
 
-  <h2>15. Cambios a estos términos</h2>
+  <h2 id="c15">15. Cambios a estos términos</h2>
   <p>Podemos actualizar estos términos. Los cambios importantes te los avisaremos al correo con al menos <strong>treinta días naturales</strong> de anticipación a que entren en vigor. Si no estás de acuerdo, puedes cancelar antes de esa fecha sin penalización, y los términos anteriores seguirán aplicando hasta el final del periodo que ya pagaste. Si sigues usando el Servicio después de la entrada en vigor, aceptas los nuevos términos; cuando la ley exija tu consentimiento expreso (por ejemplo, para un cargo nuevo o distinto), te lo pediremos expresamente. Los cambios que no reducen tus derechos ni aumentan tus obligaciones (por ejemplo, precisar cómo funciona el Servicio o corregir una redacción) entran en vigor al publicarse. <strong>Ningún cambio aplica a hechos ocurridos antes de su vigencia.</strong> Cada versión lleva su fecha al principio de esta página.</p>
 
-  <h2>16. Caso fortuito y fuerza mayor</h2>
+  <h2 id="c16">16. Caso fortuito y fuerza mayor</h2>
   <p>Ninguna de las partes responde por no cumplir, o por cumplir con retraso, cuando la causa sea un caso fortuito o de fuerza mayor: hechos fuera de su control razonable, como fallas generales de internet o de energía, desastres naturales, epidemias, actos de autoridad, interrupciones de los portales del SAT o del IMSS, o ataques informáticos o fallas de proveedores esenciales (como Stripe, Render, Cloudflare, GitHub o Anthropic) que no se hayan podido evitar con medidas razonables. Las obligaciones afectadas se suspenden mientras dure la causa, y la parte afectada avisará a la otra en cuanto pueda. Si la interrupción del Servicio dura más de treinta días naturales, puedes cancelar y te reembolsamos la parte proporcional no usada del periodo pagado. Esto no aplica a tu obligación de pagar periodos ya prestados ni limita tu derecho de cancelar.</p>
 
   <h2 id="ia">17. Asistente con inteligencia artificial (opcional)</h2>
@@ -215,21 +274,26 @@
     <li>Lo que diga el asistente no es una oferta ni cambia estos términos ni los precios. Si una respuesta del asistente los contradice, valen estos términos y los precios publicados en cliks.mx. Para cobros, reembolsos o temas de tu cuenta, te atiende una persona por los medios de la cláusula 21.</li>
   </ol>
 
-  <h2>18. Comunicaciones electrónicas y constancias</h2>
+  <h2 id="c18">18. Comunicaciones electrónicas y constancias</h2>
   <p>Aceptas que nos comuniquemos contigo por medios electrónicos. Los avisos que estos términos prevén (cobros, cambios de precio o de términos, suspensión) se mandan al correo de tu cuenta y se tienen por recibidos cuando entran a tu buzón. Revisa tu correo, incluida la carpeta de no deseados, y mantén tu correo al día. Tus avisos para nosotros van a <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a>.</p>
   <p>Los registros electrónicos de tu aceptación (fecha y versión de los términos), de tus cargos y de los avisos que te mandamos tienen validez como prueba, igual que un documento en papel.</p>
+  <p>Conforme al Código de Comercio (artículos 89 bis, 90 y 93), un mensaje electrónico no pierde validez por ser electrónico y puede atribuirse a quien lo mandó con sus propias claves. Por eso, lo que se acepte o confirme con tu correo verificado, tu código o tu contraseña se presume tuyo, salvo prueba en contrario. Guarda una copia de estos términos y de tus correos de contratación.</p>
+  <p><strong>Requerimientos de autoridad.</strong> Si una autoridad competente nos pide información con fundamento legal, entregaremos sólo la que la ley nos obligue a dar y que de verdad tengamos. No tenemos tus e.firmas ni sus contraseñas, así que no podemos entregarlas. Cuando la ley lo permita, te avisaremos.</p>
 
-  <h2>19. Ley aplicable, jurisdicción y PROFECO</h2>
+  <h2 id="c19">19. Ley aplicable, jurisdicción y PROFECO</h2>
   <p>Estos términos se rigen por las leyes federales de los Estados Unidos Mexicanos. Para su interpretación y cumplimiento, las partes se someten a los <strong>tribunales competentes de la Ciudad de México</strong> y renuncian a cualquier otro fuero que pudiera corresponderles por razón de su domicilio presente o futuro.</p>
   <p>Lo anterior es <strong>sin perjuicio de los derechos que la Ley Federal de Protección al Consumidor da a quien tenga el carácter de consumidor</strong>, que no se renuncian, ni de la competencia de la <a href="https://www.gob.mx/profeco" target="_blank" rel="noopener">Procuraduría Federal del Consumidor (PROFECO)</a> para conocer de quejas, conciliación y arbitraje en los casos en que legalmente proceda.</p>
   <p>Antes de cualquier reclamación, te pedimos que nos escribas a <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a> para intentar resolverlo juntos. Es una invitación, no un requisito: puedes acudir directamente a PROFECO o a los tribunales.</p>
+  <p>Para revisarlo más rápido, dinos en ese correo qué pasó, cuándo, con qué documento o cargo y qué solución propones. No nos mandes e.firmas ni contraseñas.</p>
 
-  <h2>20. Disposiciones generales</h2>
+  <h2 id="c20">20. Disposiciones generales</h2>
   <ul>
     <li><strong>Contrato completo.</strong> Estos términos, el <a href="privacidad.html">Aviso de Privacidad</a> y lo que aceptaste al contratar (plan, periodo y monto) forman el acuerdo completo entre tú y Cliks sobre el Servicio.</li>
     <li><strong>Divisibilidad.</strong> Si una autoridad competente declara inválida, nula o inaplicable alguna disposición, <strong>esa disposición se ajustará al alcance máximo que la ley permita o, si no es posible, se tendrá por no puesta, y el resto seguirá vigente</strong>. La invalidez de una cláusula no afecta a las demás.</li>
     <li><strong>No renuncia.</strong> Que no exijamos en algún momento el cumplimiento de una cláusula no significa que renunciemos a ella.</li>
     <li><strong>Cesión.</strong> No puedes ceder tu licencia ni este contrato sin nuestro consentimiento por escrito. Cliks puede ceder el contrato a la persona o empresa que continúe el Servicio (por ejemplo, si Cliks se constituye como sociedad), sin reducir tus derechos; te avisaremos por correo y podrás cancelar sin penalización si no estás de acuerdo.</li>
+    <li><strong>Partes independientes.</strong> Estos términos no crean sociedad, asociación, mandato, comisión, representación ni relación laboral entre tú y Cliks, ni entre Cliks y tus clientes.</li>
+    <li><strong>Lo que vale es lo escrito.</strong> Un comentario en redes, un ejemplo o una respuesta de soporte no cambia estos términos, salvo que Cliks lo confirme por escrito desde contacto@cliks.mx. Esto no limita los derechos que la ley te dé sobre lo que se te ofreció al contratar.</li>
     <li><strong>Idioma y títulos.</strong> Estos términos se celebran en español. Los títulos de las cláusulas y el resumen del principio sólo sirven para facilitar la lectura; en caso de duda, vale el texto completo de cada cláusula.</li>
   </ul>
 

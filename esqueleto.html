@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="imagenes/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Esqueleto · Cliks</title>
+<meta name="description" content="Vista previa del rediseño de cliks.mx. No es el sitio en vivo.">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="esqueleto.css">
+</head>
+<body>
+<p class="cinta-aviso" role="status">Esqueleto del rediseño. El sitio en vivo no cambia.</p>
+
+<header class="cabecera">
+  <div class="cont cab">
+    <div class="marca-caja">
+      <button type="button" class="marca" id="btn-cliks" aria-expanded="false" aria-controls="menu-cliks" aria-haspopup="true">
+        <span class="asterisco" id="asterisco" aria-hidden="true"></span>
+        <span>Cliks</span>
+      </button>
+      <div class="menu-chico" id="menu-cliks" hidden>
+        <a href="#portada">Inicio</a>
+        <a href="#video">Video</a>
+        <a href="#ia">Clik con IA</a>
+        <a href="#ayuda">Ayuda</a>
+        <a href="instalar.html">Cómo instalar</a>
+        <a href="instalar.html">¿Ya pagaste? Descarga la app</a>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Secciones">
+      <div class="nav-item" id="item-porque">
+        <button type="button" class="nav-btn" id="btn-porque" aria-expanded="false" aria-controls="panel-porque">Por qué Cliks</button>
+        <div class="panel" id="panel-porque" hidden>
+          <p><b>Se descarga solo</b><span>Cada día, a la hora que elijas, entra al SAT por cada cliente.</span></p>
+          <p><b>Avisa si sale negativa</b><span>Te enteras el mismo día, antes de que tu cliente te pregunte.</span></p>
+          <p><b>La e.firma se queda en la computadora</b><span>Se guarda cifrada en tu equipo. No se sube al servidor ni la ve la IA.</span></p>
+        </div>
+      </div>
+      <div class="nav-item" id="item-productos">
+        <button type="button" class="nav-btn" id="btn-productos" aria-expanded="false" aria-controls="panel-productos">Productos</button>
+        <div class="panel panel-prod" id="panel-productos" hidden>
+          <a href="#productos"><b>Consultas SAT</b><span>Opinión, constancia y aviso de negativa.</span></a>
+          <a href="#ia"><b>Clik con IA</b><span>Pregunta en español. Nunca ve tu e.firma.</span></a>
+          <a href="app/"><b>Celular</b><span>Ves el resumen de tus clientes. No descarga ni borra.</span></a>
+        </div>
+      </div>
+      <a class="nav-link" href="#precios">Precios</a>
+      <a class="nav-link solo-cel" href="instalar.html">¿Ya pagaste? Descarga la app</a>
+    </nav>
+
+    <div class="cab-der">
+      <a class="enlace-descarga" href="instalar.html">¿Ya pagaste? Descarga la app</a>
+      <a class="btn btn-1" href="#precios">Probar 7 días</a>
+      <button type="button" class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">Menú</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="portada" id="portada">
+  <div class="cont portada-grid">
+    <div>
+      <p class="kicker">Consultas SAT · Mac y Windows</p>
+      <h1>Tus opiniones del SAT, sin entrar uno por uno.</h1>
+      <p class="lead">Se descarga sola la opinión y la constancia de todos tus clientes. Si a alguien le sale negativa, te avisa.</p>
+      <div class="acciones">
+        <a class="btn btn-1" href="#precios">Probar 7 días</a>
+        <a class="btn btn-2" href="#video">Ver el video</a>
+      </div>
+      <p class="nota">7 días gratis, con todo incluido. Hoy pagas $0. No se cobra hasta el día 8.</p>
+    </div>
+
+    <div class="marco" role="img" aria-label="Ejemplo con clientes inventados: la lista de la app y un cliente con opinión negativa">
+      <div class="ventana">
+        <div class="v-barra" aria-hidden="true"><i></i><i></i><i></i><span>Consultas SAT</span></div>
+        <div class="v-cuerpo">
+          <aside class="v-lado">
+            <div class="v-marca"><span class="asterisco chico" aria-hidden="true"></span>Cliks</div>
+            <div class="v-nav on">Clientes</div>
+            <div class="v-nav">Consultas</div>
+          </aside>
+          <div class="v-main">
+            <div class="v-cab"><b>Clientes</b><span>Hoy, 8:03</span></div>
+            <div class="v-lista">
+              <div class="v-fila">
+                <span class="ini">P</span>
+                <span class="quien"><b>Panadería Sol <i class="sello" title="e.firma verificada"></i></b><small>POSA010101AA1</small></span>
+                <span class="est ok">Positiva</span>
+              </div>
+              <div class="v-fila alerta">
+                <span class="ini">M</span>
+                <span class="quien"><b>Muestra SA <i class="sello" title="e.firma verificada"></i></b><small>MSA010101BBB</small></span>
+                <span class="est mal">Negativa</span>
+              </div>
+              <div class="v-fila">
+                <span class="ini">T</span>
+                <span class="quien"><b>Taller Ruiz <i class="sello" title="e.firma verificada"></i></b><small>TARU010101CC2</small></span>
+                <span class="est ok">Positiva</span>
+              </div>
+              <div class="v-fila">
+                <span class="ini">C</span>
+                <span class="quien"><b>Consultorio Luna</b><small>COLU010101DD3</small></span>
+                <span class="est ok">Positiva</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="franja-mueve" aria-hidden="true">
+    <div class="franja-pista">
+      <span>Opinión</span><span>Constancia</span><span>Aviso</span><span>e.firma</span>
+      <span>Opinión</span><span>Constancia</span><span>Aviso</span><span>e.firma</span>
+      <span>Opinión</span><span>Constancia</span><span>Aviso</span><span>e.firma</span>
+      <span>Opinión</span><span>Constancia</span><span>Aviso</span><span>e.firma</span>
+    </div>
+  </div>
+</section>
+
+<section class="bloque" id="productos">
+  <div class="cont">
+    <h2>Así se ve el día a día</h2>
+    <p class="bajada">Un cliente pasa a negativa y se abre su opinión. Puedes ver SAT e IMSS.</p>
+    <div class="demo" id="demo">
+      <div class="demo-pasos" aria-hidden="true">
+        <span data-paso="1">Lista</span>
+        <span data-paso="2">Negativa</span>
+        <span data-paso="3">Opinión</span>
+      </div>
+      <div class="demo-app">
+        <div class="demo-tabs" role="tablist" aria-label="SAT o IMSS">
+          <button type="button" role="tab" id="tab-sat" aria-selected="true" aria-controls="panel-sat">SAT</button>
+          <button type="button" role="tab" id="tab-imss" aria-selected="false" aria-controls="panel-imss">IMSS</button>
+        </div>
+        <div class="demo-panel" id="panel-sat" role="tabpanel">
+          <div class="demo-lista" id="demo-lista">
+            <div class="v-fila"><span class="ini">P</span><span class="quien"><b>Panadería Sol</b></span><span class="est ok">Positiva</span></div>
+            <div class="v-fila" id="fila-demo"><span class="ini">M</span><span class="quien"><b>Muestra SA</b></span><span class="est ok" id="est-demo">Positiva</span></div>
+            <div class="v-fila"><span class="ini">T</span><span class="quien"><b>Taller Ruiz</b></span><span class="est ok">Positiva</span></div>
+          </div>
+          <div class="demo-opinion" id="demo-opinion" hidden>
+            <p class="op-kicker">Opinión de cumplimiento</p>
+            <p class="op-nombre">Muestra SA</p>
+            <p class="op-res mal">Negativa</p>
+            <p class="op-pie">PDF de ejemplo, clientes inventados.</p>
+          </div>
+        </div>
+        <div class="demo-panel" id="panel-imss" role="tabpanel" hidden>
+          <p class="imss-nota">La opinión del IMSS está en pruebas. En la app aparece como «Muy pronto».</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque gris" id="video">
+  <div class="cont centro">
+    <h2>Así funciona Consultas SAT</h2>
+    <p class="bajada">Sin voz y con subtítulos. Clientes y datos de ejemplo.</p>
+    <div class="video">
+      <video controls playsinline preload="none" poster="imagenes/video-portada.jpg">
+        <source src="videos/cliks-como-funciona.mp4" type="video/mp4">
+        Tu navegador no puede reproducir este video.
+      </video>
+    </div>
+    <p class="pie"><a href="index.html#video">Ver también cómo empezar</a></p>
+  </div>
+</section>
+
+<section class="bloque" id="ia">
+  <div class="cont ia-grid">
+    <div>
+      <h2>Pregúntale a Clik</h2>
+      <p class="bajada">Te dice a quién le salió negativa o qué e.firma vence primero. Tú la prendes o la apagas.</p>
+      <div class="ve-nunca">
+        <p><b>Ve</b> RFC, nombre, estatus y fechas.</p>
+        <p><b>Nunca ve</b> tu e.firma ni tus contraseñas.</p>
+      </div>
+      <p class="pie"><a href="index.html#ia">Ver el ejemplo de Clik en el sitio actual</a></p>
+    </div>
+    <div class="chat-caja" aria-hidden="true">
+      <div class="chat-cab"><span class="asterisco chico"></span><b>Clik</b></div>
+      <p class="chat-yo">¿Quién salió negativa?</p>
+      <p class="chat-clik">Muestra SA. El PDF ya está en su ficha.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bloque gris" id="precios">
+  <div class="cont">
+    <div class="centro">
+      <h2>Precios</h2>
+      <p class="bajada">La prueba incluye todo. IVA incluido en el mensual.</p>
+      <div class="pestanas" role="tablist" aria-label="Para quién es">
+        <button type="button" role="tab" id="tab-ti" aria-selected="true">Para ti</button>
+        <button type="button" role="tab" id="tab-despacho" aria-selected="false">Para tu despacho</button>
+      </div>
+    </div>
+
+    <div id="bloque-ti">
+      <div class="planes">
+        <article class="plan">
+          <h3>Prueba</h3>
+          <p class="plan-para">7 días con todo incluido</p>
+          <p class="plan-p">$0</p>
+          <ul>
+            <li>Todas las funciones</li>
+            <li>Hoy pagas $0</li>
+            <li>Cancelas cuando quieras</li>
+          </ul>
+          <button type="button" class="btn btn-2 elegir" data-plan="prueba">Empezar gratis</button>
+        </article>
+        <article class="plan">
+          <h3>Mensual</h3>
+          <p class="plan-para">Sin compromiso largo</p>
+          <p class="plan-p">$99</p>
+          <p class="plan-m">al mes, IVA incluido</p>
+          <ul>
+            <li>Clientes ilimitados</li>
+            <li>Opinión cada día</li>
+            <li>Aviso si sale negativa</li>
+          </ul>
+          <button type="button" class="btn btn-2 elegir" data-plan="mensual">Elegir mensual</button>
+        </article>
+        <article class="plan top">
+          <p class="mejor">Mejor precio</p>
+          <h3>Anual</h3>
+          <p class="plan-para">Un solo pago al año</p>
+          <p class="plan-p">$899</p>
+          <p class="plan-m">al año</p>
+          <ul>
+            <li>Todo lo del mensual</li>
+            <li>El mejor precio</li>
+            <li>Un solo pago al año</li>
+          </ul>
+          <button type="button" class="btn btn-1 elegir" data-plan="anual">Elegir anual</button>
+        </article>
+      </div>
+      <p class="otros">También hay 3 meses ($269) y 6 meses ($479). <a href="index.html#seccion-precio">Verlos en el pago actual</a>.</p>
+
+      <form class="alta" id="alta" hidden>
+        <p class="alta-plan" id="alta-plan">Prueba · $0</p>
+        <label for="correo">Tu correo</label>
+        <input id="correo" name="correo" type="email" autocomplete="email" placeholder="nombre@despacho.mx" required>
+        <label class="casilla"><input type="checkbox" id="acepto" required> Acepto los <a href="terminos.html">Términos</a> y el <a href="privacidad.html">Aviso de privacidad</a>.</label>
+        <button type="submit" class="btn btn-1">Seguir al pago</button>
+        <p class="nota">El cobro real sigue en el sitio actual, con Stripe. Este esqueleto no cobra.</p>
+      </form>
+    </div>
+
+    <div id="bloque-despacho" hidden>
+      <div class="despacho">
+        <h3>Para tu despacho</h3>
+        <p>Cada persona contrata su licencia con su correo, al mismo precio. Una licencia es para una persona, en hasta 2 computadoras.</p>
+        <p>¿Despacho grande o empresa? Te hacemos una cotización.</p>
+        <a class="btn btn-1" href="https://wa.me/525566738980?text=Hola%2C%20somos%20un%20despacho%20o%20empresa%20y%20queremos%20una%20cotizaci%C3%B3n%20de%20Cliks." target="_blank" rel="noopener noreferrer">Pedir cotización por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque" id="ayuda">
+  <div class="cont">
+    <h2 class="centro">Ayuda</h2>
+    <div class="ayuda">
+      <article>
+        <b>Chat con Clik</b>
+        <p>Precio, instalación y cómo funciona.</p>
+        <a href="index.html#ayuda">Abrir la ayuda del sitio actual</a>
+      </article>
+      <article>
+        <b>WhatsApp o Instagram</b>
+        <p>Te responde una persona.</p>
+        <p>WhatsApp: <a href="https://wa.me/525566738980" target="_blank" rel="noopener noreferrer">55 6673 8980</a> · Instagram: <a href="https://ig.me/m/cliks.mx" target="_blank" rel="noopener noreferrer">@cliks.mx</a></p>
+      </article>
+      <article>
+        <b>Tu suscripción</b>
+        <p>Cancela cuando quieras.</p>
+        <a href="https://billing.stripe.com/p/login/5kQcMY9Lz4Mz1Cs0IoefC00" target="_blank" rel="noopener noreferrer">Cancelar mi suscripción</a>
+      </article>
+    </div>
+    <p class="domicilio">Cliks · <a href="mailto:contacto@cliks.mx">contacto@cliks.mx</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="cont">
+    <p class="aviso">Cliks es un programa independiente: no es del SAT ni del IMSS, ni está afiliado, autorizado o avalado por ellos. La descarga depende de que tu computadora esté prendida, de tu internet y de que esos portales respondan. Los avisos son una ayuda y pueden fallar: verifica cada documento antes de usarlo.</p>
+    <nav>
+      <a href="terminos.html">Términos y condiciones</a>
+      <a href="privacidad.html">Aviso de privacidad</a>
+      <a href="instalar.html">Cómo instalar</a>
+      <a href="index.html">Sitio actual</a>
+    </nav>
+    <p>© 2026 Cliks. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<script src="esqueleto.js"></script>
+</body>
+</html>

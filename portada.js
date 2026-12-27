@@ -561,3 +561,19 @@ try {
 
 })();
 } catch (e) { console.error(e); }
+
+// Franja de placas: se repite el grupo (4 iguales, para que la vuelta no se note) y el estilo la desliza.
+// Las copias son sólo de adorno: ni el lector de pantalla ni el teclado pasan por ellas.
+(function () {
+  const pista = document.getElementById("placas-pista");
+  if (!pista || QUIETO) return;
+  const grupo = pista.firstElementChild;
+  for (let i = 0; i < 3; i++) {
+    const copia = grupo.cloneNode(true);
+    copia.setAttribute("aria-hidden", "true");
+    copia.querySelectorAll("a").forEach((a) => { a.tabIndex = -1; });
+    pista.append(copia);
+  }
+  pista.classList.add("mueve");
+  pista.parentElement.classList.add("con-mueve");
+})();

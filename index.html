@@ -301,21 +301,14 @@
   footer .aviso-pie { flex-basis: 100%; max-width: 78ch; margin: 0 0 18px; line-height: 1.5; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--tinta); color: var(--fondo); padding: 10px 16px; border-radius: 999px; font-size: 14px; transition: all 240ms var(--ease-out); z-index: 70; pointer-events: none; text-align: center; max-width: calc(100vw - 32px); }
   .toast.ver { opacity: 1; transform: translateX(-50%); }
-  /* Franja «Cliks funciona con»: servicios que Cliks usa de verdad (no son clientes ni avales), sólo con su nombre
-     en texto porque sus reglas de marca limitan el uso del logo, y la placa del directorio MexSaaS. */
-  .confianza { padding-block: 0 64px; }
-  .confianza .fila { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; border-block: 1px solid var(--linea-fuerte); padding-block: 26px; }
-  .confianza p { margin: 0; font-size: 15px; color: var(--tenue); }
-  .confianza ul { display: contents; list-style: none; }
-  .confianza li b { display: block; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; color: var(--texto); }
-  .confianza li small { display: block; margin-top: 2px; font-size: 13px; color: var(--tenue); }
-  .confianza a, .confianza img { display: block; }
-  @media (max-width: 900px) {
-    .confianza { padding-top: 76px; }
-    .confianza .fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 8px; }
-    .confianza p, .confianza .placa { grid-column: 1 / -1; justify-self: center; }
-    .confianza li { align-self: start; text-align: center; } .confianza li b { font-size: 18px; } .confianza li small { font-size: 12.5px; }
-  }
+  /* Franja de placas: sólo placas que Cliks tiene de verdad (hoy, la del directorio MexSaaS), en gris.
+     Para sumar otra, se agrega un enlace más dentro de «fila». */
+  .placas { padding-block: 0 64px; }
+  .placas .fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 40px; border-block: 1px solid var(--linea-fuerte); padding-block: 26px; }
+  .placas a, .placas img { display: block; }
+  .placas img { filter: grayscale(1); opacity: .6; transition: opacity 150ms ease; }
+  .placas a:hover img, .placas a:focus-visible img { opacity: .8; }
+  @media (max-width: 900px) { .placas { padding-top: 76px; } }
   .revela { transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
   .js .revela:not(.ver) { opacity: 0; transform: translateY(14px); }
 
@@ -745,16 +738,10 @@
   </div>
 </section>
 
-<!-- Con qué funciona Cliks, y la placa de MexSaaS (su código, tal cual lo dan) -->
-<section class="confianza" aria-label="Con qué funciona Cliks">
+<!-- Placas de Cliks: la de MexSaaS (su código, tal cual lo dan; el gris se pone en el estilo) -->
+<section class="placas" aria-label="Dónde está registrado Cliks">
   <div class="cont"><div class="fila">
-    <p>Cliks funciona con</p>
-    <ul>
-      <li><b>Stripe</b><small>Pagos</small></li>
-      <li><b>Anthropic</b><small>Inteligencia artificial</small></li>
-      <li><b>Cloudflare</b><small>Seguridad web</small></li>
-    </ul>
-    <div class="placa"><a href="https://www.mexsaas.com/p/cliks?utm_source=sello" target="_blank" rel="nofollow noopener"><img src="https://www.mexsaas.com/badge/cliks" alt="Cliks: Software mexicano en MexSaas" width="264" height="44"></a></div>
+    <a href="https://www.mexsaas.com/p/cliks?utm_source=sello" target="_blank" rel="nofollow noopener"><img src="https://www.mexsaas.com/badge/cliks" alt="Cliks: Software mexicano en MexSaas" width="264" height="44"></a>
   </div></div>
 </section>
 

@@ -301,17 +301,18 @@
   footer .aviso-pie { flex-basis: 100%; max-width: 78ch; margin: 0 0 18px; line-height: 1.5; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--tinta); color: var(--fondo); padding: 10px 16px; border-radius: 999px; font-size: 14px; transition: all 240ms var(--ease-out); z-index: 70; pointer-events: none; text-align: center; max-width: calc(100vw - 32px); }
   .toast.ver { opacity: 1; transform: translateX(-50%); }
-  /* Franja de placas: servicios que Cliks usa de verdad y el directorio MexSaaS, todo en gris. Stripe sólo deja su logo en
-     blanco, pizarra o morado: va blanco sobre gris. La placa de Cloudflare no se puede recolorear: por eso va su nombre en texto.
+  /* Franja de placas: servicios que Cliks usa de verdad y el directorio MexSaaS, cada una con sus
+     colores oficiales (Stripe: logo blanco sobre su morado; las de Cloudflare y MexSaaS, tal como las dan).
      portada.js repite el grupo y prende el movimiento; se detiene con el cursor encima y no corre con «reducir movimiento». */
   .placas { padding-block: 0 56px; }
   .placas .fila { overflow: hidden; border-block: 1px solid var(--linea); padding-block: 14px; }
   .placas .pista { display: flex; justify-content: center; }
   .placas .grupo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 44px; }
-  .placas a { flex: none; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 8px; background: #7b7c7f; color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .placas a { flex: none; display: flex; align-items: center; height: 36px; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
   .placas a:hover { text-decoration: none; } .placas a:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
   .placas img { display: block; }
-  .placas .p-mex { padding: 0; background: none; } .placas .p-mex img { width: 180px; height: 30px; filter: grayscale(1); opacity: .56; }
+  .placas .p-stripe { gap: 7px; padding: 0 15px; border-radius: 10px; background: #533afd; color: #fff; }
+  .placas .p-mex img { width: 216px; height: 36px; }
   .placas .mueve { width: max-content; justify-content: flex-start; animation: placas 32s linear infinite; }
   .placas .mueve .grupo { flex-wrap: nowrap; padding-right: 44px; }
   .placas .fila.con-mueve { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
@@ -747,11 +748,11 @@
   </div>
 </section>
 
-<!-- Placas de Cliks: Stripe, Cloudflare y MexSaaS (el gris y el movimiento se ponen en el estilo y en portada.js) -->
+<!-- Placas de Cliks: Stripe, Cloudflare y MexSaaS (el movimiento se pone en portada.js) -->
 <section class="placas" aria-label="Placas de Cliks">
   <div class="cont"><div class="fila"><div class="pista" id="placas-pista"><div class="grupo">
-    <a href="https://stripe.com/mx" target="_blank" rel="nofollow noopener">Pagos con <img src="imagenes/placa-stripe.png" alt="Stripe" width="38" height="16"></a>
-    <a href="https://www.cloudflare.com/" target="_blank" rel="nofollow noopener">Protegido por Cloudflare</a>
+    <a class="p-stripe" href="https://stripe.com/mx" target="_blank" rel="nofollow noopener">Pagos con <img src="imagenes/placa-stripe.png" alt="Stripe" width="43" height="18"></a>
+    <a href="https://www.cloudflare.com/" target="_blank" rel="nofollow noopener"><img src="imagenes/placa-cloudflare.png" alt="Protegido por Cloudflare" width="104" height="36"></a>
     <a class="p-mex" href="https://www.mexsaas.com/p/cliks?utm_source=sello" target="_blank" rel="nofollow noopener"><img src="https://www.mexsaas.com/badge/cliks" alt="Cliks: Software mexicano en MexSaas" width="264" height="44"></a>
   </div></div></div></div>
 </section>

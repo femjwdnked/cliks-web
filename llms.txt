@@ -9,5 +9,8 @@
 ## Páginas
 - [Inicio, funciones y precios](https://cliks.mx/): qué hace, videos, preguntas frecuentes y planes vigentes.
 - [Cómo instalar](https://cliks.mx/instalar.html): descarga para Mac o Windows y primeros pasos.
+- [Opinión de cumplimiento de todos tus clientes](https://cliks.mx/opinion-de-cumplimiento.html)
+- [Cuándo vence la e.firma de cada cliente](https://cliks.mx/vencimiento-e-firma-clientes.html)
+- [Constancia de situación fiscal de todos tus clientes](https://cliks.mx/constancia-situacion-fiscal-clientes.html)
 - [Términos y condiciones](https://cliks.mx/terminos.html)
 - [Aviso de privacidad](https://cliks.mx/privacidad.html)
